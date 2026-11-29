@@ -336,3 +336,12 @@ body.on-quick .prev-fab { display: none !important; }
 .wa-help-row { text-align: center; margin: 4px 0 14px; }
 .pv-box .wa-help { display: flex; justify-content: center; margin: 10px auto 0; }
 .pay-card .wa-help, section .wa-help { }
+
+/* free Premium trial */
+.trial-btn { width: 100%; margin-top: 10px; }
+.trial-note { margin: 8px 0 0; font-size: .86rem; color: var(--ink-2); text-align: center; }
+.trial-box { margin: 18px 0 6px; padding: 16px 18px; border: 1px solid var(--gold); border-radius: 18px; background: #FFF8EE; display: grid; gap: 6px; }
+.trial-box b { color: var(--wine-d); font-size: 1.02rem; }
+.trial-box span { color: var(--ink-2); font-size: .92rem; }
+.trial-box .btn { margin-top: 8px; width: 100%; }
+.trial-box.ended { background: #FBEDEF; border-color: var(--wine); }

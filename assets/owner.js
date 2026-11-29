@@ -160,6 +160,24 @@
   });
 
   if (payBtn) payBtn.addEventListener('click', function () { startPay(payBtn, plan); });
+
+  // free Premium trial: sign in, then publish for a few days without paying
+  var trialBtn = document.getElementById('trial');
+  if (trialBtn) trialBtn.addEventListener('click', function () {
+    var err = document.getElementById('pay-err'), label = trialBtn.textContent; err.textContent = '';
+    function reset(m) { trialBtn.disabled = false; trialBtn.textContent = label; if (m) err.textContent = m; }
+    (C.signedIn ? Promise.resolve() : WLSignin.ask({ t: C.t, kind: 'invite', email: (C.prefill || {}).email }).then(function () { C.signedIn = true; }))
+      .then(function () {
+        trialBtn.disabled = true; trialBtn.textContent = 'Publishing…';
+        return post('/api.php?a=start_trial', { t: C.t });
+      }, function () { reset(); throw null; })
+      .then(function (r) {
+        if (!r) return;
+        if (!r.ok) return reset(r.error || 'Could not start the trial. Try again.');
+        try { fbq('track', 'StartTrial', { value: C.prices.premium, currency: 'INR', predicted_ltv: C.prices.premium }); } catch (e) {}
+        location.href = location.pathname + '?published=1';
+      }).catch(function (x) { if (x) reset('No connection. Try again.'); });
+  });
   document.querySelectorAll('.js-up').forEach(function (b) {
     b.addEventListener('click', function () { startPay(b, b.dataset.plan); });
   });

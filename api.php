@@ -313,7 +313,7 @@ try {
         if (!$inv) json_out(['ok' => false, 'error' => 'This invite was not found.'], 404);
         if (!customer_get('invite', (int)$inv['id'])) json_out(['ok' => false, 'need_details' => true, 'error' => 'Add your details first.'], 428);
         $plan = ($j['plan'] ?? '') === 'standard' ? 'standard' : 'premium';
-        if ($inv['status'] === 'paid' && PLAN_RANK[$plan] <= (PLAN_RANK[$inv['plan']] ?? 2)) json_out(['ok' => false, 'error' => 'This invite is already on ' . PLAN_NAMES[$inv['plan']] . '.'], 409);
+        if ($inv['status'] === 'paid' && empty($inv['trial']) && PLAN_RANK[$plan] <= (PLAN_RANK[$inv['plan']] ?? 2)) json_out(['ok' => false, 'error' => 'This invite is already on ' . PLAN_NAMES[$inv['plan']] . '.'], 409);
         if (!theme_allowed($inv['theme'], $plan)) json_out(['ok' => false, 'error' => design_error($inv['theme'])], 422);
         $amount = upgrade_price($inv, $plan) * 100;
         db()->prepare('UPDATE invites SET pending_plan = ?, checkout_at = COALESCE(checkout_at, ?) WHERE id = ?')->execute([$plan, now(), $inv['id']]);
@@ -374,6 +374,22 @@ try {
         if ($o['code'] === 200 && !empty($o['body']['amount'])) $amount = (int)$o['body']['amount'];
         apply_payment($inv, $amount, $pid);
         json_out(['ok' => true]);
+    }
+
+    case 'start_trial': {
+        // free Premium trial: signed-in couples only, one per website, three per account
+        $j = body_json();
+        $inv = find_invite('token', (string)($j['t'] ?? ''));
+        if (!$inv) json_out(['ok' => false, 'error' => 'This invite was not found.'], 404);
+        if ($inv['status'] === 'paid') json_out(['ok' => true]);
+        $u = current_user();
+        if (!$u) json_out(['ok' => false, 'need_signin' => true, 'error' => 'Please sign in to start your free trial.'], 401);
+        $st = db()->prepare('SELECT COUNT(*) FROM invites WHERE user_id = ? AND (trial = 1 OR (paid_at IS NOT NULL AND amount = 0 AND plan = ?))');
+        $st->execute([$u['id'], 'premium']);
+        if ((int)$st->fetchColumn() >= 3) json_out(['ok' => false, 'error' => 'You have used your free trials. Pay once to publish this one.'], 429);
+        attach_to_user('invites', (int)$inv['id']);
+        start_trial($inv);
+        json_out(['ok' => true, 'days' => TRIAL_DAYS]);
     }
 
     case 'demo_pay': {

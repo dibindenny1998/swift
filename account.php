@@ -76,7 +76,7 @@ site_head(($step === 'home' ? 'My account' : 'Sign in') . ' | ' . $brand, 'Sign 
         <img src="<?= asset('assets/img/designs/' . $inv['theme'] . '.jpg') ?>" alt="" width="232" height="480" loading="lazy">
         <div class="acct-item-b">
           <h3><?= e(invite_title($d)) ?></h3>
-          <p class="acct-meta"><span class="pill<?= $paid ? ' ok' : '' ?>"><?= $paid ? e(PLAN_NAMES[$inv['plan']] ?? $inv['plan']) : 'Draft' ?></span> <?= e(THEMES[$inv['theme']]['name'] ?? $inv['theme']) ?> design</p>
+          <p class="acct-meta"><span class="pill<?= $paid ? ' ok' : '' ?>"><?= $paid ? e((PLAN_NAMES[$inv['plan']] ?? $inv['plan']) . (!empty($inv['trial']) ? ' trial' : '')) : 'Draft' ?></span> <?= e(THEMES[$inv['theme']]['name'] ?? $inv['theme']) ?> design</p>
           <p class="acct-stats"><?= $paid ? (invite_expired($inv) ? 'Ended ' : 'Live until ') . date('j M Y', strtotime($exp)) . ' · ' . (int)$inv['views'] . ' opens' . ($inv['plan'] === 'premium' ? ' · ' . $coming . ' guests coming' : '') : 'Not published yet' ?></p>
           <div class="acct-btns"><a class="btn small" href="/p/<?= e($inv['token']) ?>"><?= $paid ? 'Manage' : 'Publish' ?></a><a class="btn small alt" href="/create?t=<?= e($inv['token']) ?>">Edit</a><?php if ($paid): ?><a class="btn small alt" href="/i/<?= e($inv['slug']) ?>" target="_blank" rel="noopener">Open</a><?php endif; ?></div>
         </div>

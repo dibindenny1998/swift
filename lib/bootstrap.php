@@ -243,6 +243,7 @@ function db(): PDO
     // v5: referrals (who sent this couple, and how much reward credit they have used) and customer details
     if (!in_array('referred_by', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN referred_by INTEGER');
     if (!in_array('ref_used', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN ref_used INTEGER NOT NULL DEFAULT 0');
+    if (!in_array('trial', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN trial INTEGER NOT NULL DEFAULT 0');
     $pdo->exec("CREATE TABLE IF NOT EXISTS customers (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         kind TEXT NOT NULL, ref_id INTEGER NOT NULL,
@@ -394,7 +395,7 @@ function offer_bar(): string
 /** What moving an invite to $target costs, before and after referral discounts (all in ₹). */
 function price_breakdown(array $inv, string $target): array
 {
-    $from = $inv['status'] === 'paid' ? $inv['plan'] : null;
+    $from = ($inv['status'] === 'paid' && empty($inv['trial'])) ? $inv['plan'] : null;  // a trial pays the full price
     $base = $from === null ? price($target) : max(0, price($target) - price($from));
     // a couple who came from a friend's link gets money off their first payment
     $friend = (!empty($inv['referred_by']) && (int)$inv['amount'] === 0) ? min($base, max(0, (int)setting('ref_friend_off'))) : 0;
@@ -566,11 +567,26 @@ function apply_payment(array $inv, int $amountPaise, ?string $paymentId, bool $d
 function apply_payment_inner(array $inv, string $target, int $amountPaise, ?string $paymentId, bool $demo): void
 {
     if ($inv['status'] !== 'paid') { mark_paid($inv, $target, $amountPaise, $paymentId, $demo); return; }
+    if (!empty($inv['trial'])) {  // free trial -> paid: the year starts today
+        $st = db()->prepare("UPDATE invites SET plan = ?, amount = ?, rzp_payment_id = ?, is_demo = ?, trial = 0, paid_at = ?, expires_at = ?, updated_at = ? WHERE id = ? AND trial = 1");
+        $st->execute([$target, $amountPaise, $paymentId, $demo ? 1 : 0, now(), new_expiry($target), now(), $inv['id']]);
+        if ($st->rowCount() > 0 && !$demo) capi_purchase($inv, $amountPaise);
+        return;
+    }
     if (PLAN_RANK[$target] > (PLAN_RANK[$inv['plan']] ?? 2) && ($paymentId === null || $paymentId !== $inv['rzp_payment_id'])) {
         $st = db()->prepare("UPDATE invites SET plan = ?, amount = amount + ?, rzp_payment_id = ?, is_demo = CASE WHEN amount = 0 THEN ? ELSE is_demo END, expires_at = ?, updated_at = ? WHERE id = ? AND plan = ?");
         $st->execute([$target, $amountPaise, $paymentId, $demo ? 1 : 0, new_expiry($target, invite_expiry($inv)), now(), $inv['id'], $inv['plan']]);
         if ($st->rowCount() > 0 && !$demo && !$inv['is_demo']) capi_purchase($inv, $amountPaise);
     }
+}
+
+const TRIAL_DAYS = 3;
+/** Publishes a draft on a free Premium trial for TRIAL_DAYS days. */
+function start_trial(array $inv): void
+{
+    if ($inv['status'] === 'paid') return;
+    db()->prepare("UPDATE invites SET status='paid', plan='premium', amount=0, is_demo=0, trial=1, paid_at=?, expires_at=?, updated_at=? WHERE id=? AND status!='paid'")
+        ->execute([now(), date('Y-m-d H:i:s', strtotime('+' . TRIAL_DAYS . ' days')), now(), $inv['id']]);
 }
 
 /** Publishes an invite on the free plan. */

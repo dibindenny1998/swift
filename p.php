@@ -47,7 +47,7 @@ $claims = [];
 foreach (gift_claims((int)$inv['id']) as $c) $claims[$c['gift_id']] = $c;
 $upgrades = [];
 if ($paid) foreach (['premium'] as $up) {
-    if (PLAN_RANK[$up] > PLAN_RANK[$inv['plan']]) $upgrades[$up] = upgrade_price($inv, $up);
+    if (PLAN_RANK[$up] > PLAN_RANK[$inv['plan']] || !empty($inv['trial'])) $upgrades[$up] = upgrade_price($inv, $up);
 }
 
 $cfg = [
@@ -98,6 +98,8 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
     </div>
     <?php if ($offFriend || $offCredit): ?><p class="ref-applied">🎁 <?= $offFriend ? '₹' . $offFriend . ' friend discount' : '' ?><?= $offFriend && $offCredit ? ' + ' : '' ?><?= $offCredit ? '₹' . $offCredit . ' referral credit' : '' ?> applied to the prices above.</p><?php endif; ?>
     <button type="button" class="btn pay-btn" id="pay">Pay ₹<?= $pp ?> and publish</button>
+    <button type="button" class="btn alt trial-btn" id="trial">Try Premium free for <?= TRIAL_DAYS ?> days</button>
+    <p class="trial-note">No payment now. Your website goes live with this design for <?= TRIAL_DAYS ?> days. Pay once to keep it live for a year.</p>
     <p class="err" id="pay-err" role="alert" style="margin-top:10px"></p>
     <p class="safe"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l6 3v5c0 4-3 7-6 8-3-1-6-4-6-8V5l6-3z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>UPI, cards and net banking via <?= cf_live() ? 'Cashfree' : 'secure checkout' ?></p>
     <?= wa_help('Hi! We made our wedding website on ' . setting('brand') . ' (' . (THEMES[$theme]['name'] ?? $theme) . ' design, ' . invite_title($d) . '). We have a question before we pay.', 'Questions before you pay? Chat with us on WhatsApp') ?>
@@ -106,13 +108,22 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
   </section>
 <?php else: ?>
   <section class="card intro">
-    <h1>Your invite is live.</h1>
+    <h1><?= invite_expired($inv) ? 'Your website is paused.' : 'Your invite is live.' ?></h1>
     <p class="lead">Share this link with your guests. Changes you make later show up on the same link.</p>
     <div class="linkbox"><input id="link" value="<?= e($live) ?>" readonly aria-label="Your invite link"><button type="button" class="btn small" id="copy">Copy</button></div>
     <a class="btn wa-btn" href="https://wa.me/?text=<?= rawurlencode("We're getting married! Here is our invitation, with the dates, venues and directions:\n" . $live) ?>" target="_blank" rel="noopener">Share on WhatsApp</a>
     <div class="nav-btns" style="margin-top:12px"><a class="btn alt small" href="<?= e($live) ?>" target="_blank" rel="noopener">Open invite</a><a class="btn alt small" href="/create?t=<?= e($inv['token']) ?>">Edit details</a></div>
     <?php $exp = invite_expiry($inv); $isExp = invite_expired($inv); ?>
+    <?php if (!empty($inv['trial'])): ?>
+    <div class="trial-box<?= $isExp ? ' ended' : '' ?>">
+      <b><?= $isExp ? 'Your free trial has ended' : 'Free Premium trial' ?></b>
+      <span><?= $isExp ? 'Your website is paused. Everything is saved: pay once and the same link works again for a year.' : 'Live until ' . date('j F, g:i a', strtotime($exp)) . '. Pay once to keep it live for a whole year.' ?></span>
+      <button type="button" class="btn pay-btn js-up" data-plan="premium">Keep it live for a year: ₹<?= (int)($upgrades['premium'] ?? $pp) ?></button>
+      <p class="err" id="pay-err" role="alert"></p>
+    </div>
+    <?php else: ?>
     <p class="live-until<?= $isExp ? ' ended' : '' ?>"><?= $isExp ? 'This link ended on ' : 'Live until ' ?><b><?= date('j F Y', strtotime($exp)) ?></b> · <?= PLAN_NAMES[$inv['plan']] ?> plan (<?= plan_term($inv['plan']) ?>)<?php if ($isExp && $inv['plan'] !== 'premium'): ?>. Upgrade below to switch it back on.<?php elseif ($isExp): ?>. Message us on WhatsApp to renew it.<?php endif; ?></p>
+    <?php endif; ?>
     <div class="stats"><div><b><?= (int)$inv['views'] ?></b><span>Opens</span></div><div><b><?= $coming ?></b><span>Guests coming</span></div><div><b><?= $declined ?></b><span>Can't come</span></div></div>
     <p class="note" style="margin-top:18px">This page is your private edit link. Keep it safe and don't forward it.
       <?php if ($inv['phone']): ?><a href="https://wa.me/91<?= e($inv['phone']) ?>?text=<?= rawurlencode("My $brand edit link (private): $ownerUrl\nShare this one with guests: $live") ?>" target="_blank" rel="noopener">Send it to my WhatsApp</a><?php endif; ?></p>
@@ -145,7 +156,7 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
   </section>
 
   <section class="card plans-card">
-    <?php if ($upgrades): ?>
+    <?php if ($upgrades && empty($inv['trial'])): ?>
       <h2>Get more from your website</h2>
       <p class="lead">You are on <?= PLAN_NAMES[$inv['plan']] ?>. Upgrade any time. Your link stays the same.</p>
       <div class="nav-btns" style="margin-top:18px">
