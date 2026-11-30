@@ -376,6 +376,22 @@ try {
         json_out(['ok' => true]);
     }
 
+    case 'email_link': {
+        // "Email me my link": saves the couple's email and sends their private link
+        $j = body_json();
+        $inv = find_invite('token', (string)($j['t'] ?? ''));
+        if (!$inv) json_out(['ok' => false, 'error' => 'This invite was not found.'], 404);
+        $email = strtolower(clip($j['email'] ?? '', 120));
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) json_out(['ok' => false, 'error' => 'Enter a valid email address.'], 422);
+        if ((int)$inv['link_mails'] >= 5) json_out(['ok' => false, 'error' => 'We have already sent this link a few times. Check your inbox and spam folder.'], 429);
+        if ($inv['link_mailed_at'] && strtotime($inv['link_mailed_at']) > time() - 60) json_out(['ok' => false, 'error' => 'Sent a moment ago. Check your inbox (and spam).'], 429);
+        db()->prepare('UPDATE invites SET email = ?, link_mails = link_mails + 1, link_mailed_at = ?, updated_at = ? WHERE id = ?')->execute([$email, now(), now(), $inv['id']]);
+        $sent = send_owner_link($email, $inv);
+        $local = in_array(parse_url(base_url(), PHP_URL_HOST), ['127.0.0.1', 'localhost'], true);
+        if (!$sent && !$local) json_out(['ok' => false, 'error' => 'We could not send the email just now. Your website is still saved on this page.'], 502);
+        json_out(['ok' => true]);
+    }
+
     case 'start_trial': {
         // free Premium trial: signed-in couples only, one per website, three per account
         $j = body_json();

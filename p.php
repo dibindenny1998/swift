@@ -74,6 +74,17 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
     <p class="lead">Scroll through it and tap around. When you're happy, pick a plan to publish it and get the link to share.</p>
   </section>
 
+  <section class="card keep-card" id="keep">
+    <h2>Don't lose your website</h2>
+    <p class="lead">We'll email you the private link, so you can come back and finish it from any phone.</p>
+    <form class="keep-form" id="keep-form" novalidate>
+      <label class="sr" for="keep-email">Your email</label>
+      <input id="keep-email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="you@example.com" value="<?= e($inv['email'] ?? '') ?>">
+      <button class="btn" id="keep-go">Email me my link</button>
+    </form>
+    <p class="keep-msg" id="keep-msg" role="status"></p>
+  </section>
+
   <section class="card design-card" id="design">
     <div class="design-head"><h2>Change design</h2><small id="design-msg" role="status"></small></div>
     <div class="design-strip">

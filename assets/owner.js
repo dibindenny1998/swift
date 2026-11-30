@@ -161,6 +161,23 @@
 
   if (payBtn) payBtn.addEventListener('click', function () { startPay(payBtn, plan); });
 
+  // "Email me my link"
+  var kf = document.getElementById('keep-form');
+  if (kf) kf.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var em = document.getElementById('keep-email'), go = document.getElementById('keep-go'), msg = document.getElementById('keep-msg'), v = em.value.trim();
+    msg.className = 'keep-msg';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { msg.textContent = 'Enter a valid email address.'; msg.classList.add('bad'); em.focus(); return; }
+    go.disabled = true; go.textContent = 'Sending…';
+    post('/api.php?a=email_link', { t: C.t, email: v }).then(function (r) {
+      go.disabled = false; go.textContent = 'Email me my link';
+      if (!r.ok) { msg.textContent = r.error || 'Could not send. Try again.'; msg.classList.add('bad'); return; }
+      msg.textContent = 'Sent to ' + v + '. Check your inbox (and spam).'; msg.classList.add('good');
+      if (C.prefill && !C.prefill.email) C.prefill.email = v;
+      try { fbq('track', 'Contact', { content_name: 'Emailed private link' }); } catch (x) {}
+    }).catch(function () { go.disabled = false; go.textContent = 'Email me my link'; msg.textContent = 'No connection. Try again.'; msg.classList.add('bad'); });
+  });
+
   // free Premium trial: sign in, then publish for a few days without paying
   var trialBtn = document.getElementById('trial');
   if (trialBtn) trialBtn.addEventListener('click', function () {

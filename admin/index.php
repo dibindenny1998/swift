@@ -410,19 +410,26 @@ site_head('Admin | ' . setting('brand'));
   <?php endforeach; ?></tbody></table></div><?php endif; ?>
 
 <?php elseif ($view === 'leads'):
-    $rows = $pdo->query("SELECT * FROM invites WHERE status!='paid' ORDER BY created_at DESC LIMIT 300")->fetchAll();
+    $rows = $pdo->query("SELECT i.*, u.email AS acct_email FROM invites i LEFT JOIN users u ON u.id = i.user_id WHERE i.status != 'paid' OR i.trial = 1 ORDER BY i.created_at DESC LIMIT 300")->fetchAll();
 ?>
   <h1 style="font-size:2.4rem">Unpaid invites</h1>
-  <p class="lead" style="margin-top:8px;max-width:44em">These couples built an invite but didn't pay. A friendly WhatsApp message within a day often brings them back.</p>
+  <p class="lead" style="margin-top:8px;max-width:44em">Couples who built a website but haven't paid, and couples on a free trial. A friendly message within a day often brings them back. Trials are best followed up the day before they end.</p>
   <?php if (!$rows): ?><p class="lead" style="margin-top:12px">None yet.</p><?php else: ?>
-  <div class="scroll" style="margin-top:18px"><table class="tbl"><thead><tr><th>Started</th><th>Couple</th><th>Wedding date</th><th>Phone</th><th>Opened payment</th><th>Follow up</th></tr></thead><tbody>
+  <div class="scroll" style="margin-top:18px"><table class="tbl"><thead><tr><th>Started</th><th>Couple</th><th>Wedding date</th><th>Contact</th><th>Status</th><th>Follow up</th></tr></thead><tbody>
   <?php foreach ($rows as $row):
       $dd = invite_data($row); $ev = sorted_events($dd)[0] ?? null;
-      $msg = "Hi! Your wedding invite for " . invite_title($dd) . " is saved and ready. You can publish it and get your link here: " . base_url() . '/p/' . $row['token'] . "\n\nAny questions, just reply here.";
+      $isTrial = (int)$row['trial'] === 1; $tEnd = $isTrial ? invite_expiry($row) : null;
+      $msg = $isTrial
+          ? "Hi! Hope your family loved your wedding website for " . invite_title($dd) . ". Your free trial ends on " . date('j M', strtotime($tEnd)) . ". Keep it live till your wedding for " . '₹' . price('premium') . ", once: " . base_url() . '/p/' . $row['token'] . "\n\nNeed help adding your venues or photos? Just reply."
+          : "Hi! Your wedding website for " . invite_title($dd) . " is saved and ready. Open it here to finish and publish it (free for " . TRIAL_DAYS . " days, or a whole year with Premium): " . base_url() . '/p/' . $row['token'] . "\n\nAny questions, just reply.";
+      $mail = $row['email'] ?: ($row['acct_email'] ?? '');
+      $subj = $isTrial ? 'Your free trial ends soon: ' . invite_title($dd) : 'Your wedding website: ' . invite_title($dd);
   ?>
     <tr><td><?= date('j M, g:i a', strtotime($row['created_at'])) ?></td><td><b><?= e(invite_title($dd)) ?></b><br><a href="/p/<?= e($row['token']) ?>" target="_blank" rel="noopener">View</a></td>
-    <td><?= $ev ? e(date('j M Y', strtotime($ev['date']))) : '–' ?></td><td><?= e($row['phone']) ?></td><td><?= $row['checkout_at'] ? 'Yes' : 'No' ?></td>
-    <td><a class="btn small wa-btn" style="width:auto" href="https://wa.me/91<?= e($row['phone']) ?>?text=<?= rawurlencode($msg) ?>" target="_blank" rel="noopener">WhatsApp</a></td></tr>
+    <td><?= $ev ? e(date('j M Y', strtotime($ev['date']))) : '–' ?></td>
+    <td><?= $mail ? e($mail) : '' ?><?= $mail && $row['phone'] ? '<br>' : '' ?><?= e($row['phone']) ?><?= !$mail && !$row['phone'] ? '<small>no contact</small>' : '' ?></td>
+    <td><?= $isTrial ? '<span class="pill ok">Trial</span> ' . (invite_expired($row) ? 'ended ' : 'ends ') . e(date('j M', strtotime($tEnd))) : ($row['checkout_at'] ? 'Opened payment' : 'Draft') ?></td>
+    <td style="white-space:nowrap"><?php if ($mail): ?><a class="btn small" style="width:auto" href="mailto:<?= e($mail) ?>?subject=<?= rawurlencode($subj) ?>&amp;body=<?= rawurlencode($msg) ?>">Email</a> <?php endif; ?><?php if ($row['phone']): ?><a class="btn small wa-btn" style="width:auto" href="https://wa.me/91<?= e($row['phone']) ?>?text=<?= rawurlencode($msg) ?>" target="_blank" rel="noopener">WhatsApp</a><?php endif; ?></td></tr>
   <?php endforeach; ?></tbody></table></div><?php endif; ?>
 
 <?php elseif ($view === 'images'): $groups = []; foreach (all_slots() as $k => $sl) $groups[$sl['group']][$k] = $sl; ?>

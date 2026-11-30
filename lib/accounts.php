@@ -90,6 +90,23 @@ function send_login_code(string $email, string $code): bool
     return @mail($email, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers, '-f' . $from);
 }
 
+/** Emails a couple the private link to their (unpublished) wedding website. */
+function send_owner_link(string $email, array $inv): bool
+{
+    $brand = setting('brand');
+    $host = preg_replace('#^https?://#', '', base_url());
+    $from = setting('mail_from') ?: ('no-reply@' . preg_replace('/^www\./', '', parse_url(base_url(), PHP_URL_HOST) ?: 'localhost'));
+    $title = invite_title(invite_data($inv));
+    $link = base_url() . '/p/' . $inv['token'];
+    $subject = "Your wedding website: $title";
+    $body = "Hi!\r\n\r\nHere is your wedding website on $brand. Open it any time to edit it, preview it and publish it:\r\n\r\n    $link\r\n\r\n"
+        . "This is your private link, so keep it safe and don't forward it. When you publish, you get a separate link to share with guests.\r\n\r\n"
+        . "You can go live free for " . TRIAL_DAYS . " days with any design, or keep it live for a whole year with Premium.\r\n\r\n"
+        . "Any questions? Just reply to this email.\r\n\r\n$brand · $host";
+    $headers = "From: $brand <$from>\r\nReply-To: " . (setting('support_email') ?: $from) . "\r\nContent-Type: text/plain; charset=UTF-8";
+    return @mail($email, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers, '-f' . $from);
+}
+
 /** Checks a Google sign-in token with Google and returns [email, name, sub] or null. */
 function google_verify(string $idToken): ?array
 {

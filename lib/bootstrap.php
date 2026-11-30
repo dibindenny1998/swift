@@ -244,6 +244,8 @@ function db(): PDO
     if (!in_array('referred_by', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN referred_by INTEGER');
     if (!in_array('ref_used', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN ref_used INTEGER NOT NULL DEFAULT 0');
     if (!in_array('trial', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN trial INTEGER NOT NULL DEFAULT 0');
+    if (!in_array('link_mails', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN link_mails INTEGER NOT NULL DEFAULT 0');
+    if (!in_array('link_mailed_at', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN link_mailed_at TEXT');
     $pdo->exec("CREATE TABLE IF NOT EXISTS customers (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         kind TEXT NOT NULL, ref_id INTEGER NOT NULL,
