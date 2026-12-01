@@ -5,7 +5,7 @@
   var form = document.getElementById('f');
   var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
   var navBtns = Array.prototype.slice.call(document.querySelectorAll('.steps-nav button'));
-  var TEXT = ['p1', 'p2', 'p1_family', 'p2_family', 'about_p1', 'about_p2', 'story', 'notes', 'intro', 'line', 'message', 'closing', 'contact_name', 'contact_phone', 'gift_note', 'video'];
+  var TEXT = ['p1', 'p2', 'p1_family', 'p2_family', 'about_p1', 'about_p2', 'story', 'notes', 'dress', 'dress_colors', 'intro', 'line', 'message', 'closing', 'contact_name', 'contact_phone', 'gift_note', 'video'];
   var EVENT_SETS = {
     hindu: ['Muhurtham', 'Wedding', 'Engagement', 'Haldi', 'Mehendi', 'Sangeet', 'Reception'],
     christian: ['Holy Matrimony', 'Betrothal', 'Manasammatham', 'Madhuramvaypu', 'Bridal Shower', 'Reception'],

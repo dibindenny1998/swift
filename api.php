@@ -25,7 +25,7 @@ function clip($v, int $max): string
 function sanitize_data(array $r): array
 {
     $d = [];
-    foreach (['p1' => 40, 'p2' => 40, 'p1_family' => 160, 'p2_family' => 160, 'intro' => 80, 'line' => 100, 'message' => 500, 'closing' => 120, 'contact_name' => 40, 'about_p1' => 400, 'about_p2' => 400, 'story' => 1200, 'notes' => 500] as $k => $max) {
+    foreach (['p1' => 40, 'p2' => 40, 'p1_family' => 160, 'p2_family' => 160, 'intro' => 80, 'line' => 100, 'message' => 500, 'closing' => 120, 'contact_name' => 40, 'about_p1' => 400, 'about_p2' => 400, 'story' => 1200, 'notes' => 500, 'dress' => 300, 'dress_colors' => 120] as $k => $max) {
         $d[$k] = clip($r[$k] ?? '', $max);
     }
     $d['contact_phone'] = substr(preg_replace('/[^\d+]/', '', (string)($r['contact_phone'] ?? '')) ?? '', 0, 15);

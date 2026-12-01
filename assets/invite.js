@@ -867,6 +867,7 @@
       line: (d.line || '').trim() || (DEFAULTS[theme] || {}).line || 'invite you to celebrate their wedding',
       message: (d.message || '').trim(),
       aboutP1: (d.about_p1 || '').trim(), aboutP2: (d.about_p2 || '').trim(), story: (d.story || '').trim(), notes: (d.notes || '').trim(),
+      dress: (d.dress || '').trim(), dressColors: dressColors(d.dress_colors),
       closing: (d.closing || '').trim() || 'Your presence is the blessing we look forward to.',
       events: evs,
       main: evs.filter(function (e) { return e.date && /wedding|marriage|muhurt|kalyan|vivah|nikah|thali|minnu|matrimony|shaadi|anand karaj/i.test(e.name || ''); })[0] || evs.filter(function (e) { return e.date; })[0],
@@ -945,6 +946,183 @@
       '<p class="wl-form-msg" role="status"></p></form></section>';
   }
 
+
+  /* ---------- dress code (every design; Rosewood draws it in its own way) ---------- */
+  var COLOR_NAMES = { wine: '#6E1626', burgundy: '#6E1626', maroon: '#6E1626', blush: '#E8C4C2', gold: '#C9A24A', golden: '#C9A24A', ivory: '#F4EADB', cream: '#F1E6D0',
+    'rose gold': '#D9A08B', rosegold: '#D9A08B', brown: '#7A5540', beige: '#D8C3A5', red: '#B3202A', green: '#2F6B4F', emerald: '#1F6B4F', sage: '#9CAF88', olive: '#6B7A45',
+    navy: '#1F2F5C', blue: '#3B6AA8', 'sky blue': '#9CC3E6', white: '#FFFFFF', black: '#1A1A1A', pink: '#E79AA8', peach: '#F4B998', mint: '#BFE3CF', lavender: '#B9A6D9',
+    lilac: '#C8B4E0', purple: '#6B3F8F', yellow: '#E8C547', mustard: '#C99A2E', orange: '#E07A2E', silver: '#C0C0C8', grey: '#9A9A9A', gray: '#9A9A9A', teal: '#1F7A7A',
+    champagne: '#EAD8B8', kasavu: '#EBD9A6', off: '#F6F0E2', 'off white': '#F6F0E2', magenta: '#B0306A', coral: '#E9806E', mauve: '#B48A9A', copper: '#B87333', rust: '#A9512B' };
+  function dressColors(str) {
+    return String(str || '').split(/[,\/]| and /).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 6).map(function (n) {
+      var hex = /^#[0-9a-f]{3,6}$/i.test(n) ? n : COLOR_NAMES[n.toLowerCase()] || '';
+      return { name: n.charAt(0).toUpperCase() + n.slice(1), hex: hex };
+    });
+  }
+  function swatches(cols) {
+    return cols.length ? '<ul class="wl-sw">' + cols.map(function (c) { return '<li><i style="background:' + (c.hex || 'transparent') + '"></i>' + esc(c.name) + '</li>'; }).join('') + '</ul>' : '';
+  }
+  function dressHtml(v, own) {
+    if (!v.dress && !v.dressColors.length) return '';
+    return '<section class="wl-sec wl-dress" data-sec="dress"><h2>Dress code</h2>' + (own ? '' : divider(v.theme)) + (own || '') +
+      (v.dress ? '<p>' + nl2br(v.dress) + '</p>' : '') + swatches(v.dressColors) + '</section>';
+  }
+
+  /* ---------- Rosewood: its own page, section by section ---------- */
+  function rwScene() {
+    // the hero painting: an ivory arch over a still lake, two swans, roses climbing the pillars
+    var r = '<svg class="rw-scene" viewBox="0 0 400 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>' +
+      '<linearGradient id="rwSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6E7DF"/><stop offset=".55" stop-color="#F9EFE8"/><stop offset="1" stop-color="#EFDCD3"/></linearGradient>' +
+      '<linearGradient id="rwLake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6D6D2"/><stop offset="1" stop-color="#D3BFC0"/></linearGradient>' +
+      '<linearGradient id="rwStone" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E9DCCB"/><stop offset=".5" stop-color="#FBF5EC"/><stop offset="1" stop-color="#E2D2BE"/></linearGradient>' +
+      '<filter id="rwSoft"><feGaussianBlur stdDeviation="6"/></filter></defs>' +
+      '<rect width="400" height="720" fill="url(#rwSky)"/>' +
+      '<g filter="url(#rwSoft)" opacity=".55"><ellipse cx="90" cy="470" rx="120" ry="60" fill="#B9B7A2"/><ellipse cx="320" cy="460" rx="130" ry="70" fill="#AFAF98"/><ellipse cx="200" cy="485" rx="90" ry="40" fill="#C8C4B0"/></g>' +
+      '<rect y="500" width="400" height="220" fill="url(#rwLake)"/>' +
+      '<g stroke="#FFFFFF" stroke-width="1.2" opacity=".55" stroke-linecap="round"><path d="M60,540 h40 M150,560 h60 M260,548 h50 M110,600 h70 M240,610 h60 M40,650 h50 M300,660 h60"/></g>' +
+      // swans: two necks bending towards each other make a heart
+      '<g transform="translate(200 586)"><path d="M-6,0 C-10,-28 -40,-40 -36,-16 C-34,-6 -24,-8 -24,-14" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M6,0 C10,-28 40,-40 36,-16 C34,-6 24,-8 24,-14" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M-6,0 C-30,2 -62,6 -66,16 C-40,24 -14,20 -6,10Z" fill="#FFFFFF"/><path d="M6,0 C30,2 62,6 66,16 C40,24 14,20 6,10Z" fill="#FFFFFF"/>' +
+      '<path d="M-24,-14 l-6,3 M24,-14 l6,3" stroke="#C9783A" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<g opacity=".35"><path d="M-66,24 C-40,34 -14,30 -6,22 M66,24 C40,34 14,30 6,22" stroke="#B9A4A6" stroke-width="3" fill="none"/></g></g>' +
+      // arch
+      '<path d="M0,0 H400 V720 H0Z M58,720 V250 A142,142 0 0 1 342,250 V720Z" fill="url(#rwStone)" fill-rule="evenodd"/>' +
+      '<path d="M58,720 V250 A142,142 0 0 1 342,250 V720" fill="none" stroke="#C9AE86" stroke-width="2"/>' +
+      '<path d="M44,720 V250 A156,156 0 0 1 356,250 V720" fill="none" stroke="#D8C2A0" stroke-width="1"/>' +
+      '<g fill="#E3D3BE"><rect x="40" y="690" width="36" height="30"/><rect x="324" y="690" width="36" height="30"/></g>';
+    // climbing roses on both pillars and a heap at the base
+    var rr = rng(23);
+    [[50, 1], [350, -1]].forEach(function (side) {
+      for (var y = 280; y < 720; y += 46) {
+        var x = side[0] + (rr() - .5) * 26, big = y > 600;
+        r += leaf(x, y, side[1] > 0 ? -30 + rr() * 60 : 150 + rr() * 60, 22 + rr() * 10, '#6B7852', '#4A5636') +
+          rose(x + (rr() - .5) * 12, y + 10, (big ? 18 : 10) + rr() * 8, rr() > .55 ? '#8E2436' : rr() > .5 ? '#B23A4E' : '#E3B7BA', rr() > .5 ? '#5A0F1E' : '#9B5363');
+      }
+    });
+    return r + '</svg>';
+  }
+  function rwVenueArt(name) {
+    var n = (name || '').toLowerCase(), g = '<g fill="none" stroke="#8A6455" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">';
+    if (/church|basilica|cathedral|forane|chapel|st\.|st |palli/.test(n))
+      g += '<path d="M60,150 V70 L100,36 L140,70 V150Z M100,36 V10 M92,18 H108 M84,150 V110 A16,16 0 0 1 116,110 V150 M74,82 h10 v16 h-10z M116,82 h10 v16 h-10z"/><circle cx="100" cy="64" r="9"/><path d="M20,150 V96 L40,80 L60,96 M140,96 L160,80 L180,96 V150 M10,150 H190"/>';
+    else if (/temple|kshetram|kshethram|devaswom|amma|bhagavathi|sree|sri |guruvayur|mandir/.test(n))
+      g += '<path d="M24,150 V96 H176 V150 M14,96 L100,52 L186,96 M40,90 L100,62 L160,90 M70,150 V112 H130 V150 M100,52 V36 M94,40 h12 M10,150 H190"/><path d="M46,118 v24 M154,118 v24 M40,142 h12 M148,142 h12"/><circle cx="46" cy="114" r="3"/><circle cx="154" cy="114" r="3"/>';
+    else if (/masjid|mosque|juma|jama/.test(n))
+      g += '<path d="M50,150 V92 H150 V150 M58,92 C58,58 100,48 100,30 C100,48 142,58 142,92 M88,150 V118 A12,12 0 0 1 112,118 V150 M24,150 V70 M176,150 V70 M18,70 h12 M170,70 h12 M24,70 l6,-14 l6,14 M176,70 l-6,-14 l-6,14 M10,150 H190"/>';
+    else
+      g += '<path d="M20,150 V78 H180 V150 M12,78 L100,40 L188,78 M36,150 V100 A12,12 0 0 1 60,100 V150 M76,150 V100 A12,12 0 0 1 100,100 V150 M100,150 V100 A12,12 0 0 1 124,100 V150 M140,150 V100 A12,12 0 0 1 164,100 V150 M10,150 H190"/><path d="M30,60 C40,40 60,46 52,60 M170,60 C160,40 140,46 148,60" stroke="#6B7852"/>';
+    return '<svg class="rw-venue-art" viewBox="0 0 200 160" aria-hidden="true">' + g + '</g></svg>';
+  }
+  function rwPeople(cols) {
+    // guests drawn in the couple's colours: two in sarees, two in kurtas
+    var c = cols.filter(function (x) { return x.hex; }).map(function (x) { return x.hex; });
+    if (!c.length) c = ['#6E1626', '#E8C4C2', '#C9A24A', '#7A5540'];
+    var pick = function (i) { return c[i % c.length]; }, s = '<svg class="rw-people" viewBox="0 0 320 180" aria-hidden="true">';
+    [[50, 'f'], [120, 'm'], [200, 'f'], [270, 'm']].forEach(function (p, i) {
+      var x = p[0], col = pick(i), skin = ['#C68B67', '#B07655', '#D49C78', '#9E6646'][i];
+      s += '<circle cx="' + x + '" cy="30" r="11" fill="' + skin + '"/>';
+      if (p[1] === 'f') s += '<path d="M' + (x - 6) + ',22 C' + (x - 14) + ',30 ' + (x - 12) + ',44 ' + (x - 6) + ',46" fill="#2B1A14"/><path d="M' + (x - 13) + ',48 Q' + x + ',40 ' + (x + 13) + ',48 L' + (x + 26) + ',172 H' + (x - 26) + 'Z" fill="' + col + '"/><path d="M' + (x + 13) + ',48 L' + (x - 20) + ',120" stroke="' + pick(i + 2) + '" stroke-width="7" opacity=".85"/>';
+      else s += '<path d="M' + (x - 11) + ',24 Q' + x + ',14 ' + (x + 11) + ',24" fill="#2B1A14"/><path d="M' + (x - 15) + ',48 Q' + x + ',42 ' + (x + 15) + ',48 L' + (x + 17) + ',122 H' + (x - 17) + 'Z" fill="' + col + '"/><path d="M' + (x - 12) + ',122 L' + (x - 10) + ',172 M' + (x + 12) + ',122 L' + (x + 10) + ',172" stroke="' + (pick(i + 1) === col ? '#F4EADB' : '#F4EADB') + '" stroke-width="9" stroke-linecap="round"/><path d="M' + x + ',48 V120" stroke="' + pick(i + 2) + '" stroke-width="1.5" opacity=".7"/>';
+    });
+    return s + '<path d="M10,174 H310" stroke="#C9AE86" stroke-width="1"/></svg>';
+  }
+  function rwHead(title, kick) {
+    return (kick ? '<p class="rw-kick">' + esc(kick) + '</p>' : '') + '<h2>' + esc(title) + '</h2><span class="rw-rule" aria-hidden="true"><i></i></span>';
+  }
+  function rwPage(v, mode, photos, first, title) {
+    var h = '', dp = first && first.date ? parts(first.date) : null, pad = function (n) { return ('0' + n).slice(-2); };
+    // 1. the painting
+    h += '<header class="wl-hero rw-hero" data-sec="hero">' + rwScene() + particles(ANIM[v.theme]) +
+      '<div class="rw-hero-in"><p class="rw-wd">Wedding Day</p>' + (dp ? '<p class="rw-num">' + pad(dp.d) + '.' + pad(dp.mo + 1) + '.' + String(dp.y).slice(2) + '</p>' : '') +
+      '<h1 class="wl-names"><span>' + esc(v.p1) + '</span><span class="wl-amp">&amp;</span><span>' + esc(v.p2) + '</span></h1>' +
+      '</div><p class="rw-down">Scroll down<i aria-hidden="true"></i></p></header>';
+    // 2. the invitation itself, on a torn sheet with roses
+    h += '<section class="wl-sec rw-inv" data-sec="card"><span class="rw-tear" aria-hidden="true"></span>' + rwCluster('rw-inv-roses l') + rwCluster('rw-inv-roses r') +
+      (photos[0] ? '<figure class="rw-photo" data-sec="photos"><img src="' + esc(photos[0]) + '" alt="' + esc(title) + '"></figure>' : '') +
+      '<p class="rw-inv-names">' + esc(v.p1) + ' <i>&amp;</i> ' + esc(v.p2) + '</p><p class="rw-inv-sub">warmly invite you</p>' +
+      '<p class="rw-inv-line">' + esc(v.intro) + ', ' + esc(v.line.replace(/^invite you to /i, 'to ')) + '</p>' +
+      (v.p1f || v.p2f ? '<div class="rw-fam"><p>' + nl2br(v.p1f || '') + '</p><span aria-hidden="true">&amp;</span><p>' + nl2br(v.p2f || '') + '</p></div>' : '') +
+      (v.message ? '<p class="rw-msg">' + nl2br(v.message) + '</p>' : '') + '</section>';
+    // 3. countdown in script numerals
+    if (first && startOf(first)) h += '<section class="wl-sec wl-count rw-count" data-sec="count" aria-label="Countdown"><p class="rw-cd-k">The celebration begins in</p><div class="wl-cd rw-cd">' +
+      ['Days', 'Hours', 'Minutes', 'Seconds'].map(function (l) { return '<div><b>0</b><span>' + l + '</span></div>'; }).join('') +
+      '</div><p class="wl-cd-done" hidden>Just married. Thank you for the blessings.</p>' + (dp ? '<p class="rw-cd-date">' + esc(longDate(first.date)) + '</p>' : '') + '</section>';
+    // 4. the couple and their story
+    if (v.aboutP1 || v.aboutP2) {
+      var cp = function (name, about, ph) {
+        return '<article class="rw-cp"><div class="rw-cp-ph">' + (ph ? '<img src="' + esc(ph) + '" alt="' + esc(name) + '" loading="lazy">' : '<span>' + esc(initial(name)) + '</span>') + '</div><h3>' + esc(name) + '</h3>' + (about ? '<p>' + nl2br(about) + '</p>' : '') + '</article>';
+      };
+      h += '<section class="wl-sec rw-couple" data-sec="couple">' + rwHead('The couple') + '<div class="rw-cp-grid">' + cp(v.p1, v.aboutP1, photos[1]) + cp(v.p2, v.aboutP2, photos[2]) + '</div></section>';
+    }
+    if (v.story) h += '<section class="wl-sec rw-story" data-sec="story">' + rwHead('Our story') + '<p>' + nl2br(v.story) + '</p></section>';
+    // 5. schedule of events: a timeline down the middle, a rose travels along it as guests scroll
+    if (v.events.length) {
+      var days = {}, order = [];
+      v.events.forEach(function (ev) { var k = ev.date || ''; if (!days[k]) { days[k] = []; order.push(k); } days[k].push(ev); });
+      h += '<section class="wl-sec rw-sched" data-sec="events">' + rwHead('Schedule of events') + '<div class="rw-tl"><span class="rw-tl-line" aria-hidden="true"></span><span class="rw-tl-rose" aria-hidden="true">' +
+        '<svg viewBox="-20 -20 40 40">' + rose(0, 0, 13, '#8E2436', '#5A0F1E') + '</svg></span>';
+      order.forEach(function (k) {
+        if (k) h += '<p class="rw-tl-day"><span>' + esc(longDate(k)) + '</span></p>';
+        days[k].forEach(function (ev) {
+          h += '<div class="rw-tl-row"><p class="rw-tl-t">' + (ev.time ? esc(time12(ev.time)) : '&nbsp;') + '</p><i aria-hidden="true"></i><div class="rw-tl-e"><h3>' + esc(ev.name || 'Wedding') + '</h3>' +
+            (ev.venue ? '<p class="rw-tl-v">' + esc(ev.venue) + '</p>' : '') + '</div></div>';
+        });
+      });
+      h += '</div></section>';
+      // 6. each place: a drawing, the map, directions
+      var seen = {};
+      v.events.forEach(function (ev) {
+        var key = (ev.venue || '').trim().toLowerCase(); if (!key || seen[key]) return; seen[key] = 1;
+        var q = [ev.venue, ev.address].filter(Boolean).join(', '), map = mapLink(ev);
+        var all = v.events.filter(function (e) { return (e.venue || '').trim().toLowerCase() === key; });
+        h += '<section class="wl-sec rw-venue" data-sec="venue">' + rwHead('Location', all.map(function (e) { return e.name || 'Wedding'; }).join(' · ')) + rwVenueArt(ev.venue + ' ' + (ev.name || '')) +
+          '<h3>' + esc(ev.venue) + '</h3>' + (ev.address ? '<p class="rw-addr">' + nl2br(ev.address) + '</p>' : '') +
+          (ev.date ? '<p class="rw-when">' + esc(longDate(ev.date)) + (ev.time ? ' · ' + esc(time12(ev.time)) : '') + '</p>' : '') +
+          (mode === 'editor' ? '<div class="rw-map rw-map-ph">Map of ' + esc(ev.venue) + '</div>' : '<div class="rw-map"><iframe loading="lazy" title="Map of ' + esc(ev.venue) + '" src="https://maps.google.com/maps?q=' + encodeURIComponent(q) + '&z=15&output=embed" referrerpolicy="no-referrer-when-downgrade"></iframe></div>') +
+          '<div class="wl-ev-acts">' + (map ? '<a class="wl-btn" href="' + esc(map) + '" target="_blank" rel="noopener">Open in Maps</a>' : '') +
+          (ev.date ? '<a class="wl-btn ghost" href="' + esc(calLink(ev, title)) + '" target="_blank" rel="noopener">Add to calendar</a>' : '') + '</div></section>';
+      });
+    }
+    // 7. dress code, drawn in their colours
+    if (v.dress || v.dressColors.length) h += '<section class="wl-sec wl-dress rw-dress" data-sec="dress">' + rwHead('Dress code') + (w.WL_RW_PEOPLE ? '<img class="rw-people" src="' + esc(w.WL_RW_PEOPLE) + '" alt="" loading="lazy">' : '') +
+      (v.dress ? '<p>' + nl2br(v.dress) + '</p>' : '') + swatches(v.dressColors) + '</section>';
+    if (v.notes) h += '<section class="wl-sec rw-notes" data-sec="notes">' + rwHead('Good to know') + '<p>' + nl2br(v.notes) + '</p></section>';
+    h += videoHtml(v) + galleryHtml(v, photos);
+    // 8. RSVP behind a wax seal
+    var rs = rsvpHtml(v, mode);
+    if (rs) h += rs.replace(/<h2>Will you join us\?<\/h2>[\s\S]*?<form class="wl-form"/, rwHead('Confirm your attendance') +
+      '<p class="rw-rsvp-sub">To help us prepare for a joyful celebration, kindly confirm your attendance.</p>' +
+      '<button type="button" class="rw-rsvp-seal" aria-expanded="false"><span>RSVP</span></button><p class="rw-rsvp-tap">Tap the seal</p><form class="wl-form rw-closed"');
+    h += giftsHtml(v);
+    if (v.contactName || v.contactPhone) {
+      var tel = v.contactPhone.replace(/^\+?91/, '');
+      h += '<section class="wl-sec wl-contact" data-sec="contact"><p>For directions or anything else, call ' + esc(v.contactName || 'us') + '</p>' +
+        (tel ? '<div class="wl-ev-acts"><a class="wl-btn" href="tel:+91' + esc(tel) + '">Call</a><a class="wl-btn ghost" href="https://wa.me/91' + esc(tel) + '" target="_blank" rel="noopener">WhatsApp</a></div>' : '') + '</section>';
+    }
+    return h;
+  }
+
+  function videoHtml(v) {
+    var html = '';
+    if (v.video) {
+      html += '<section class="wl-sec wl-video" data-sec="video"><h2>' + esc(VIDEO_TITLE[v.videoKind] || VIDEO_TITLE.prewedding) + '</h2>' + divider(v.theme) +
+        '<div class="wl-video-box"><iframe src="' + esc(v.video) + '" title="' + esc(VIDEO_TITLE[v.videoKind] || 'Video') + '" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></section>';
+    }
+    return html;
+  }
+  function galleryHtml(v, photos) {
+    var html = '';
+    if (photos.length > 1) {
+      // every photo the couple added, including the cover; guests can open and save them
+      html += '<section class="wl-sec wl-gal" data-sec="gallery"><h2>Our moments</h2>' + divider(v.theme) +
+        '<p class="wl-gal-sub">' + photos.length + ' photos · tap one to view and save</p><div class="wl-grid">' +
+        photos.map(function (src, i) { return '<button type="button" class="wl-ph" data-i="' + i + '" aria-label="Open photo ' + (i + 1) + '"><img src="' + esc(src) + '" alt="Photo ' + (i + 1) + '" loading="lazy"></button>'; }).join('') +
+        '</div></section>';
+    }
+    return html;
+  }
+
   function render(root, data, opts) {
     opts = opts || {};
     var mode = opts.mode || 'live';
@@ -990,6 +1168,8 @@
     if (v.gifts.length) links.push(['gifts', 'Gifts']);
     html += '<nav class="wl-nav" aria-label="Invitation"><button type="button" class="wl-nav-mono" data-go="hero">' + esc(initial(v.p1)) + '<i>&amp;</i>' + esc(initial(v.p2)) + '</button><div class="wl-nav-l">' +
       links.map(function (l) { return '<button type="button" data-go="' + l[0] + '">' + l[1] + '</button>'; }).join('') + '</div></nav>';
+    if (v.theme === 'rosewood') html += rwPage(v, mode, photos, first, title);
+    else {
     if (PHOTO_LED[v.theme]) {
       // photo-led designs: the couple's photo fills the first screen
       var heroImg = photos[0] || v.bg || '';
@@ -1057,19 +1237,9 @@
 
     html += eventsHtml(v, title);
     if (v.notes) html += '<section class="wl-sec wl-notes" data-sec="notes"><h2>Good to know</h2>' + divider(v.theme) + '<p>' + nl2br(v.notes) + '</p></section>';
+    html += dressHtml(v, false);
 
-    if (v.video) {
-      html += '<section class="wl-sec wl-video" data-sec="video"><h2>' + esc(VIDEO_TITLE[v.videoKind] || VIDEO_TITLE.prewedding) + '</h2>' + divider(v.theme) +
-        '<div class="wl-video-box"><iframe src="' + esc(v.video) + '" title="' + esc(VIDEO_TITLE[v.videoKind] || 'Video') + '" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></section>';
-    }
-
-    if (photos.length > 1) {
-      // every photo the couple added, including the cover; guests can open and save them
-      html += '<section class="wl-sec wl-gal" data-sec="gallery"><h2>Our moments</h2>' + divider(v.theme) +
-        '<p class="wl-gal-sub">' + photos.length + ' photos · tap one to view and save</p><div class="wl-grid">' +
-        photos.map(function (src, i) { return '<button type="button" class="wl-ph" data-i="' + i + '" aria-label="Open photo ' + (i + 1) + '"><img src="' + esc(src) + '" alt="Photo ' + (i + 1) + '" loading="lazy"></button>'; }).join('') +
-        '</div></section>';
-    }
+    html += videoHtml(v) + galleryHtml(v, photos);
 
     html += rsvpHtml(v, mode);
     html += giftsHtml(v);
@@ -1078,6 +1248,7 @@
       var tel = v.contactPhone.replace(/^\+?91/, '');
       html += '<section class="wl-sec wl-contact" data-sec="contact"><p>For directions or anything else, call ' + esc(v.contactName || 'us') + '</p>' +
         (tel ? '<div class="wl-ev-acts"><a class="wl-btn" href="tel:+91' + esc(tel) + '">Call</a><a class="wl-btn ghost" href="https://wa.me/91' + esc(tel) + '" target="_blank" rel="noopener">WhatsApp</a></div>' : '') + '</section>';
+    }
     }
 
     var endDate = first && first.date ? parts(first.date) : null;
@@ -1203,6 +1374,19 @@
       var sec = root.querySelector('[data-sec="' + b.dataset.go + '"]') || (b.dataset.go === 'photos' && root.querySelector('[data-sec="gallery"]'));
       if (sec) { var y = sec.getBoundingClientRect().top + (root.ownerDocument.scrollingElement || doc.documentElement).scrollTop - 56; (root.ownerDocument.defaultView || w).scrollTo({ top: y, behavior: 'smooth' }); }
     });
+
+    // Rosewood: the RSVP form sits behind a wax seal; a rose travels down the schedule
+    var rseal = root.querySelector('.rw-rsvp-seal');
+    if (rseal) rseal.addEventListener('click', function () {
+      rseal.classList.add('broke'); rseal.setAttribute('aria-expanded', 'true');
+      var f = root.querySelector('.wl-rsvp .wl-form'); if (f) { f.classList.remove('rw-closed'); setTimeout(function () { var i = f.querySelector('input'); if (i) i.focus({ preventScroll: true }); }, 600); }
+    });
+    var rtl = root.querySelector('.rw-tl'), rrose = root.querySelector('.rw-tl-rose');
+    if (rtl && rrose) {
+      var rwin = root.ownerDocument.defaultView || w;
+      var rmove = function () { var b = rtl.getBoundingClientRect(), p = Math.max(0, Math.min(1, (rwin.innerHeight * .55 - b.top) / Math.max(1, b.height))); rrose.style.top = (p * 100) + '%'; rrose.style.transform = 'translate(-50%,-50%) rotate(' + (p * 300) + 'deg)'; };
+      rwin.addEventListener('scroll', rmove, { passive: true }); rmove();
+    }
 
     // countdown
     var cd = root.querySelector('.wl-cd');
