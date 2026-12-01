@@ -19,6 +19,7 @@
     sage: 'family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Italianno&family=Jost:wght@300;400;500',
     seal: 'family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400',
     ink: 'family=Mrs+Saint+Delafield&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Cormorant+SC:wght@400;500',
+    kayal: 'family=Parisienne&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500',
     rosewood: 'family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500',
     toile: 'family=Parisienne&family=Jost:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,500;1,500',
     champagne: 'family=Bodoni+Moda:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500',
@@ -286,6 +287,7 @@
     journal: '<path d="M0,6 C-9,0 -6,-8 0,-3.5 C6,-8 9,0 0,6Z" fill="none" stroke-width="1.4"/>',
     vogue: '<rect x="-9" y="-1.5" width="18" height="3"/>',
     sage: '<path d="M-8,4 C-2,2 2,-2 8,-4" fill="none" stroke-width="1.1"/><ellipse cx="-3" cy="0" rx="3" ry="1.4" transform="rotate(-50 -3 0)"/><ellipse cx="3" cy="-3" rx="3" ry="1.4" transform="rotate(40 3 -3)"/>',
+    kayal: '<path d="M0,6 C-9,0 -6,-8 0,-3.5 C6,-8 9,0 0,6Z"/>',
     rosewood: '<circle r="6.5"/><path d="M-3,0 A3,3 0 1 1 3,0 A3,3 0 1 1 -3,0" fill="none" stroke="#F3D9B0" stroke-width=".9"/>',
     seal: '<circle r="6.5"/><circle r="4.2" fill="none" stroke="#fff" stroke-width=".8" opacity=".6"/>',
     ink: '<path d="M0,6 C-9,0 -6,-8 0,-3.5 C6,-8 9,0 0,6Z"/>',
@@ -300,7 +302,7 @@
     reel: '<rect x="-7" y="-5" width="14" height="10" rx="1.5" fill="none" stroke-width="1.2"/><path d="M-2,-2.6 L3,0 L-2,2.6Z"/>'
   };
   function divider(theme) {
-    var c = theme === 'reel' ? '#D9B76A' : theme === 'mono' ? '#1A1A1A' : theme === 'marigold' ? '#E0700A' : theme === 'mullappoo' ? '#5D8B69' : theme === 'thamara' ? '#B5546B' : theme === 'classic' ? '#2B2B2B' : theme === 'terra' ? '#B5583A' : theme === 'olive' ? '#6B7A45' : theme === 'indigo' ? '#2E3F8F' : theme === 'blush' ? '#C27A86' : theme === 'lavender' ? '#8C78B4' : theme === 'mehndi' ? '#C9A24A' : theme === 'bloom' ? '#C27A86' : theme === 'sage' ? '#6B7A55' : theme === 'seal' ? '#A88A5E' : theme === 'rosewood' ? '#7A1F2E' : theme === 'ink' ? '#5A2E2A' : theme === 'toile' ? '#2F4A7A' : foil(theme);
+    var c = theme === 'reel' ? '#D9B76A' : theme === 'mono' ? '#1A1A1A' : theme === 'marigold' ? '#E0700A' : theme === 'mullappoo' ? '#5D8B69' : theme === 'thamara' ? '#B5546B' : theme === 'classic' ? '#2B2B2B' : theme === 'terra' ? '#B5583A' : theme === 'olive' ? '#6B7A45' : theme === 'indigo' ? '#2E3F8F' : theme === 'blush' ? '#C27A86' : theme === 'lavender' ? '#8C78B4' : theme === 'mehndi' ? '#C9A24A' : theme === 'bloom' ? '#C27A86' : theme === 'sage' ? '#6B7A55' : theme === 'seal' ? '#A88A5E' : theme === 'rosewood' ? '#7A1F2E' : theme === 'kayal' ? '#2F5D9A' : theme === 'ink' ? '#5A2E2A' : theme === 'toile' ? '#2F4A7A' : foil(theme);
     return '<svg class="wl-div" viewBox="0 0 200 20" aria-hidden="true"><rect x="10" y="9.5" width="72" height="1" fill="' + c + '"/><rect x="118" y="9.5" width="72" height="1" fill="' + c + '"/>' +
       '<g fill="' + c + '" stroke="' + c + '" stroke-width="0" transform="translate(100,10)">' + (MOTIF[theme] ? '<g stroke-linecap="round">' + MOTIF[theme] + '</g><circle cx="-14" r="1.4"/><circle cx="14" r="1.4"/>' : '<path d="M0,-8 L4,0 L0,8 L-4,0Z"/><circle cx="-11" r="2"/><circle cx="11" r="2"/><circle cx="-18" r="1.2"/><circle cx="18" r="1.2"/>') + '</g></svg>';
   }
@@ -314,7 +316,7 @@
     '<radialGradient id="wlLampIn"><stop offset="0" stop-color="#FFF4C4"/><stop offset=".7" stop-color="#FFC75A"/><stop offset="1" stop-color="#E08A1E"/></radialGradient>' +
     '</defs></svg>';
 
-  var LIGHT = { terra: 1, olive: 1, indigo: 1, mono: 1, lavender: 1, mughal: 1, bloom: 1, lumiere: 1, journal: 1, vogue: 1, sage: 1, seal: 1, rosewood: 1, ink: 1, toile: 1, classic: 1, blush: 1, kasavu: 1, champagne: 1, chapel: 1, jaipur: 1, gulmohar: 1, grace: 1, mullappoo: 1, thamara: 1, marigold: 1 };
+  var LIGHT = { terra: 1, olive: 1, indigo: 1, mono: 1, lavender: 1, mughal: 1, bloom: 1, lumiere: 1, journal: 1, vogue: 1, sage: 1, seal: 1, rosewood: 1, kayal: 1, ink: 1, toile: 1, classic: 1, blush: 1, kasavu: 1, champagne: 1, chapel: 1, jaipur: 1, gulmohar: 1, grace: 1, mullappoo: 1, thamara: 1, marigold: 1 };
   function foil(theme) { return theme === 'grace' ? 'url(#wlSilver)' : (LIGHT[theme] ? 'url(#wlFoilD)' : 'url(#wlFoil)'); }
 
   function bokeh(seed, n, w, h) {
@@ -536,7 +538,7 @@
     toile: 'butterflies', velvet: 'dust', gopuram: 'marigolds', mayil: 'feathers', qamar: 'lanterns', chapel: 'light', jaipur: 'kites', mono: 'grain',
     champagne: 'bubbles', nilavu: 'fireflies',
     kasavu: 'dust', noor: 'stars', sindoor: 'petals', kesar: 'sparkle', grace: 'light', marigold: 'marigolds', mullappoo: 'blossom', thamara: 'petals',
-    lavender: 'petals', mehndi: 'leaves', gulmohar: 'petals', reel: 'dust', rosewood: 'petals' };
+    lavender: 'petals', mehndi: 'leaves', gulmohar: 'petals', reel: 'dust', rosewood: 'petals', kayal: 'blossom' };
   function particles(kind) {
     if (!kind) return '';
     var r = rng(kind.length * 97), o = '<div class="wl-fx wl-fx-' + kind + '" aria-hidden="true">';
@@ -556,7 +558,7 @@
   var REVEAL = { journal: 'ink', ink: 'ink', toile: 'ink', sage: 'ink', seal: 'ink', lavender: 'ink', olive: 'ink',
     champagne: 'sweep', velvet: 'sweep', mono: 'sweep', lumiere: 'sweep', vogue: 'sweep', reel: 'sweep', indigo: 'sweep', classic: 'sweep',
     kasavu: 'bloom', sindoor: 'bloom', noor: 'bloom', gopuram: 'bloom', mughal: 'bloom', jaipur: 'bloom', kesar: 'bloom', marigold: 'bloom', nilavu: 'bloom',
-    mayil: 'bloom', qamar: 'bloom', chapel: 'bloom', mehndi: 'bloom', mullappoo: 'bloom', thamara: 'bloom', grace: 'bloom', gulmohar: 'bloom', rosewood: 'bloom', bloom: 'bloom', blush: 'bloom', terra: 'bloom' };
+    mayil: 'bloom', qamar: 'bloom', chapel: 'bloom', mehndi: 'bloom', mullappoo: 'bloom', thamara: 'bloom', grace: 'bloom', gulmohar: 'bloom', rosewood: 'bloom', kayal: 'ink', bloom: 'bloom', blush: 'bloom', terra: 'bloom' };
   function sprig(cls) {
     var leaves = '';
     [[30, 120, -40], [52, 98, 30], [70, 80, -35], [92, 62, 28], [110, 46, -30], [130, 32, 25], [150, 20, -20]].forEach(function (l) {
@@ -770,6 +772,7 @@
     sage: ['watercolour', 'Painted in olive and sage', 'Open'],
     seal: ['envelope'],
     rosewood: ['wax'],
+    kayal: ['heart'],
     ink: ['letter', 'A letter for you', 'Unfold the letter'],
     toile: ['sketch', 'Drawn by hand, for you', 'Open'],
     velvet: ['curtain', 'Tonight, a love story', 'Raise the curtain'],
@@ -839,7 +842,7 @@
     return l;
   }
   function opener(v, title, first) {
-    if (v.theme === 'seal' || v.theme === 'rosewood') return '';
+    if (v.theme === 'seal' || v.theme === 'rosewood' || v.theme === 'kayal') return '';
     var o = OPENER[v.theme] || OPENER.classic, kind = o[0];
     var date = first && first.date ? '<p class="wl-cover-d">' + esc(longDate(first.date)) + '</p>' : '';
     var mono = '<div class="wl-mono"><span>' + esc(initial(v.p1)) + '</span><i>&amp;</i><span>' + esc(initial(v.p2)) + '</span></div>';
@@ -972,6 +975,138 @@
       '<p class="wl-form-msg" role="status"></p></form></section>';
   }
 
+
+  /* ---------- Kayal: the backwaters in watercolour ---------- */
+  var KY = '/assets/img/ky/';
+  function kyImg(name, cls, lazy) { return '<img class="' + cls + '" src="' + KY + name + '.webp?v=1" alt="" aria-hidden="true"' + (lazy ? ' loading="lazy"' : '') + ' decoding="async">'; }
+  function kyWreath(v) {
+    // a thin laurel ring with the initials, like a printed monogram
+    var leaves = '';
+    for (var i = 0; i < 9; i++) {
+      var a = 200 + i * 15, rad = a * Math.PI / 180, x = 50 + Math.cos(rad) * 40, y = 50 + Math.sin(rad) * 40;
+      leaves += '<ellipse cx="' + f1(x) + '" cy="' + f1(y) + '" rx="5" ry="2" transform="rotate(' + (a + 60) + ' ' + f1(x) + ' ' + f1(y) + ')"/>';
+      var a2 = 340 - i * 15, rad2 = a2 * Math.PI / 180, x2 = 50 + Math.cos(rad2) * 40, y2 = 50 + Math.sin(rad2) * 40;
+      leaves += '<ellipse cx="' + f1(x2) + '" cy="' + f1(y2) + '" rx="5" ry="2" transform="rotate(' + (a2 - 60) + ' ' + f1(x2) + ' ' + f1(y2) + ')"/>';
+    }
+    return '<span class="ky-wreath" aria-hidden="true"><svg viewBox="0 0 100 100"><g fill="none" stroke="#8FA37A" stroke-width=".9">' + leaves + '</g><path d="M50,22 V78" stroke="#B8913F" stroke-width=".6"/></svg>' +
+      '<b>' + esc(initial(v.p1)) + '</b><b>' + esc(initial(v.p2)) + '</b></span>';
+  }
+  function kyCover(v, first) {
+    return '<div class="wl-cover ky" role="dialog" aria-label="Invitation" data-act="1500" data-out="1100">' +
+      '<div class="ky-env">' +
+        '<div class="ky-card">' + kyImg('hero', 'ky-card-art', false) + '</div>' +
+        '<div class="ky-pocket"></div>' +
+        '<div class="ky-flap"><div class="ky-flap-f">' + kyImg('liner', 'ky-liner', false) + '<svg class="ky-edge" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L50,100 L100,0" fill="none" stroke="#C9A75C" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div><div class="ky-flap-b"></div></div>' +
+      '</div>' + kyWreath(v) +
+      '<button type="button" class="wl-open ky-seal" aria-label="Open the invitation">' + kyImg('seal', 'ky-seal-img', false) + '<span>' + esc(initial(v.p1)) + '<i>&amp;</i>' + esc(initial(v.p2)) + '</span></button>' +
+      '<div class="ky-cover-txt"><p class="ky-k">Our forever begins</p><p class="ky-script">together</p>' + (first && first.date ? '<p class="ky-d">' + esc(longDate(first.date)) + '</p>' : '') + '<p class="ky-tap">Tap the seal</p></div></div>';
+  }
+  function kyHead(title, sub) { return '<h2>' + esc(title) + '</h2>' + (sub ? '<p class="ky-sub">' + esc(sub) + '</p>' : '') + '<span class="ky-rule" aria-hidden="true"><i></i></span>'; }
+  function kyVignette(name) {
+    var n = (name || '').toLowerCase();
+    if (/church|matrimony|betroth|minnu|manasammatham|nuptial|chapel|basilica|forane|engage/.test(n)) return 'church';
+    if (/temple|muhurt|thali|kshet|guruvayur|kalyanam|vivah|nikah|masjid|anand/.test(n)) return 'temple';
+    return 'glasses';
+  }
+  function kyPage(v, mode, photos, first, title) {
+    var h = '', dp = first && first.date ? parts(first.date) : null;
+    // 1. the painted arch: names, then scratch the blue to reveal the date
+    h += '<header class="wl-hero ky-hero" data-sec="hero">' + kyImg('hero', 'ky-hero-art', false) + particles(ANIM[v.theme]) +
+      '<div class="ky-hero-in">' + kyWreath(v) +
+      '<h1 class="wl-names"><span>' + esc(v.p1) + '</span><span class="wl-amp">&amp;</span><span>' + esc(v.p2) + '</span></h1>' +
+      '<p class="ky-k">are getting married</p>' +
+      (dp ? '<div class="ky-scr' + (mode === 'editor' ? ' done' : '') + '"><p class="ky-scr-date">' + esc(longDate(first.date)) + (first.time ? '<span>' + esc(time12(first.time)) + '</span>' : '') + '</p>' +
+        (mode === 'editor' ? '' : '<canvas aria-hidden="true"></canvas><button type="button" class="ky-scr-tap">Scratch to reveal the date</button>') + '</div>' : '') +
+      (first && startOf(first) ? '<div class="wl-cd ky-cd">' + ['Days', 'Hours', 'Minutes', 'Seconds'].map(function (l) { return '<div><b>0</b><span>' + l + '</span></div>'; }).join('') + '</div><p class="wl-cd-done" hidden>Just married. Thank you for your blessings.</p>' : '') +
+      '</div></header>';
+    // 2. introducing: the terrace over the backwaters
+    h += '<section class="wl-sec ky-intro" data-sec="couple"><div class="ky-intro-in"><p class="ky-k">Introducing</p>' + kyWreath(v) +
+      '<div class="ky-pair"><div><h3>' + esc(v.p1) + '</h3>' + (v.p1f ? '<p>' + nl2br(v.p1f) + '</p>' : '') + (v.aboutP1 ? '<p class="ky-about">' + nl2br(v.aboutP1) + '</p>' : '') + '</div>' +
+      '<span class="ky-amp" aria-hidden="true">&amp;</span><div><h3>' + esc(v.p2) + '</h3>' + (v.p2f ? '<p>' + nl2br(v.p2f) + '</p>' : '') + (v.aboutP2 ? '<p class="ky-about">' + nl2br(v.aboutP2) + '</p>' : '') + '</div></div>' +
+      (v.message ? '<p class="ky-msg">' + nl2br(v.message) + '</p>' : '') + '</div>' + kyImg('terrace', 'ky-intro-art', true) + '</section>';
+    // 3. our story: polaroids to swipe through
+    if (photos.length || v.story) {
+      h += '<section class="wl-sec ky-story" data-sec="story">' + kyImg('corner', 'ky-corner l', true) + kyImg('corner', 'ky-corner r', true) + kyHead('Our story');
+      if (photos.length) h += '<div class="ky-pol-wrap"><button type="button" class="ky-pol-b p" aria-label="Previous photo">&#8249;</button><div class="ky-pols" data-sec="photos">' +
+        photos.map(function (src, i) { return '<figure class="ky-pol" style="--r:' + [-2.5, 2, -1.2, 2.8, -2][i % 5] + 'deg"><img src="' + esc(src) + '" alt="Photo ' + (i + 1) + '" loading="lazy"><figcaption>' + ['The beginning', 'Our little moments', 'Always you', 'Forever starts here', 'Us'][i % 5] + '</figcaption></figure>'; }).join('') +
+        '</div><button type="button" class="ky-pol-b n" aria-label="Next photo">&#8250;</button></div>';
+      if (v.story) h += '<p class="ky-story-t">' + nl2br(v.story) + '</p>';
+      h += '</section>';
+    }
+    // 4. schedule: each celebration on its own torn paper, with its own painting
+    if (v.events.length) {
+      h += '<section class="wl-sec ky-sched" data-sec="events"><div class="ky-band">' + kyImg('torn1', 'ky-band-bg', true) + '<h2>Schedule of events</h2><p class="ky-sub">' + (v.events.length > 1 ? v.events.length + ' celebrations' : 'The celebration') + '</p></div>';
+      v.events.forEach(function (ev, i) {
+        var m = mapLink(ev), blue = i % 2 === 1;
+        h += '<article class="ky-ev' + (blue ? ' blue' : '') + '">' + (blue ? kyImg('torn2', 'ky-ev-bg', true) : kyImg(kyVignette((ev.name || '') + ' ' + (ev.venue || '')), 'ky-ev-art', true)) +
+          '<div class="ky-ev-in">' + (ev.date ? '<p class="ky-k">' + esc(longDate(ev.date)) + '</p>' : '') + '<h3>' + esc(ev.name || 'Wedding') + '</h3>' +
+          (ev.time ? '<p class="ky-ev-t">' + esc(time12(ev.time)) + '</p>' : '') + (ev.venue ? '<p class="ky-ev-v">' + esc(ev.venue) + '</p>' : '') + (ev.address ? '<p class="ky-ev-a">' + nl2br(ev.address) + '</p>' : '') +
+          '<div class="wl-ev-acts">' + (m ? '<a class="wl-btn" href="' + esc(m) + '" target="_blank" rel="noopener">Directions</a>' : '') + (ev.date ? '<a class="wl-btn ghost" href="' + esc(calLink(ev, title)) + '" target="_blank" rel="noopener">Add to calendar</a>' : '') + '</div></div></article>';
+      });
+      if (v.main && v.main.venue && mode !== 'editor') h += '<div class="ky-map"><iframe loading="lazy" title="Map of ' + esc(v.main.venue) + '" src="https://maps.google.com/maps?q=' + encodeURIComponent([v.main.venue, v.main.address].filter(Boolean).join(', ')) + '&z=15&output=embed" referrerpolicy="no-referrer-when-downgrade"></iframe></div>';
+      h += '</section>';
+    }
+    if (v.dress || v.dressColors.length) h += '<section class="wl-sec wl-dress ky-plain" data-sec="dress">' + kyHead('Dress code') + (v.dress ? '<p>' + nl2br(v.dress) + '</p>' : '') + swatches(v.dressColors) + '</section>';
+    if (v.notes) h += '<section class="wl-sec ky-plain" data-sec="notes">' + kyHead('Good to know') + '<p>' + nl2br(v.notes) + '</p></section>';
+    h += videoHtml(v);
+    // 5. RSVP inside an arch
+    var rs = rsvpHtml(v, mode);
+    if (rs) h += rs.replace(/<h2>Will you join us\?<\/h2>/, '<div class="ky-arch">' + kyImg('corner', 'ky-corner l', true) + kyImg('church', 'ky-arch-art', true) + kyWreath(v) + '<h2>RSVP</h2><p class="ky-sub">Kindly let us know if you can join us</p>')
+      .replace(/<\/form><\/section>$/, '</form></div></section>');
+    h += giftsHtml(v);
+    if (v.contactName || v.contactPhone) {
+      var tel = v.contactPhone.replace(/^\+?91/, '');
+      h += '<section class="wl-sec wl-contact ky-plain" data-sec="contact"><p>For directions or anything else, call ' + esc(v.contactName || 'us') + '</p>' +
+        (tel ? '<div class="wl-ev-acts"><a class="wl-btn" href="tel:+91' + esc(tel) + '">Call</a><a class="wl-btn ghost" href="https://wa.me/91' + esc(tel) + '" target="_blank" rel="noopener">WhatsApp</a></div>' : '') + '</section>';
+    }
+    h += '<div class="ky-foot" aria-hidden="true">' + kyImg('liner', 'ky-foot-art', true) + '</div>';
+    return h;
+  }
+  // the blue watercolour strip guests scratch to see the date; confetti when it is gone
+  function kyScratch(root) {
+    var box = root.querySelector('.ky-scr'); if (!box || box.classList.contains('done')) return;
+    var c = box.querySelector('canvas'), tap = box.querySelector('.ky-scr-tap'), finished = false;
+    function finish() {
+      if (finished) return; finished = true; box.classList.add('done'); kyConfetti(box);
+      var cd = root.querySelector('.ky-cd'); if (cd) cd.classList.add('on');
+    }
+    tap.addEventListener('click', finish);
+    function paint() {
+      var r = box.getBoundingClientRect(); if (!r.width) return setTimeout(paint, 300);
+      var dpr = w.devicePixelRatio || 1; c.width = r.width * dpr; c.height = r.height * dpr;
+      var x = c.getContext('2d'); x.scale(dpr, dpr);
+      var g = x.createLinearGradient(0, 0, r.width, r.height); g.addColorStop(0, '#2F5D9A'); g.addColorStop(.45, '#4F7FBF'); g.addColorStop(1, '#2A4F86');
+      x.fillStyle = g; x.fillRect(0, 0, r.width, r.height);
+      for (var i = 0; i < 40; i++) { x.fillStyle = 'rgba(255,255,255,' + (Math.random() * .08) + ')'; x.beginPath(); x.arc(Math.random() * r.width, Math.random() * r.height, 6 + Math.random() * 26, 0, 7); x.fill(); }
+      x.globalCompositeOperation = 'destination-out';
+      var down = false, n = 0, started = false;
+      function at(e) { var b = c.getBoundingClientRect(), p = e.touches ? e.touches[0] : e; return [p.clientX - b.left, p.clientY - b.top]; }
+      function rub(e) {
+        if (!down || finished) return; e.preventDefault(); tap.style.opacity = 0;
+        if (!started) { started = true; setTimeout(finish, 2600); }
+        var p = at(e); x.beginPath(); x.arc(p[0], p[1], 20, 0, 7); x.fill();
+        if (++n % 6) return;
+        var d = x.getImageData(0, 0, c.width, c.height).data, clear = 0;
+        for (var i = 3; i < d.length; i += 64) if (!d[i]) clear++;
+        if (clear / (d.length / 64) > .3) finish();
+      }
+      c.addEventListener('pointerdown', function (e) { down = true; rub(e); });
+      c.addEventListener('pointermove', rub);
+      w.addEventListener('pointerup', function () { down = false; });
+      c.addEventListener('touchmove', function (e) { down = true; rub(e); }, { passive: false });
+    }
+    paint();
+  }
+  function kyConfetti(box) {
+    var r = rng(11), o = '';
+    for (var i = 0; i < 46; i++) o += '<i style="--x:' + f1(-170 + r() * 340) + 'px;--y:' + f1(-200 - r() * 160) + 'px;--r:' + Math.floor(r() * 720 - 360) + 'deg;animation-delay:' + f1(r() * .15) + 's;background:' + ['#2F5D9A', '#9CC3E6', '#FFFFFF', '#C9D8EA', '#B8913F'][i % 5] + '"></i>';
+    var el = doc.createElement('div'); el.className = 'ky-conf'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = o; box.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3200);
+  }
+  function kyPolaroids(root) {
+    var s = root.querySelector('.ky-pols'); if (!s) return;
+    root.querySelectorAll('.ky-pol-b').forEach(function (b) { b.addEventListener('click', function () { s.scrollBy({ left: (b.classList.contains('n') ? 1 : -1) * s.clientWidth * .8, behavior: 'smooth' }); }); });
+  }
 
   /* ---------- dress code (every design; Rosewood draws it in its own way) ---------- */
   var COLOR_NAMES = { wine: '#6E1626', burgundy: '#6E1626', maroon: '#6E1626', blush: '#E8C4C2', gold: '#C9A24A', golden: '#C9A24A', ivory: '#F4EADB', cream: '#F1E6D0',
@@ -1202,6 +1337,7 @@
         '<button type="button" class="wl-open wl-seal" aria-label="Open invitation"><span>' + esc(initial(v.p1)) + '<i>&amp;</i>' + esc(initial(v.p2)) + '</span></button></div>' +
         '<p class="wl-cover-d">' + (first && first.date ? esc(longDate(first.date)) : '') + '</p><p class="wl-env-tap">Tap the seal to open</p></div></div>';
       else if (v.theme === 'rosewood') html += rwCover(v, first);
+      else if (v.theme === 'kayal') html += kyCover(v, first);
       else html += opener(v, title, first);
     }
 
@@ -1218,6 +1354,7 @@
     html += '<nav class="wl-nav" aria-label="Invitation"><button type="button" class="wl-nav-mono" data-go="hero">' + esc(initial(v.p1)) + '<i>&amp;</i>' + esc(initial(v.p2)) + '</button><div class="wl-nav-l">' +
       links.map(function (l) { return '<button type="button" data-go="' + l[0] + '">' + l[1] + '</button>'; }).join('') + '</div></nav>';
     if (v.theme === 'rosewood') html += rwPage(v, mode, photos, first, title);
+    else if (v.theme === 'kayal') html += kyPage(v, mode, photos, first, title);
     else {
     if (PHOTO_LED[v.theme]) {
       // photo-led designs: the couple's photo fills the first screen
@@ -1424,6 +1561,7 @@
       if (sec) { var y = sec.getBoundingClientRect().top + (root.ownerDocument.scrollingElement || doc.documentElement).scrollTop - 56; (root.ownerDocument.defaultView || w).scrollTo({ top: y, behavior: 'smooth' }); }
     });
 
+    kyScratch(root); kyPolaroids(root);
     // Rosewood: the RSVP form sits behind a wax seal; a rose travels down the schedule
     var rseal = root.querySelector('.rw-rsvp-seal');
     if (rseal) rseal.addEventListener('click', function () {
