@@ -969,6 +969,8 @@
   }
 
   /* ---------- Rosewood: its own page, section by section ---------- */
+  var RW = '/assets/img/rw/';
+  function rwImg(name, cls, lazy) { return '<img class="' + cls + '" src="' + RW + name + '.webp?v=1" alt="" aria-hidden="true"' + (lazy ? ' loading="lazy"' : '') + ' decoding="async">'; }
   function rwScene() {
     // the hero painting: an ivory arch over a still lake, two swans, roses climbing the pillars
     var r = '<svg class="rw-scene" viewBox="0 0 400 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>' +
@@ -1002,6 +1004,11 @@
     });
     return r + '</svg>';
   }
+  function rwVenue(name) {
+    var n = (name || '').toLowerCase();
+    if (/masjid|mosque|juma|jama/.test(n)) return rwVenueArt(name);
+    return rwImg(/church|basilica|cathedral|forane|chapel|st\.|st |palli|matrimony|nuptial/.test(n) ? 'church' : 'hall', 'rw-venue-img', true);
+  }
   function rwVenueArt(name) {
     var n = (name || '').toLowerCase(), g = '<g fill="none" stroke="#8A6455" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">';
     if (/church|basilica|cathedral|forane|chapel|st\.|st |palli/.test(n))
@@ -1033,12 +1040,12 @@
   function rwPage(v, mode, photos, first, title) {
     var h = '', dp = first && first.date ? parts(first.date) : null, pad = function (n) { return ('0' + n).slice(-2); };
     // 1. the painting
-    h += '<header class="wl-hero rw-hero" data-sec="hero">' + rwScene() + particles(ANIM[v.theme]) +
+    h += '<header class="wl-hero rw-hero" data-sec="hero">' + rwImg('hero', 'rw-scene', false) + particles(ANIM[v.theme]) +
       '<div class="rw-hero-in"><p class="rw-wd">Wedding Day</p>' + (dp ? '<p class="rw-num">' + pad(dp.d) + '.' + pad(dp.mo + 1) + '.' + String(dp.y).slice(2) + '</p>' : '') +
       '<h1 class="wl-names"><span>' + esc(v.p1) + '</span><span class="wl-amp">&amp;</span><span>' + esc(v.p2) + '</span></h1>' +
       '</div><p class="rw-down">Scroll down<i aria-hidden="true"></i></p></header>';
     // 2. the invitation itself, on a torn sheet with roses
-    h += '<section class="wl-sec rw-inv" data-sec="card"><span class="rw-tear" aria-hidden="true"></span>' + rwCluster('rw-inv-roses l') + rwCluster('rw-inv-roses r') +
+    h += '<section class="wl-sec rw-inv" data-sec="card"><span class="rw-tear" aria-hidden="true"></span>' + rwImg('corner', 'rw-inv-roses l', true) + rwImg('corner', 'rw-inv-roses r', true) +
       (photos[0] ? '<figure class="rw-photo" data-sec="photos"><img src="' + esc(photos[0]) + '" alt="' + esc(title) + '"></figure>' : '') +
       '<p class="rw-inv-names">' + esc(v.p1) + ' <i>&amp;</i> ' + esc(v.p2) + '</p><p class="rw-inv-sub">warmly invite you</p>' +
       '<p class="rw-inv-line">' + esc(v.intro) + ', ' + esc(v.line.replace(/^invite you to /i, 'to ')) + '</p>' +
@@ -1060,7 +1067,7 @@
     if (v.events.length) {
       var days = {}, order = [];
       v.events.forEach(function (ev) { var k = ev.date || ''; if (!days[k]) { days[k] = []; order.push(k); } days[k].push(ev); });
-      h += '<section class="wl-sec rw-sched" data-sec="events">' + rwHead('Schedule of events') + '<div class="rw-tl"><span class="rw-tl-line" aria-hidden="true"></span><span class="rw-tl-rose" aria-hidden="true">' +
+      h += '<section class="wl-sec rw-sched" data-sec="events">' + rwImg('garland', 'rw-garland', true) + rwHead('Schedule of events') + '<div class="rw-tl"><span class="rw-tl-line" aria-hidden="true"></span><span class="rw-tl-rose" aria-hidden="true">' +
         '<svg viewBox="-20 -20 40 40">' + rose(0, 0, 13, '#8E2436', '#5A0F1E') + '</svg></span>';
       order.forEach(function (k) {
         if (k) h += '<p class="rw-tl-day"><span>' + esc(longDate(k)) + '</span></p>';
@@ -1076,7 +1083,7 @@
         var key = (ev.venue || '').trim().toLowerCase(); if (!key || seen[key]) return; seen[key] = 1;
         var q = [ev.venue, ev.address].filter(Boolean).join(', '), map = mapLink(ev);
         var all = v.events.filter(function (e) { return (e.venue || '').trim().toLowerCase() === key; });
-        h += '<section class="wl-sec rw-venue" data-sec="venue">' + rwHead('Location', all.map(function (e) { return e.name || 'Wedding'; }).join(' · ')) + rwVenueArt(ev.venue + ' ' + (ev.name || '')) +
+        h += '<section class="wl-sec rw-venue" data-sec="venue">' + rwHead('Location', all.map(function (e) { return e.name || 'Wedding'; }).join(' · ')) + rwVenue(ev.venue + ' ' + (ev.name || '')) +
           '<h3>' + esc(ev.venue) + '</h3>' + (ev.address ? '<p class="rw-addr">' + nl2br(ev.address) + '</p>' : '') +
           (ev.date ? '<p class="rw-when">' + esc(longDate(ev.date)) + (ev.time ? ' · ' + esc(time12(ev.time)) : '') + '</p>' : '') +
           (mode === 'editor' ? '<div class="rw-map rw-map-ph">Map of ' + esc(ev.venue) + '</div>' : '<div class="rw-map"><iframe loading="lazy" title="Map of ' + esc(ev.venue) + '" src="https://maps.google.com/maps?q=' + encodeURIComponent(q) + '&z=15&output=embed" referrerpolicy="no-referrer-when-downgrade"></iframe></div>') +
@@ -1085,13 +1092,13 @@
       });
     }
     // 7. dress code, drawn in their colours
-    if (v.dress || v.dressColors.length) h += '<section class="wl-sec wl-dress rw-dress" data-sec="dress">' + rwHead('Dress code') + (w.WL_RW_PEOPLE ? '<img class="rw-people" src="' + esc(w.WL_RW_PEOPLE) + '" alt="" loading="lazy">' : '') +
+    if (v.dress || v.dressColors.length) h += '<section class="wl-sec wl-dress rw-dress" data-sec="dress">' + rwHead('Dress code') + rwImg('guests', 'rw-people', true) +
       (v.dress ? '<p>' + nl2br(v.dress) + '</p>' : '') + swatches(v.dressColors) + '</section>';
     if (v.notes) h += '<section class="wl-sec rw-notes" data-sec="notes">' + rwHead('Good to know') + '<p>' + nl2br(v.notes) + '</p></section>';
     h += videoHtml(v) + galleryHtml(v, photos);
     // 8. RSVP behind a wax seal
     var rs = rsvpHtml(v, mode);
-    if (rs) h += rs.replace(/<h2>Will you join us\?<\/h2>[\s\S]*?<form class="wl-form"/, rwHead('Confirm your attendance') +
+    if (rs) h += rs.replace(/<h2>Will you join us\?<\/h2>[\s\S]*?<form class="wl-form"/, rwImg('garland', 'rw-garland', true) + rwHead('Confirm your attendance') +
       '<p class="rw-rsvp-sub">To help us prepare for a joyful celebration, kindly confirm your attendance.</p>' +
       '<button type="button" class="rw-rsvp-seal" aria-expanded="false"><span>RSVP</span></button><p class="rw-rsvp-tap">Tap the seal</p><form class="wl-form rw-closed"');
     h += giftsHtml(v);

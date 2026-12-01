@@ -1612,3 +1612,12 @@
 .wl[data-theme=rosewood] .wl-form { max-height: 1200px; overflow: hidden; transition: max-height .8s cubic-bezier(.3,0,.2,1), opacity .6s .15s, transform .6s .15s; text-align: left; }
 .wl[data-theme=rosewood] .wl-form.rw-closed { max-height: 0; opacity: 0; transform: translateY(16px); pointer-events: none; }
 .wl[data-theme=rosewood] .wl-gal h2, .wl[data-theme=rosewood] .wl-video h2, .wl[data-theme=rosewood] .wl-gifts h2 { margin-bottom: 18px; }
+
+/* Rosewood painted artwork */
+.rw-scene { object-fit: cover; object-position: 50% 40%; }
+.wl[data-theme=rosewood] .rw-hero { background: #F3E3D6; }
+.rw-hero-in { top: 15%; padding: 0 22%; }
+img.rw-inv-roses { top: -26px; width: 50%; max-width: 250px; height: auto; }
+.rw-garland { display: block; width: 88%; max-width: 380px; height: auto; margin: -10px auto 8px; }
+.rw-venue-img { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto 16px; }
+img.rw-people { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto 20px; }
