@@ -70,6 +70,7 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
 <main class="wrap owner">
 <?php if (!$paid): ?>
   <section class="card intro">
+    <ol class="journey" aria-label="Your progress"><li class="done"><b>1</b>Your details</li><li class="on"><b>2</b>See it</li><li class=""><b>3</b>Publish free</li></ol>
     <h1>Here is your invite, <?= e($names) ?>.</h1>
     <p class="lead">Scroll through it and tap around. When you're happy, pick a plan to publish it and get the link to share.</p>
   </section>
@@ -122,6 +123,7 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
   </section>
 
   <section class="card plans-card" id="plans">
+    <p class="journey-k">Step 3 of 3</p>
     <h2>Publish your invite</h2>
     <form class="trial-form" id="trial-form" novalidate>
       <p class="trial-lead"><b>Go live free for <?= TRIAL_DAYS ?> days</b> with this design. Share it with your family, then decide.</p>

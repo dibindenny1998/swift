@@ -2,6 +2,7 @@
   'use strict';
   var CFG = window.WL_CFG;
   var EX = CFG.existing;
+  if (!EX && /[?&]t=[a-z]/.test(location.search)) document.body.classList.add('quick-start');
   var form = document.getElementById('f');
   var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
   var navBtns = Array.prototype.slice.call(document.querySelectorAll('.steps-nav button'));
@@ -282,12 +283,24 @@
 
   // ---------- steps ----------
   var cur = 0;
+  // a missing field turns red, says what is needed right under it, and gives a small shake
+  function fieldErr(el, msg) {
+    if (!el) return;
+    var box = el.closest('.field') || el.parentNode, s = box.querySelector('.ferr');
+    if (!s) { s = document.createElement('small'); s.className = 'ferr'; s.setAttribute('role', 'alert'); box.appendChild(s); }
+    s.textContent = msg; el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); el.setAttribute('aria-invalid', 'true');
+  }
+  function clearErr(el) { var box = el.closest('.field') || el.parentNode, s = box && box.querySelector('.ferr'); el.classList.remove('bad'); el.removeAttribute('aria-invalid'); if (s) s.remove(); }
+  form.addEventListener('input', function (e) { if (e.target.classList && e.target.classList.contains('bad') && e.target.value.trim()) clearErr(e.target); });
+  function firstBad() { var b = form.querySelector('.bad'); if (b) { b.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { b.focus({ preventScroll: true }); }, 350); } }
   function validate(step) {
     var err = panels[step].querySelector('.err');
     var msg = '';
     if (step === 1) {
-      if (!(data.p1 || '').trim()) { msg = 'Add the first name.'; form.elements.p1.focus(); }
-      else if (!(data.p2 || '').trim()) { msg = 'Add the second name.'; form.elements.p2.focus(); }
+      var miss1 = !(data.p1 || '').trim(), miss2 = !(data.p2 || '').trim();
+      if (miss1) fieldErr(form.elements.p1, 'Please enter the first name');
+      if (miss2) fieldErr(form.elements.p2, 'Please enter the second name');
+      if (miss1 || miss2) { msg = ' '; firstBad(); }
     }
     if (step === 0 && lockedPlan) {
       var t0 = THEMES_OK();
@@ -323,6 +336,8 @@
     show(n);
   }
   function show(n) {
+    // the quick first screen has its own 3-step bar; the full builder tabs appear once they go further
+    if (n !== 1) document.body.classList.remove('quick-start');
     cur = n;
     panels.forEach(function (p, i) { p.hidden = i !== n; });
     navBtns.forEach(function (b, i) {
@@ -343,7 +358,13 @@
   // a design picked on the home page (or an invite being edited) starts on the names step
   if (CFG.start) { cur = 0; show(CFG.start); window.scrollTo(0, 0); }
   form.addEventListener('click', function (e) {
-    if (e.target.closest('.js-quick')) { quick = e.target.closest('.js-quick'); var qerr = panels[1].querySelector('.err'); if (validate(0) && validate(1) && (data.events.some(function (x) { return x.date; }) || (qerr.textContent = 'Add your wedding date.', qdate && qdate.focus(), false))) form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true })); else quick = null; return; }
+    if (e.target.closest('.js-quick')) {
+      quick = e.target.closest('.js-quick');
+      var ok0 = validate(0), ok1 = validate(1), hasDate = data.events.some(function (x) { return x.date; });
+      if (!hasDate && qdate) { fieldErr(qdate, 'Please pick your wedding date'); if (ok1) firstBad(); }
+      if (ok0 && ok1 && hasDate) form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true })); else quick = null;
+      return;
+    }
     if (e.target.closest('.js-next')) go(cur + 1);
     if (e.target.closest('.js-back')) show(Math.max(0, cur - 1));
   });

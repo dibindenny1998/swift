@@ -447,3 +447,21 @@ body.on-quick .prev-fab { display: none !important; }
 .fn-counts span { font-size: .82rem; color: var(--ink-2); }
 .ev-row input { width: 100%; min-width: 0; padding: 12px 14px; border: 1px solid var(--hair); border-radius: 12px; background: #fff; font: 400 1rem var(--body); color: var(--ink); }
 .ev-row input:focus { outline: 2px solid var(--wine); outline-offset: 1px; }
+/* required fields: red, a message under the field, a small shake */
+input.bad, select.bad, textarea.bad { border-color: #C62828 !important; box-shadow: 0 0 0 3px rgba(198,40,40,.15) !important; background: #FFF6F6 !important; animation: fShake .38s ease; }
+.ferr { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: #C62828; font: 600 .88rem var(--body); }
+.ferr::before { content: '!'; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: #C62828; color: #fff; font-size: .72rem; flex: 0 0 auto; }
+@keyframes fShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
+@media (prefers-reduced-motion: reduce) { input.bad, select.bad, textarea.bad { animation: none; } }
+/* where am I: Your details, See it, Publish free */
+.journey { display: flex; gap: 6px; list-style: none; margin: 0 0 18px; padding: 0; counter-reset: none; }
+.journey li { flex: 1; display: flex; align-items: center; gap: 7px; padding: 8px 10px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px var(--hair); font: 600 .78rem/1.15 var(--body); color: var(--ink-2); }
+.journey li b { display: grid; place-items: center; flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%; background: #F1E6E3; color: var(--ink-2); font-size: .75rem; }
+.journey li.on { box-shadow: inset 0 0 0 1.5px var(--wine); color: var(--wine-d); }
+.journey li.on b { background: var(--wine); color: #fff; }
+.journey li.done { color: #2F6B4F; }
+.journey li.done b { background: #2F6B4F; color: #fff; font-size: 0; }
+.journey li.done b::after { content: '✓'; font-size: .8rem; }
+.journey-k { margin: 0 0 2px; font: 700 .72rem var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--wine); }
+.quick-next { margin: 18px 0 -6px; font-size: .9rem; color: var(--ink-2); }
+body.quick-start .steps-nav { display: none; }
