@@ -246,6 +246,9 @@ function db(): PDO
     if (!in_array('trial', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN trial INTEGER NOT NULL DEFAULT 0');
     if (!in_array('link_mails', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN link_mails INTEGER NOT NULL DEFAULT 0');
     if (!in_array('link_mailed_at', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN link_mailed_at TEXT');
+    if (!in_array('trial_ip', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN trial_ip TEXT');
+    if (!in_array('trial_started_at', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN trial_started_at TEXT');
+    if (!in_array('trial_reminded', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN trial_reminded INTEGER NOT NULL DEFAULT 0');
     $pdo->exec("CREATE TABLE IF NOT EXISTS customers (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         kind TEXT NOT NULL, ref_id INTEGER NOT NULL,
@@ -881,3 +884,12 @@ function customer_rows(): array
     }
     return $out;
 }
+
+// trial reminders run after the page has been sent (throttled to every 15 minutes)
+if (PHP_SAPI !== 'cli' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
+    register_shutdown_function(function () {
+        if (function_exists('fastcgi_finish_request')) @fastcgi_finish_request();
+        try { run_trial_reminders(); } catch (Throwable $t) {}
+    });
+}
+

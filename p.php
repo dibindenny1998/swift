@@ -54,7 +54,7 @@ $cfg = [
     't' => $inv['token'], 'paid' => $paid, 'plan' => $inv['plan'], 'data' => $d,
     'prices' => ['free' => 0, 'standard' => $ps, 'premium' => $pp], 'upgrade' => $upgradeDiff, 'upgrades' => $upgrades, 'defaultPlan' => $defaultPlan,
     'rank' => PLAN_RANK, 'tierNames' => TIER_NAMES, 'live' => payments_live(),
-    'signedIn' => (bool)current_user(), 'hasDetails' => (bool)$cust, 'prefill' => ['phone' => $inv['phone'] ?: '', 'email' => $inv['email'] ?: '', 'name' => ''], 'states' => INDIAN_STATES,
+    'signedIn' => (bool)current_user(), 'hasEmail' => !empty($inv['email']), 'hasDetails' => (bool)$cust, 'prefill' => ['phone' => $inv['phone'] ?: '', 'email' => $inv['email'] ?: '', 'name' => ''], 'states' => INDIAN_STATES,
     'refLink' => $refLink, 'showUpsell' => $justPublished && $paid && $inv['plan'] !== 'premium', 'purchase' => $trackPurchase ? ['value' => $inv['amount'] / 100, 'id' => 'inv_' . $inv['id']] : null,
 ];
 site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $brand);
@@ -74,16 +74,23 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
     <p class="lead">Scroll through it and tap around. When you're happy, pick a plan to publish it and get the link to share.</p>
   </section>
 
-  <section class="card keep-card" id="keep">
-    <h2>Don't lose your website</h2>
-    <p class="lead">We'll email you the private link, so you can come back and finish it from any phone.</p>
-    <form class="keep-form" id="keep-form" novalidate>
-      <label class="sr" for="keep-email">Your email</label>
-      <input id="keep-email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="you@example.com" value="<?= e($inv['email'] ?? '') ?>">
-      <button class="btn" id="keep-go">Email me my link</button>
+  <?php $hasPhoto = !empty($d['photos']); $hasVenue = false; foreach (($d['events'] ?? []) as $ev) if (trim($ev['venue'] ?? '') !== '') $hasVenue = true; ?>
+  <?php if (!$hasPhoto || !$hasVenue): ?>
+  <section class="card keep-card mk-card" id="keep">
+    <h2>Make it yours</h2>
+    <p class="lead"><?= !$hasPhoto && !$hasVenue ? 'Two quick touches and it looks ready to share.' : 'One quick touch and it looks ready to share.' ?></p>
+    <?php if (!$hasPhoto): ?>
+    <label class="mk-photo"><input type="file" id="mk-photo" accept="image/*"><span class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Add your photo</span><small>Your own photo on the cover is what makes it feel like yours.</small></label>
+    <?php endif; ?>
+    <?php if (!$hasVenue): ?>
+    <form class="mk-venue" id="mk-venue" novalidate>
+      <label for="mk-v">Wedding venue <small>(guests get directions)</small></label>
+      <div class="mk-row"><input id="mk-v" maxlength="80" autocomplete="off" placeholder="St. Mary's Church, Kochi"><button class="btn alt">Save</button></div>
     </form>
-    <p class="keep-msg" id="keep-msg" role="status"></p>
+    <?php endif; ?>
+    <p class="keep-msg" id="mk-msg" role="status"></p>
   </section>
+  <?php endif; ?>
 
   <section class="card design-card" id="design">
     <div class="design-head"><h2>Change design</h2><small id="design-msg" role="status"></small></div>
@@ -99,18 +106,24 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
 
   <section class="card plans-card" id="plans">
     <h2>Publish your invite</h2>
+    <form class="trial-form" id="trial-form" novalidate>
+      <p class="trial-lead"><b>Go live free for <?= TRIAL_DAYS ?> days</b> with this design. Share it with your family, then decide.</p>
+      <?php if (!current_user()): ?><label class="sr" for="trial-email">Your email</label><input id="trial-email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="Your email, to come back to your website" value="<?= e($inv['email'] ?? '') ?>"><?php endif; ?>
+      <button class="btn trial-btn" id="trial">Publish free for <?= TRIAL_DAYS ?> days</button>
+      <p class="trial-note">No payment now. We'll email you the link to your website.</p>
+    </form>
+    <div class="or-line"><span>or keep it live for a whole year</span></div>
     <div class="plan-opts" role="radiogroup" aria-label="Plan">
       <?php foreach ($planOpts as $k => [$desc, $amt]): $ok = theme_allowed($theme, $k); ?>
       <label class="plan-opt<?= $ok ? '' : ' off' ?>"><input type="radio" name="plan" value="<?= $k ?>"<?= $k === $defaultPlan ? ' checked' : '' ?><?= $ok ? '' : ' disabled' ?>>
         <div><b><?= PLAN_NAMES[$k] ?></b><span><?= e($desc) ?></span>
-<small class="why"<?= $ok ? ' hidden' : '' ?>>Your design is a <span class="why-tier"><?= TIER_NAMES[theme_tier($theme)] ?></span> design. <a href="#design">Pick another design</a> to use this plan.</small></div>
+<small class="why"<?= $ok ? ' hidden' : '' ?>>Your design is a <span class="why-tier"><?= TIER_NAMES[theme_tier($theme)] ?></span> design. Publish it free for <?= TRIAL_DAYS ?> days above, or <a href="#design">switch to a free design</a>.</small></div>
         <em><?= $amt ? ($k === 'premium' ? premium_price_html($amt) : '₹' . $amt) : 'Free' ?></em></label>
       <?php endforeach; ?>
     </div>
     <?php if ($offFriend || $offCredit): ?><p class="ref-applied">🎁 <?= $offFriend ? '₹' . $offFriend . ' friend discount' : '' ?><?= $offFriend && $offCredit ? ' + ' : '' ?><?= $offCredit ? '₹' . $offCredit . ' referral credit' : '' ?> applied to the prices above.</p><?php endif; ?>
-    <button type="button" class="btn pay-btn" id="pay">Pay ₹<?= $pp ?> and publish</button>
-    <button type="button" class="btn alt trial-btn" id="trial">Try Premium free for <?= TRIAL_DAYS ?> days</button>
-    <p class="trial-note">No payment now. Your website goes live with this design for <?= TRIAL_DAYS ?> days. Pay once to keep it live for a year.</p>
+    <button type="button" class="btn alt pay-btn" id="pay">Pay ₹<?= $pp ?> and publish</button>
+    <p class="value-line">Less than printing 50 cards, and it reaches every guest with maps and RSVP.</p>
     <p class="err" id="pay-err" role="alert" style="margin-top:10px"></p>
     <p class="safe"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l6 3v5c0 4-3 7-6 8-3-1-6-4-6-8V5l6-3z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>UPI, cards and net banking via <?= cf_live() ? 'Cashfree' : 'secure checkout' ?></p>
     <?= wa_help('Hi! We made our wedding website on ' . setting('brand') . ' (' . (THEMES[$theme]['name'] ?? $theme) . ' design, ' . invite_title($d) . '). We have a question before we pay.', 'Questions before you pay? Chat with us on WhatsApp') ?>
@@ -210,7 +223,7 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
     <div class="phone"><iframe id="pv" src="/frame.php" title="Your invite"></iframe></div>
   </aside>
 </main>
-<?php if (!$paid): ?><div class="mobile-pay"><a class="btn" href="#plans" id="m-pay">Pay ₹<?= $pp ?> and publish</a></div><?php endif; ?>
+<?php if (!$paid): ?><div class="mobile-pay"><a class="btn" href="#plans" id="m-pay">Publish free for <?= TRIAL_DAYS ?> days</a></div><?php endif; ?>
 <?php if (!empty($_GET['saved'])): ?><div class="toast" role="status" id="toast">Changes saved</div><?php endif; ?>
 
 <?php if ($paid && $inv['plan'] !== 'premium'): $upP = $upgrades['premium'] ?? null; $upS = $upgrades['standard'] ?? null; ?>

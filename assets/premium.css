@@ -359,3 +359,32 @@ body.on-quick .prev-fab { display: none !important; }
 .owner .keep-card { grid-area: keep; }
 .owner:has(.keep-card) { grid-template-areas: "intro stage" "keep stage" "design stage" "plans stage"; grid-template-rows: auto auto auto 1fr; }
 @media (max-width: 900px) { .owner:has(.keep-card) { grid-template-areas: "intro" "stage" "keep" "design" "plans"; grid-template-rows: auto; } }
+
+/* batch 1: trial first, make it yours */
+.trial-form { display: grid; gap: 10px; margin: 6px 0 4px; }
+.trial-lead { margin: 0; color: var(--ink); font-size: .98rem; }
+.trial-lead b { color: var(--wine-d); }
+.trial-form input { min-height: 52px; padding: 0 16px; border: 1px solid var(--hair); border-radius: 14px; background: #fff; font: inherit; font-size: 16px; color: var(--ink); width: 100%; }
+.trial-form .trial-btn { width: 100%; margin: 0; }
+.trial-form .trial-note { margin: 0; }
+.or-line { display: flex; align-items: center; gap: 12px; margin: 20px 0 12px; color: var(--ink-2); font-size: .86rem; }
+.or-line::before, .or-line::after { content: ''; flex: 1; height: 1px; background: var(--hair); }
+.plans-card .pay-btn.alt { width: 100%; }
+.value-line { margin: 8px 0 0; font-size: .86rem; color: var(--ink-2); text-align: center; }
+.mk-card h2 { font-size: 1.35rem; }
+.mk-card .lead { margin: 4px 0 14px; font-size: .95rem; }
+.mk-photo { display: grid; gap: 6px; margin-bottom: 14px; cursor: pointer; }
+.mk-photo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.mk-photo .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
+.mk-photo .btn svg { width: 22px; height: 22px; }
+.mk-photo small { color: var(--ink-2); font-size: .85rem; text-align: center; }
+.mk-venue label { display: block; font-weight: 600; font-size: .92rem; margin-bottom: 6px; }
+.mk-venue label small { font-weight: 400; color: var(--ink-2); }
+.mk-row { display: flex; gap: 8px; }
+.mk-row input { flex: 1; min-width: 0; min-height: 50px; padding: 0 14px; border: 1px solid var(--hair); border-radius: 14px; background: #fff; font: inherit; font-size: 16px; }
+.mk-row .btn { flex: 0 0 auto; min-height: 50px; }
+
+.q-photo-btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; border: 1.5px dashed rgba(142,36,70,.45); border-radius: 14px; color: var(--wine); font-weight: 600; cursor: pointer; background: #FFF9F5; }
+.q-photo-btn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.q-photo-btn svg { width: 22px; height: 22px; }
+.q-photo-btn small { font-weight: 400; color: var(--ink-2); }

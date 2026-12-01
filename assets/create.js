@@ -214,6 +214,20 @@
     }, Promise.resolve());
   });
 
+  // quick photo on the names step (same list as the Photos step)
+  var qPhoto = document.getElementById('q-photo');
+  if (qPhoto) qPhoto.addEventListener('change', function () {
+    var f = qPhoto.files[0]; qPhoto.value = ''; if (!f) return;
+    var l = document.getElementById('q-photo-l');
+    shrink(f).then(function (blob) {
+      photos.unshift({ kind: 'new', blob: blob, url: URL.createObjectURL(blob) });
+      photos = photos.slice(0, MAX_PHOTOS); drawPhotos(); changed('photos');
+      l.innerHTML = 'Photo added. <small>Tap to change</small>';
+      if (photos.length > 1 && photos[1].kind === 'new' && photos[1].fromQuick) { var old = photos.splice(1, 1)[0]; URL.revokeObjectURL(old.url); drawPhotos(); }
+      photos[0].fromQuick = true;
+    }).catch(function () { l.textContent = 'That photo could not be read. Try a JPG or PNG.'; });
+  });
+
   // ---------- music ----------
   var musicIn = document.getElementById('music-in'), musicX = document.getElementById('music-x'), musicLabel = document.getElementById('music-label');
   function drawMusic() {

@@ -75,7 +75,8 @@ site_head(($editing ? 'Edit your invite' : 'Make your wedding website free') . '
         <div class="field"><label for="p1">First name</label><input id="p1" name="p1" maxlength="40" required placeholder="Arjun" autocomplete="off"></div>
         <div class="field"><label for="p2">Second name</label><input id="p2" name="p2" maxlength="40" required placeholder="Meera" autocomplete="off"></div>
       </div>
-      <?php if (!$editing): ?><div class="field qdate"><label for="qdate">Wedding date</label><input id="qdate" type="date"></div><?php endif; ?>
+      <?php if (!$editing): ?><div class="field qdate"><label for="qdate">Wedding date</label><input id="qdate" type="date"></div>
+      <div class="field q-photo"><label class="q-photo-btn"><input type="file" id="q-photo" accept="image/*"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span id="q-photo-l">Add your photo <small>(optional)</small></span></label></div><?php endif; ?>
       <?= $editing ? '' : '<details class="more-opt"><summary>Add family names and a few lines about you <small>(optional)</small></summary>' ?>
       <div class="row2">
         <div class="field"><label for="p1_family">Family line for the first name</label><textarea id="p1_family" name="p1_family" maxlength="160" rows="2" placeholder="Son of Rajan &amp; Latha Menon, Thrissur"></textarea></div>

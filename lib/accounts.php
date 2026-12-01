@@ -107,6 +107,48 @@ function send_owner_link(string $email, array $inv): bool
     return @mail($email, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers, '-f' . $from);
 }
 
+/** Trial emails. $kind: 'start' (website is live) or 'reminder' (sent the day before it pauses). */
+function send_trial_mail(string $email, array $inv, string $kind): bool
+{
+    $brand = setting('brand');
+    $host = preg_replace('#^https?://#', '', base_url());
+    $from = setting('mail_from') ?: ('no-reply@' . preg_replace('/^www\./', '', parse_url(base_url(), PHP_URL_HOST) ?: 'localhost'));
+    $title = invite_title(invite_data($inv));
+    $guest = base_url() . '/i/' . $inv['slug']; $owner = base_url() . '/p/' . $inv['token'];
+    $ends = date('l, j F, g:i a', strtotime((string)$inv['expires_at']));
+    $price = '₹' . number_format(price('premium'));
+    if ($kind === 'start') {
+        $subject = "Your wedding website is live: $title";
+        $body = "Congratulations! Your wedding website is live, free until $ends.\r\n\r\n"
+            . "Share this link with your family and guests:\r\n    $guest\r\n\r\n"
+            . "Your private page, to edit it, add photos and venues, and see RSVPs (keep this one to yourself):\r\n    $owner\r\n\r\n"
+            . "Love it? Keep it live for a whole year for $price, once. Just open your private page and tap \"Keep it live\".\r\n\r\n"
+            . "Any questions? Just reply to this email.\r\n\r\n$brand · $host";
+    } else {
+        $subject = "Your wedding website pauses tomorrow: $title";
+        $body = "Hi! Your free trial ends on $ends, and your wedding website will pause until it is renewed.\r\n\r\n"
+            . "Keep it live for a whole year, through your wedding, for $price, once. Same link, nothing to redo:\r\n    $owner\r\n\r\n"
+            . "Your guests' link stays the same:\r\n    $guest\r\n\r\n"
+            . "Need help adding venues or photos? Just reply to this email.\r\n\r\n$brand · $host";
+    }
+    $headers = "From: $brand <$from>\r\nReply-To: " . (setting('support_email') ?: $from) . "\r\nContent-Type: text/plain; charset=UTF-8";
+    return @mail($email, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers, '-f' . $from);
+}
+
+/** Sends the day-before reminder to trials ending in the next 26 hours (at most every 15 minutes, after the page is sent). */
+function run_trial_reminders(): void
+{
+    if ((int)setting('reminders_at') > time() - 900) return;
+    set_setting('reminders_at', (string)time());
+    $st = db()->prepare("SELECT i.*, u.email AS acct_email FROM invites i LEFT JOIN users u ON u.id = i.user_id WHERE i.trial = 1 AND i.trial_reminded = 0 AND i.expires_at > ? AND i.expires_at <= ?");
+    $st->execute([now(), date('Y-m-d H:i:s', time() + 26 * 3600)]);
+    foreach ($st->fetchAll() as $inv) {
+        $email = $inv['email'] ?: ($inv['acct_email'] ?? '');
+        db()->prepare('UPDATE invites SET trial_reminded = 1 WHERE id = ?')->execute([$inv['id']]);
+        if ($email) send_trial_mail($email, $inv, 'reminder');
+    }
+}
+
 /** Checks a Google sign-in token with Google and returns [email, name, sub] or null. */
 function google_verify(string $idToken): ?array
 {

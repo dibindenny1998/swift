@@ -71,14 +71,14 @@
     r.addEventListener('change', function () {
       plan = r.value;
       var label = plan === 'free' ? 'Publish free' : 'Pay ₹' + C.prices[plan] + ' and publish';
-      payBtn.textContent = label; if (mPay) mPay.textContent = label;
+      payBtn.textContent = label;
       paint();
     });
   });
   if (mPay) mPay.addEventListener('click', function (e) {
     e.preventDefault();
     document.getElementById('plans').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    setTimeout(function () { payBtn.focus(); }, 500);
+    setTimeout(function () { var te = document.getElementById('trial-email'); (te && !te.value ? te : document.getElementById('trial') || payBtn).focus({ preventScroll: true }); }, 500);
   });
 
   // payment: PayU hosted checkout (the customer goes to PayU's page and comes back here)
@@ -98,7 +98,7 @@
     function reset(msg) { btn.disabled = false; btn.textContent = original; if (msg) err.textContent = msg; }
 
     // sign in first, so the couple can always come back to their website
-    if (!C.signedIn) {
+    if (!C.signedIn && !C.hasEmail) {
       return WLSignin.ask({ t: C.t, kind: 'invite', email: (C.prefill || {}).email }).then(function (email) {
         C.signedIn = true; if (C.prefill && !C.prefill.email) C.prefill.email = email;
         btn.disabled = false; btn.textContent = original; startPay(btn, chosen);
@@ -178,23 +178,62 @@
     }).catch(function () { go.disabled = false; go.textContent = 'Email me my link'; msg.textContent = 'No connection. Try again.'; msg.classList.add('bad'); });
   });
 
-  // free Premium trial: sign in, then publish for a few days without paying
-  var trialBtn = document.getElementById('trial');
-  if (trialBtn) trialBtn.addEventListener('click', function () {
-    var err = document.getElementById('pay-err'), label = trialBtn.textContent; err.textContent = '';
-    function reset(m) { trialBtn.disabled = false; trialBtn.textContent = label; if (m) err.textContent = m; }
-    (C.signedIn ? Promise.resolve() : WLSignin.ask({ t: C.t, kind: 'invite', email: (C.prefill || {}).email }).then(function () { C.signedIn = true; }))
-      .then(function () {
-        trialBtn.disabled = true; trialBtn.textContent = 'Publishing…';
-        return post('/api.php?a=start_trial', { t: C.t });
-      }, function () { reset(); throw null; })
-      .then(function (r) {
-        if (!r) return;
-        if (!r.ok) return reset(r.error || 'Could not start the trial. Try again.');
-        try { fbq('track', 'StartTrial', { value: C.prices.premium, currency: 'INR', predicted_ltv: C.prices.premium }); } catch (e) {}
-        location.href = location.pathname + '?published=1';
-      }).catch(function (x) { if (x) reset('No connection. Try again.'); });
+  // free Premium trial: one tap with an email, no sign-in code
+  var tf = document.getElementById('trial-form');
+  if (tf) tf.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = document.getElementById('trial'), err = document.getElementById('pay-err'), te = document.getElementById('trial-email'), label = btn.textContent;
+    var email = te ? te.value.trim() : '';
+    err.textContent = '';
+    if (te && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Enter your email, so you can come back to your website.'; te.focus(); return; }
+    btn.disabled = true; btn.textContent = 'Publishing…';
+    post('/api.php?a=start_trial', { t: C.t, email: email }).then(function (r) {
+      if (!r.ok) { btn.disabled = false; btn.textContent = label; err.textContent = r.error || 'Could not start. Try again.'; if (r.field === 'email' && te) te.focus(); return; }
+      try { fbq('track', 'StartTrial', { value: C.prices.premium, currency: 'INR', predicted_ltv: C.prices.premium }); } catch (x) {}
+      location.href = location.pathname + '?published=1';
+    }).catch(function () { btn.disabled = false; btn.textContent = label; err.textContent = 'No connection. Try again.'; });
   });
+
+  // "Make it yours": cover photo and venue, saved from this page
+  var mkMsg = document.getElementById('mk-msg');
+  function mkSay(t, bad) { if (mkMsg) { mkMsg.textContent = t; mkMsg.className = 'keep-msg ' + (bad ? 'bad' : 'good'); } }
+  function shrinkImg(file) {
+    return new Promise(function (res, rej) {
+      var u = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var s = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+        c.toBlob(function (b) { b ? res(b) : rej(new Error('x')); }, 'image/jpeg', 0.85);
+      };
+      img.onerror = function () { URL.revokeObjectURL(u); rej(new Error('x')); };
+      img.src = u;
+    });
+  }
+  var mkPhoto = document.getElementById('mk-photo');
+  if (mkPhoto) mkPhoto.addEventListener('change', function () {
+    var f = mkPhoto.files[0]; if (!f) return;
+    mkSay('Adding your photo…');
+    shrinkImg(f).then(function (blob) {
+      var fd = new FormData(); fd.append('t', C.t); fd.append('photo', blob, 'cover.jpg');
+      return fetch('/api.php?a=quick_photo', { method: 'POST', body: fd }).then(function (r) { return r.json(); });
+    }).then(function (r) {
+      if (!r || !r.ok) { mkSay((r && r.error) || 'That photo could not be used. Try a JPG or PNG.', true); return; }
+      location.href = location.pathname + '#keep'; location.reload();
+    }).catch(function () { mkSay('That photo could not be read. Try a JPG or PNG.', true); });
+  });
+  var mkV = document.getElementById('mk-venue');
+  if (mkV) mkV.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = document.getElementById('mk-v').value.trim();
+    if (v.length < 2) { mkSay('Add the venue name.', true); return; }
+    mkSay('Saving…');
+    post('/api.php?a=quick_venue', { t: C.t, venue: v }).then(function (r) {
+      if (!r.ok) { mkSay(r.error || 'Could not save. Try again.', true); return; }
+      location.href = location.pathname + '#keep'; location.reload();
+    }).catch(function () { mkSay('No connection. Try again.', true); });
+  });
+
   document.querySelectorAll('.js-up').forEach(function (b) {
     b.addEventListener('click', function () { startPay(b, b.dataset.plan); });
   });

@@ -242,6 +242,7 @@ try {
         db()->prepare('UPDATE login_codes SET used = 1 WHERE id = ?')->execute([$row['id']]);
         $u = user_upsert($email);
         sign_in_user((int)$u['id'], 'email');
+        db()->prepare('UPDATE invites SET user_id = ? WHERE lower(email) = ? AND user_id IS NULL')->execute([$u['id'], $email]);  // email now verified
         json_out(['ok' => true, 'need_phone' => !$u['phone']]);
     }
 
@@ -392,6 +393,36 @@ try {
         json_out(['ok' => true]);
     }
 
+    case 'quick_photo': {
+        // "Make it yours": add a cover photo from the preview page
+        $inv = find_invite('token', (string)($_POST['t'] ?? ''));
+        if (!$inv) json_out(['ok' => false, 'error' => 'This invite was not found.'], 404);
+        if (!isset($_FILES['photo'])) json_out(['ok' => false, 'error' => 'Choose a photo.'], 422);
+        $dir = data_dir() . '/uploads/' . (int)$inv['id'];
+        if (!is_dir($dir)) @mkdir($dir, 0750, true);
+        $n = save_image($_FILES['photo'], $dir);
+        if (!$n) json_out(['ok' => false, 'error' => 'That photo could not be used. Try a JPG or PNG.'], 422);
+        $d = invite_data($inv); $ph = $d['photos'] ?? [];
+        array_unshift($ph, $n); $d['photos'] = array_slice($ph, 0, 15);
+        db()->prepare('UPDATE invites SET data = ?, updated_at = ? WHERE id = ?')->execute([json_encode($d, JSON_UNESCAPED_UNICODE), now(), $inv['id']]);
+        json_out(['ok' => true]);
+    }
+
+    case 'quick_venue': {
+        $j = body_json();
+        $inv = find_invite('token', (string)($j['t'] ?? ''));
+        if (!$inv) json_out(['ok' => false, 'error' => 'This invite was not found.'], 404);
+        $venue = clip($j['venue'] ?? '', 80); $place = clip($j['place'] ?? '', 160);
+        if (mb_strlen($venue) < 2) json_out(['ok' => false, 'error' => 'Add the venue name.'], 422);
+        $d = invite_data($inv); $evs = $d['events'] ?? [];
+        if (!$evs) json_out(['ok' => false, 'error' => 'Add the wedding date first.'], 422);
+        $k = 0; foreach ($evs as $i => $ev) if (preg_match('/wedding|nikah|matrimony|karaj|kalyan|muhurt/i', $ev['name'] ?? '')) { $k = $i; break; }
+        $evs[$k]['venue'] = $venue; if ($place !== '') $evs[$k]['address'] = $place;
+        $d['events'] = $evs;
+        db()->prepare('UPDATE invites SET data = ?, updated_at = ? WHERE id = ?')->execute([json_encode($d, JSON_UNESCAPED_UNICODE), now(), $inv['id']]);
+        json_out(['ok' => true]);
+    }
+
     case 'start_trial': {
         // free Premium trial: signed-in couples only, one per website, three per account
         $j = body_json();
@@ -399,12 +430,21 @@ try {
         if (!$inv) json_out(['ok' => false, 'error' => 'This invite was not found.'], 404);
         if ($inv['status'] === 'paid') json_out(['ok' => true]);
         $u = current_user();
-        if (!$u) json_out(['ok' => false, 'need_signin' => true, 'error' => 'Please sign in to start your free trial.'], 401);
-        $st = db()->prepare('SELECT COUNT(*) FROM invites WHERE user_id = ? AND (trial = 1 OR (paid_at IS NOT NULL AND amount = 0 AND plan = ?))');
-        $st->execute([$u['id'], 'premium']);
+        $email = strtolower(clip($j['email'] ?? '', 120));
+        if ($u && !filter_var($email, FILTER_VALIDATE_EMAIL)) $email = strtolower((string)$u['email']);
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) json_out(['ok' => false, 'field' => 'email', 'error' => 'Enter your email, so you can come back to your website.'], 422);
+        // fair use: 3 trials per email (or account), 5 per connection per day
+        $st = db()->prepare('SELECT COUNT(*) FROM invites WHERE trial_started_at IS NOT NULL AND (lower(email) = ? OR (user_id IS NOT NULL AND user_id = ?))');
+        $st->execute([$email, $u ? (int)$u['id'] : -1]);
         if ((int)$st->fetchColumn() >= 3) json_out(['ok' => false, 'error' => 'You have used your free trials. Pay once to publish this one.'], 429);
-        attach_to_user('invites', (int)$inv['id']);
-        start_trial($inv);
+        $st = db()->prepare('SELECT COUNT(*) FROM invites WHERE trial_ip = ? AND trial_started_at > ?');
+        $st->execute([client_ip(), date('Y-m-d H:i:s', time() - 86400)]);
+        if ((int)$st->fetchColumn() >= 5) json_out(['ok' => false, 'error' => 'Too many trials from this connection today. Try again tomorrow.'], 429);
+        db()->prepare('UPDATE invites SET email = ?, trial_ip = ?, trial_started_at = ? WHERE id = ?')->execute([$email, client_ip(), now(), $inv['id']]);
+        if ($u) attach_to_user('invites', (int)$inv['id']);
+        start_trial(find_invite('id', (string)$inv['id']) ?: $inv);
+        $now = find_invite('id', (string)$inv['id']);
+        if ($now) send_trial_mail($email, $now, 'start');
         json_out(['ok' => true, 'days' => TRIAL_DAYS]);
     }
 

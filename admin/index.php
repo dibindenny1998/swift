@@ -239,6 +239,21 @@ site_head('Admin | ' . setting('brand'));
     $m = metrics($ranges[$r][0]);
     $roas = $m['spend'] > 0 ? round($m['rev'] / $m['spend'], 2) . 'x' : '–';
 ?>
+  <?php $tr = $pdo->query("SELECT i.*, u.email AS acct_email FROM invites i LEFT JOIN users u ON u.id = i.user_id WHERE i.trial = 1 AND i.expires_at > datetime('now', '-2 days') ORDER BY i.expires_at")->fetchAll(); ?>
+  <?php if ($tr): ?>
+  <div class="card" style="margin-bottom:18px">
+    <h2>Free trials: follow these up</h2>
+    <p class="lead" style="font-size:.92rem">Best time to message: the day before the trial ends. An automatic reminder email also goes out then.</p>
+    <div class="scroll" style="margin-top:10px"><table class="tbl"><thead><tr><th>Couple</th><th>Trial</th><th>Opens</th><th>Email</th><th></th></tr></thead><tbody>
+    <?php foreach ($tr as $row): $dd = invite_data($row); $mail = $row['email'] ?: ($row['acct_email'] ?? ''); $end = invite_expiry($row); $gone = invite_expired($row);
+        $msg = "Hi! Hope your family loved your wedding website for " . invite_title($dd) . ". Your free trial " . ($gone ? 'ended' : 'ends') . " on " . date('j M', strtotime($end)) . ". Keep it live till your wedding for ₹" . price('premium') . ", once: " . base_url() . '/p/' . $row['token'] . "\n\nNeed help adding venues or photos? Just reply."; ?>
+      <tr><td><b><?= e(invite_title($dd)) ?></b><br><a href="/i/<?= e($row['slug']) ?>" target="_blank" rel="noopener">View</a></td>
+      <td><?= $gone ? '<span class="pill">Ended</span> ' : '<span class="pill ok">Ends</span> ' ?><?= e(date('j M, g:i a', strtotime($end))) ?></td>
+      <td><?= (int)$row['views'] ?></td><td><?= e($mail) ?></td>
+      <td><?php if ($mail): ?><a class="btn small" style="width:auto" href="mailto:<?= e($mail) ?>?subject=<?= rawurlencode('Your wedding website: ' . invite_title($dd)) ?>&amp;body=<?= rawurlencode($msg) ?>">Email</a><?php endif; ?></td></tr>
+    <?php endforeach; ?></tbody></table></div>
+  </div>
+  <?php endif; ?>
   <div class="chips2"><?php foreach ($ranges as $k => $v): ?><a class="<?= $k === $r ? 'on' : '' ?>" href="/admin/?r=<?= $k ?>"><?= $v[1] ?></a><?php endforeach; ?></div>
   <div class="kpis">
     <div class="kpi big"><span>Profit after ads and fees</span><b><?= money($m['profit']) ?></b><small>Revenue minus ad spend minus payment fees</small></div>
