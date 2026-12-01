@@ -98,7 +98,7 @@ function preview_modal(): void
         . '<div class="pv-head"><div><small id="pv-tier"></small><h3 id="pv-title">Preview</h3></div><button type="button" class="pv-x" id="pv-x" aria-label="Close preview">&times;</button></div>'
         . '<div class="phone pv-phone"><iframe id="pv-frame" title="Design preview"></iframe></div>'
         . '<p class="pv-note">Sample names and photos. Scroll inside the phone to see the whole invite.</p>'
-        . '<a class="btn" id="pv-use" href="/create">Use this design</a>'
+        . '<a class="btn" id="pv-use" href="/create">Make this with your names</a>'
         . wa_help('Hi! I have a question about a design on ' . setting('brand') . '.', 'Questions about this design? Ask on WhatsApp', 'pv-wa') . '</div></div>'
         . '<script>window.WL_PREVIEW = ' . json_for_script($cfg) . ';</script>'
         . '<script src="' . asset('assets/samples.js') . '"></script><script src="' . asset('assets/preview.js') . '"></script>';

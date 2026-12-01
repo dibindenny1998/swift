@@ -41,4 +41,7 @@
     if (e.target === modal || e.target.closest('#pv-x')) close();
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) close(); });
+  // ad landing: /designs?see=rosewood opens that design's live preview straight away
+  var see = (location.search.match(/[?&]see=([a-z]+)/) || [])[1];
+  if (see) { var sb = document.querySelector('.js-preview[data-theme="' + see + '"]'); if (sb) setTimeout(function () { open(sb); }, 400); }
 })();
