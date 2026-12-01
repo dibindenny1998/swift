@@ -1621,3 +1621,50 @@ img.rw-inv-roses { top: -26px; width: 50%; max-width: 250px; height: auto; }
 .rw-garland { display: block; width: 88%; max-width: 380px; height: auto; margin: -10px auto 8px; }
 .rw-venue-img { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto 16px; }
 img.rw-people { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto 20px; }
+
+/* ---------- Rosewood envelope v2: leather, pressed roses, lining, light from the pocket ---------- */
+.wl-rw { background: #1C0A0A; }
+.wl-rw-env { background: radial-gradient(120% 80% at 50% 46%, #5A2220 0, #3E1614 45%, #240A0A 100%); }
+.wl-rw-emb { filter: none; }
+.wl-rw-flap-f { background: radial-gradient(130% 90% at 50% 10%, #57201E, #431816 60%, #34110F); }
+.wl-rw-lining { position: absolute; left: 0; right: 0; top: 0; height: 51%; clip-path: polygon(0 0, 100% 0, 50% 100%); z-index: 1;
+  background: linear-gradient(180deg, #A8604E, #C98B74 55%, #DDA88F); box-shadow: inset 0 0 40px rgba(60,10,10,.5); }
+.wl-rw-lining::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(40,8,8,.45), transparent 40%); }
+.wl-rw-slit { position: absolute; left: 50%; top: 41%; width: 30%; height: 18%; margin-left: -15%; z-index: 1; opacity: 0; border-radius: 6px; pointer-events: none;
+  background: radial-gradient(60% 70% at 50% 35%, #FFFDF4 0, #FFE8B0 30%, rgba(255,196,110,.75) 60%, rgba(255,160,70,0) 100%); filter: blur(4px); transition: opacity .6s ease .55s, transform 1.2s ease .55s; transform: scaleY(.3); transform-origin: 50% 0; }
+.wl-rw-lines { z-index: 2; }
+.wl-rw-gold { z-index: 2; -webkit-mask: radial-gradient(circle at 50% 50%, #000 0, #000 var(--rwg, 0%), transparent calc(var(--rwg, 0%) + 18%)); mask: radial-gradient(circle at 50% 50%, #000 0, #000 var(--rwg, 0%), transparent calc(var(--rwg, 0%) + 18%));
+  transition: opacity .4s ease .7s, --rwg 1.4s ease .7s; filter: drop-shadow(0 0 4px rgba(255,200,120,.9)) drop-shadow(0 0 10px rgba(255,170,80,.45)); }
+@property --rwg { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+.wl-rw.act .wl-rw-gold { --rwg: 85%; opacity: 1; }
+.wl-rw-glow { z-index: 2; }
+.wl-rw-rays { z-index: 2; }
+.wl-rw-flap { z-index: 3; }
+.wl-rw.act .wl-rw-slit { opacity: 1; transform: scaleY(1); }
+.wl-rw.act .wl-rw-glow { opacity: .85; transform: scale(.32); }
+/* the seal: wax with a wavy rim; it stays put and lifts a little as the envelope opens */
+.wl-rw .wl-open.wl-rw-seal { width: 112px; height: 112px; margin: -56px 0 0 -56px; background: none; box-shadow: none; border-radius: 50%; color: inherit; filter: drop-shadow(0 7px 10px rgba(0,0,0,.55)); }
+.wl-rw-seal svg { display: block; width: 100%; height: 100%; }
+.wl-rw .wl-rw-seal::before { inset: -12px; }
+.wl-rw.act .wl-rw-seal { animation: none; transform: translateY(-7vh) scale(.96); opacity: 1; transition: transform 1.1s cubic-bezier(.4,0,.2,1) .2s; }
+.wl-rw.open .wl-rw-seal { opacity: 0; transition: opacity .5s; }
+/* the flap swings open to show the lining */
+.wl-rw.act .wl-rw-flap { transform: rotateX(176deg); transition: transform 1.2s cubic-bezier(.5,0,.2,1) .15s; }
+.wl-rw.open .wl-rw-glow { transform: scale(1.7); opacity: 1; }
+
+/* ---------- Rosewood page: torn-paper sheets and gold leaves ---------- */
+.wl[data-theme=rosewood] .wl-sec { --rwbg: #FFFBF8; background: var(--rwbg) !important; }
+.wl[data-theme=rosewood] .rw-count, .wl[data-theme=rosewood] .rw-venue, .wl[data-theme=rosewood] .wl-rsvp, .wl[data-theme=rosewood] .rw-story, .wl[data-theme=rosewood] .wl-gal { --rwbg: #F1DDD5; }
+.wl[data-theme=rosewood] .wl-sec + .wl-sec::before { content: ''; position: absolute; left: 0; right: 0; top: -20px; height: 22px; z-index: 2; pointer-events: none; background: var(--rwbg);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 26' preserveAspectRatio='none'%3E%3Cpath d='M0,26 L0,8.2 L0.0,8.2 L4.5,11.0 L12.1,4.5 L16.7,9.5 L22.3,12.2 L29.0,20.4 L35.1,4.7 L44.8,6.3 L51.4,7.7 L56.8,12.8 L64.9,9.9 L73.8,7.2 L83.9,13.5 L88.8,9.4 L96.2,4.5 L104.2,15.4 L112.4,11.5 L123.0,10.2 L131.9,12.4 L137.9,9.0 L145.1,2.7 L154.5,5.7 L164.6,5.0 L174.8,14.7 L181.7,8.7 L186.7,6.3 L194.1,11.7 L201.1,8.8 L209.9,10.7 L214.3,15.7 L223.9,9.1 L232.3,2.7 L237.4,4.4 L242.5,5.3 L252.6,10.3 L259.0,12.4 L270.0,10.1 L274.7,8.5 L279.8,4.3 L284.9,11.8 L295.7,15.2 L302.3,6.2 L311.7,8.3 L322.6,15.1 L331.8,6.9 L336.0,4.4 L344.9,16.4 L355.8,16.4 L361.4,6.6 L371.7,14.9 L381.3,5.1 L390.7,13.8 L400.3,8.3 L407.0,9.2 L412.2,5.7 L421.9,5.9 L430.5,8.6 L434.6,16.6 L445.1,9.6 L450.6,7.3 L458.7,7.4 L469.1,8.6 L479.4,9.5 L487.1,10.8 L492.4,4.1 L499.7,13.4 L507.3,11.2 L515.3,7.2 L522.8,11.3 L529.9,12.0 L538.8,9.9 L549.4,13.1 L555.2,11.3 L560.1,5.6 L565.8,5.0 L576.1,6.0 L581.1,15.5 L600.0,9.2 L600,26Z'/%3E%3C/svg%3E") 0 0 / 600px 100% repeat-x; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 26' preserveAspectRatio='none'%3E%3Cpath d='M0,26 L0,8.2 L0.0,8.2 L4.5,11.0 L12.1,4.5 L16.7,9.5 L22.3,12.2 L29.0,20.4 L35.1,4.7 L44.8,6.3 L51.4,7.7 L56.8,12.8 L64.9,9.9 L73.8,7.2 L83.9,13.5 L88.8,9.4 L96.2,4.5 L104.2,15.4 L112.4,11.5 L123.0,10.2 L131.9,12.4 L137.9,9.0 L145.1,2.7 L154.5,5.7 L164.6,5.0 L174.8,14.7 L181.7,8.7 L186.7,6.3 L194.1,11.7 L201.1,8.8 L209.9,10.7 L214.3,15.7 L223.9,9.1 L232.3,2.7 L237.4,4.4 L242.5,5.3 L252.6,10.3 L259.0,12.4 L270.0,10.1 L274.7,8.5 L279.8,4.3 L284.9,11.8 L295.7,15.2 L302.3,6.2 L311.7,8.3 L322.6,15.1 L331.8,6.9 L336.0,4.4 L344.9,16.4 L355.8,16.4 L361.4,6.6 L371.7,14.9 L381.3,5.1 L390.7,13.8 L400.3,8.3 L407.0,9.2 L412.2,5.7 L421.9,5.9 L430.5,8.6 L434.6,16.6 L445.1,9.6 L450.6,7.3 L458.7,7.4 L469.1,8.6 L479.4,9.5 L487.1,10.8 L492.4,4.1 L499.7,13.4 L507.3,11.2 L515.3,7.2 L522.8,11.3 L529.9,12.0 L538.8,9.9 L549.4,13.1 L555.2,11.3 L560.1,5.6 L565.8,5.0 L576.1,6.0 L581.1,15.5 L600.0,9.2 L600,26Z'/%3E%3C/svg%3E") 0 0 / 600px 100% repeat-x; filter: drop-shadow(0 -2px 2px rgba(90,30,30,.08)); }
+.wl[data-theme=rosewood] .wl-sec:nth-of-type(even)::before { -webkit-mask-position: -230px 0; mask-position: -230px 0; }
+.wl[data-theme=rosewood] .wl-sec::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .5;
+  background: radial-gradient(60% 40% at 15% 20%, rgba(232,190,180,.35), transparent 70%), radial-gradient(50% 35% at 90% 80%, rgba(220,180,160,.3), transparent 70%); }
+.wl[data-theme=rosewood] .rw-tear { display: none; }
+.rw-leaves { position: fixed; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
+.wl.is-closed .rw-leaves { display: none; }
+.rw-leaves i { position: absolute; top: -40px; width: calc(16px * var(--s)); height: calc(24px * var(--s)); opacity: .8; animation: rwLeaf linear infinite; filter: drop-shadow(0 1px 1px rgba(120,80,20,.25)); }
+.rw-leaves svg { width: 100%; height: 100%; display: block; animation: rwLeafSpin 4s ease-in-out infinite alternate; }
+@keyframes rwLeaf { 0% { transform: translate(0, 0); } 100% { transform: translate(var(--x), 110vh); } }
+@keyframes rwLeafSpin { from { transform: rotate(-35deg) scaleX(1); } to { transform: rotate(40deg) scaleX(.6); } }
+@media (prefers-reduced-motion: reduce) { .rw-leaves { display: none; } }

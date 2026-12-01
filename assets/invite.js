@@ -608,27 +608,53 @@
     return '<svg class="wl-rw-arch" viewBox="0 0 300 420" preserveAspectRatio="none" aria-hidden="true"><path d="M18,418 V150 A132,132 0 0 1 282,150 V418" fill="none" stroke="#B08A4E" stroke-width="1.4"/>' +
       '<path d="M30,418 V154 A120,120 0 0 1 270,154 V418" fill="none" stroke="#B08A4E" stroke-width=".6" opacity=".7"/></svg>';
   }
-  // embossed roses all over the envelope: drawn twice, once dark (pressed in) and once in gold for when the light comes through
-  function rwEmboss(cls, petal, edge) {
-    var s = '<svg class="' + cls + '" viewBox="0 0 360 780" preserveAspectRatio="xMidYMid slice" aria-hidden="true">';
-    var r = rng(41), pts = [];
-    for (var y = 30; y < 800; y += 92) for (var x = (y / 92 | 0) % 2 ? 70 : 10; x < 380; x += 120) pts.push([x + (r() - .5) * 40, y + (r() - .5) * 30, 16 + r() * 16]);
+  // embossed roses all over the envelope, pressed into the leather: lit from the top left
+  function rwRoseField(seed, gold) {
+    var r = rng(seed), o = '', pts = [];
+    for (var y = 40; y < 820; y += 105) for (var x = (y / 105 | 0) % 2 ? 80 : 0; x < 420; x += 150) pts.push([x + (r() - .5) * 50, y + (r() - .5) * 40, 26 + r() * 20]);
     pts.forEach(function (p, i) {
-      s += leaf(p[0] - 4, p[1] + 6, 120 + i * 37, p[2] * 1.6, petal, edge) + leaf(p[0] + 4, p[1] - 4, -30 + i * 41, p[2] * 1.4, petal, edge) + rose(p[0], p[1], p[2], petal, edge);
+      var st = gold ? '#F2C77A' : '#000', fl = 'none';
+      o += leaf(p[0] - 6, p[1] + 10, 110 + i * 37, p[2] * 1.7, fl, st) + leaf(p[0] + 6, p[1] - 6, -40 + i * 41, p[2] * 1.5, fl, st) + leaf(p[0] + 10, p[1] + 12, 30 + i * 53, p[2] * 1.2, fl, st) + rose(p[0], p[1], p[2], fl, st);
     });
-    return s + '</svg>';
+    return o;
+  }
+  function rwEmboss(cls, gold) {
+    if (gold) return '<svg class="' + cls + '" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke-width="1.6">' + rwRoseField(41, true) + '</g></svg>';
+    return '<svg class="' + cls + '" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><filter id="rwEmbF" x="-5%" y="-5%" width="110%" height="110%">' +
+      '<feGaussianBlur in="SourceAlpha" stdDeviation="1.3" result="b"/>' +
+      '<feSpecularLighting in="b" surfaceScale="4" specularConstant=".9" specularExponent="16" lighting-color="#D9A28C" result="sp"><feDistantLight azimuth="225" elevation="38"/></feSpecularLighting>' +
+      '<feComposite in="sp" in2="SourceAlpha" operator="in" result="hi"/>' +
+      '<feOffset in="SourceAlpha" dx="1.6" dy="2" result="off"/><feGaussianBlur in="off" stdDeviation="1.4" result="offb"/>' +
+      '<feComposite in="offb" in2="SourceAlpha" operator="out" result="sh"/><feFlood flood-color="#000" flood-opacity=".55"/><feComposite in2="sh" operator="in" result="shc"/>' +
+      '<feMerge><feMergeNode in="shc"/><feMergeNode in="hi"/></feMerge></filter></defs>' +
+      '<g filter="url(#rwEmbF)" opacity=".9"><g stroke-width="3">' + rwRoseField(41, false) + '</g></g></svg>';
+  }
+  function rwSealSvg(v) {
+    // a wax seal with a soft wavy rim, the couple's initials pressed into it
+    var d = '', n = 22;
+    for (var i = 0; i <= n; i++) { var a = i / n * Math.PI * 2, rr = 48 + (i % 2 ? 2.6 : -1.4) + Math.sin(i * 1.7) * 1.2; d += (i ? 'L' : 'M') + f1(50 + Math.cos(a) * rr) + ',' + f1(50 + Math.sin(a) * rr); }
+    return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="rwWax" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#FCEFE3"/><stop offset=".45" stop-color="#EBCDB6"/><stop offset=".85" stop-color="#C99B82"/><stop offset="1" stop-color="#A9785F"/></radialGradient></defs>' +
+      '<path d="' + d + 'Z" fill="url(#rwWax)"/><circle cx="50" cy="50" r="33" fill="none" stroke="#B88A70" stroke-width="2.2" opacity=".55"/><circle cx="50" cy="50" r="30.5" fill="none" stroke="#FFF6EC" stroke-width="1" opacity=".7"/>' +
+      '<text x="50" y="60" text-anchor="middle" font-family="Pinyon Script, cursive" font-size="31" fill="#7A4430" stroke="#5A2E1E" stroke-width=".35">' + esc(initial(v.p1)) + '<tspan font-size="15">&amp;</tspan>' + esc(initial(v.p2)) + '</text></svg>';
   }
   function rwCover(v, first) {
-    return '<div class="wl-cover wl-rw" role="dialog" aria-label="Invitation" data-act="1500" data-out="1100">' +
-      '<div class="wl-rw-env">' + rwEmboss('wl-rw-emb', 'rgba(255,190,170,.035)', 'rgba(255,214,170,.16)') + rwEmboss('wl-rw-gold', 'rgba(255,210,140,.08)', '#F2C77A') +
-        '<svg class="wl-rw-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0,100 L50,50 L100,100" fill="none" stroke="rgba(214,170,110,.45)" stroke-width=".35" vector-effect="non-scaling-stroke"/></svg>' +
-        '<div class="wl-rw-glow"></div><div class="wl-rw-rays"></div>' +
-        '<div class="wl-rw-flap"><div class="wl-rw-flap-f">' + rwEmboss('wl-rw-emb', 'rgba(255,190,170,.03)', 'rgba(255,214,170,.13)') +
-          '<svg class="wl-rw-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L50,100 L100,0" fill="none" stroke="rgba(226,184,120,.75)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div><div class="wl-rw-flap-b"></div></div>' +
+    return '<div class="wl-cover wl-rw" role="dialog" aria-label="Invitation" data-act="1700" data-out="1200">' +
+      '<div class="wl-rw-env">' + rwEmboss('wl-rw-emb', false) +
+        '<div class="wl-rw-lining"></div><div class="wl-rw-slit"></div>' +
+        '<svg class="wl-rw-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0,100 L50,51 L100,100" fill="none" stroke="rgba(214,170,110,.5)" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>' +
+        rwEmboss('wl-rw-gold', true) + '<div class="wl-rw-glow"></div><div class="wl-rw-rays"></div>' +
+        '<div class="wl-rw-flap"><div class="wl-rw-flap-f">' + rwEmboss('wl-rw-emb', false) +
+          '<svg class="wl-rw-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L50,100 L100,0" fill="none" stroke="rgba(226,184,120,.8)" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg></div><div class="wl-rw-flap-b"></div></div>' +
       '</div>' +
       '<p class="wl-rw-k">The wedding of</p><p class="wl-rw-n">' + esc(v.p1) + ' <i>&amp;</i> ' + esc(v.p2) + '</p>' +
-      '<button type="button" class="wl-open wl-rw-seal" aria-label="Break the seal and open the invitation"><span>' + esc(initial(v.p1)) + '<i>&amp;</i>' + esc(initial(v.p2)) + '</span></button>' +
+      '<button type="button" class="wl-open wl-rw-seal" aria-label="Break the seal and open the invitation">' + rwSealSvg(v) + '</button>' +
       '<p class="wl-rw-tap">' + (first && first.date ? esc(longDate(first.date)) + '<br>' : '') + '<b>Tap the seal to open</b></p></div>';
+  }
+  // gold leaves drifting down the whole page
+  function rwLeaves() {
+    var r = rng(5), o = '<div class="rw-leaves" aria-hidden="true">';
+    for (var i = 0; i < 9; i++) o += '<i style="left:' + f1(r() * 96) + '%;animation-delay:' + f1(-r() * 20) + 's;animation-duration:' + f1(16 + r() * 12) + 's;--s:' + f1(.6 + r() * .7) + ';--x:' + f1(-50 + r() * 100) + 'px"><svg viewBox="0 0 20 30"><path d="M10,1 C17,8 18,20 10,29 C2,20 3,8 10,1Z" fill="url(#rwLeafG)"/><path d="M10,3 V27" stroke="#A07A30" stroke-width=".6"/></svg></i>';
+    return o + '<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="rwLeafG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6DFA0"/><stop offset=".5" stop-color="#D4AA52"/><stop offset="1" stop-color="#A27A2E"/></linearGradient></defs></svg></div>';
   }
 
   function sealDecor() {
@@ -1040,6 +1066,7 @@
   function rwPage(v, mode, photos, first, title) {
     var h = '', dp = first && first.date ? parts(first.date) : null, pad = function (n) { return ('0' + n).slice(-2); };
     // 1. the painting
+    if (mode !== 'editor') h += rwLeaves();
     h += '<header class="wl-hero rw-hero" data-sec="hero">' + rwImg('hero', 'rw-scene', false) + particles(ANIM[v.theme]) +
       '<div class="rw-hero-in"><p class="rw-wd">Wedding Day</p>' + (dp ? '<p class="rw-num">' + pad(dp.d) + '.' + pad(dp.mo + 1) + '.' + String(dp.y).slice(2) + '</p>' : '') +
       '<h1 class="wl-names"><span>' + esc(v.p1) + '</span><span class="wl-amp">&amp;</span><span>' + esc(v.p2) + '</span></h1>' +
