@@ -189,7 +189,7 @@
     btn.disabled = true; btn.textContent = 'Publishing…';
     post('/api.php?a=start_trial', { t: C.t, email: email }).then(function (r) {
       if (!r.ok) { btn.disabled = false; btn.textContent = label; err.textContent = r.error || 'Could not start. Try again.'; if (r.field === 'email' && te) te.focus(); return; }
-      try { fbq('track', 'StartTrial', { value: C.prices.premium, currency: 'INR', predicted_ltv: C.prices.premium }); } catch (x) {}
+      try { fbq('track', 'StartTrial', { value: C.prices.premium, currency: 'INR', predicted_ltv: C.prices.premium }, r.eid ? { eventID: r.eid } : undefined); } catch (x) {}
       location.href = location.pathname + '?published=1';
     }).catch(function () { btn.disabled = false; btn.textContent = label; err.textContent = 'No connection. Try again.'; });
   });

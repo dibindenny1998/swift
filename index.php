@@ -44,14 +44,14 @@ site_head('Create Your Wedding Website: One Link for Every Guest | ' . $brand,
   <section class="x-hero">
     <div class="wrap x-hero-grid">
       <div class="x-hero-copy">
-        <h1 class="x-h1" data-enter>Create your own <em>wedding website</em></h1>
-        <p class="x-lede" data-enter>Pick a design, add your wedding details and send one link to every guest on WhatsApp. Ready in five minutes.</p>
+        <h1 class="x-h1" data-enter>Create your own <em>digital wedding invitation</em></h1>
+        <p class="x-lede" data-enter>A beautiful wedding website your guests open from one link on WhatsApp: every function, venue map, photo and RSVP. Ready in five minutes.</p>
         <div class="x-cta" data-enter>
           <a class="x-btn js-make" href="/designs">Create our wedding website <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
           <a class="x-link" href="/sample" target="_blank" rel="noopener">See a live wedding site</a>
         </div>
         <ul class="x-proof" data-enter>
-          <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Free to start</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>No card needed</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Opens from WhatsApp</li>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Live free for 3 days</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>No card needed</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Opens from WhatsApp</li>
         </ul>
         <div class="x-try" data-enter>
           <p class="x-try-label">Try it with your names</p>

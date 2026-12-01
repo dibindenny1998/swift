@@ -149,6 +149,8 @@ try {
                     clip($_POST['fbclid'] ?? '', 300), clip($_POST['fbp'] ?? '', 120), clip($_SERVER['HTTP_USER_AGENT'] ?? '', 300), $ip, now(), now()]);
             $inv = find_invite('token', $token);
             attach_to_user('invites', (int)$inv['id']);
+            $leadId = 'lead_' . $inv['id'];
+            capi_send($inv, 'Lead', ['content_name' => 'Invite preview'], $leadId);
             // who sent them: the couple whose link they came from
             $ref = (string)($_COOKIE['wl_ref'] ?? '');
             if ($ref !== '' && ($by = find_invite('slug', $ref)) && $by['status'] === 'paid' && (int)$by['id'] !== (int)$inv['id'] && $by['phone'] !== $phone) {
@@ -198,7 +200,7 @@ try {
         foreach (gift_claims((int)$inv['id']) as $c) {
             if (!in_array($c['gift_id'], $keep, true)) $pdo->prepare('DELETE FROM gift_claims WHERE id = ?')->execute([$c['id']]);
         }
-        json_out(['ok' => true, 'token' => $inv['token']]);
+        json_out(['ok' => true, 'token' => $inv['token']] + (isset($leadId) ? ['eid' => $leadId] : []));
     }
 
     case 'login_code': {
@@ -445,7 +447,9 @@ try {
         start_trial(find_invite('id', (string)$inv['id']) ?: $inv);
         $now = find_invite('id', (string)$inv['id']);
         if ($now) send_trial_mail($email, $now, 'start');
-        json_out(['ok' => true, 'days' => TRIAL_DAYS]);
+        $trialId = 'trial_' . $inv['id'];
+        if ($now) capi_send($now, 'StartTrial', ['currency' => 'INR', 'value' => price('premium'), 'predicted_ltv' => price('premium')], $trialId);
+        json_out(['ok' => true, 'days' => TRIAL_DAYS, 'eid' => $trialId]);
     }
 
     case 'demo_pay': {

@@ -136,7 +136,7 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
     <p class="lead">Share this link with your guests. Changes you make later show up on the same link.</p>
     <div class="linkbox"><input id="link" value="<?= e($live) ?>" readonly aria-label="Your invite link"><button type="button" class="btn small" id="copy">Copy</button></div>
     <a class="btn wa-btn" href="https://wa.me/?text=<?= rawurlencode("We're getting married! Here is our invitation, with the dates, venues and directions:\n" . $live) ?>" target="_blank" rel="noopener">Share on WhatsApp</a>
-    <div class="nav-btns" style="margin-top:12px"><a class="btn alt small" href="<?= e($live) ?>" target="_blank" rel="noopener">Open invite</a><a class="btn alt small" href="/create?t=<?= e($inv['token']) ?>">Edit details</a></div>
+    <div class="nav-btns" style="margin-top:12px"><a class="btn alt small" href="<?= e($live) ?>" target="_blank" rel="noopener">Open invite</a><a class="btn alt small" href="/create?t=<?= e($inv['token']) ?>">Edit details</a><button type="button" class="btn alt small" id="qr-open">QR for printed cards</button></div>
     <?php $exp = invite_expiry($inv); $isExp = invite_expired($inv); ?>
     <?php if (!empty($inv['trial'])): ?>
     <div class="trial-box<?= $isExp ? ' ended' : '' ?>">
@@ -245,5 +245,48 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
 <script>window.WL_OWNER = <?= json_for_script($cfg) ?>;</script>
 <script src="<?= asset('assets/details.js') ?>"></script>
 <script src="<?= asset('assets/owner.js') ?>"></script>
+<?php if ($inv['status'] === 'paid'): ?>
+<div class="qr-modal" id="qr-modal" hidden role="dialog" aria-modal="true" aria-labelledby="qr-h">
+  <div class="qr-box">
+    <button type="button" class="qr-x" id="qr-x" aria-label="Close">&times;</button>
+    <h2 id="qr-h">QR code for your printed cards</h2>
+    <p class="lead">Print it on your wedding card. Guests scan it and your website opens, with maps, photos and RSVP.</p>
+    <img id="qr-img" alt="QR code for <?= e($names) ?>'s wedding website">
+    <a class="btn" id="qr-dl" download="<?= e(slugify($names) ?: 'wedding') ?>-qr.png">Download QR (PNG)</a>
+    <p class="note" id="qr-tip">On a phone, you can also press and hold the image to save it.</p>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
+<script>
+(function () {
+  var open = document.getElementById('qr-open'), m = document.getElementById('qr-modal');
+  if (!open || !m) return;
+  var Q = <?= json_for_script(["url" => $live, "names" => $names]) ?>, url = Q.url, names = Q.names, made = false;
+  function draw() {
+    if (made || typeof qrcode !== 'function') return made;
+    var q = qrcode(0, 'M'); q.addData(url); q.make();
+    var n = q.getModuleCount(), cell = 18, pad = 70, size = n * cell, W = size + pad * 2, H = W + 210;
+    var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
+    x.fillStyle = '#FFFDF9'; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#5B1A2B'; x.textAlign = 'center';
+    x.font = '600 48px Georgia, serif'; x.fillText(names, W / 2, 92, W - 60);
+    x.fillStyle = '#7A6A5E'; x.font = '30px system-ui, sans-serif'; x.fillText('Scan to open our wedding invitation', W / 2, 142, W - 60);
+    x.fillStyle = '#fff'; x.fillRect(pad - 20, 180, size + 40, size + 40);
+    x.fillStyle = '#2A1A16';
+    for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(pad + k * cell, 200 + r * cell, cell, cell);
+    x.fillStyle = '#9A8A7E'; x.font = '26px system-ui, sans-serif'; x.fillText(url.replace(/^https?:\/\//, ''), W / 2, H - 40, W - 60);
+    var png = c.toDataURL('image/png');
+    document.getElementById('qr-img').src = png; document.getElementById('qr-dl').href = png;
+    return (made = true);
+  }
+  function show() { m.hidden = false; document.body.style.overflow = 'hidden'; if (!draw()) { var t = setInterval(function () { if (draw()) clearInterval(t); }, 150); setTimeout(function () { clearInterval(t); }, 8000); } try { fbq('trackCustom', 'QRDownload'); } catch (e) {} }
+  function hide() { m.hidden = true; document.body.style.overflow = ''; }
+  open.addEventListener('click', show);
+  document.getElementById('qr-x').addEventListener('click', hide);
+  m.addEventListener('click', function (e) { if (e.target === m) hide(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) hide(); });
+})();
+</script>
+<?php endif; ?>
 </body>
 </html>

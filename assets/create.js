@@ -390,7 +390,7 @@
         if (!EX) {
           store.set('wl_last', j.token);
           try { localStorage.removeItem('wl_draft'); } catch (x) {}
-          try { fbq('track', 'Lead', { content_name: 'Invite preview' }); } catch (x) {}
+          try { fbq('track', 'Lead', { content_name: 'Invite preview' }, j.eid ? { eventID: j.eid } : undefined); } catch (x) {}
         }
         setTimeout(function () { location.href = '/p/' + j.token + (EX ? '?saved=1' : ''); }, 250);
       })

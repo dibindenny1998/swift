@@ -647,27 +647,45 @@ function rzp_request(string $method, string $path, ?array $body = null): array
 /** Server-side Meta Conversions API purchase event (optional; needs pixel id + token). */
 function capi_purchase(array $inv, int $amountPaise): void
 {
+    capi_send($inv, 'Purchase', ['currency' => 'INR', 'value' => $amountPaise / 100, 'content_name' => 'Wedding invite'], 'inv_' . $inv['id'], false);
+}
+
+/**
+ * Send one event to the Meta Conversions API. The browser pixel sends the same event with the
+ * same event_id, so Meta counts it once. Does nothing until a pixel id and CAPI token are set.
+ * $later: send after the reply has gone to the visitor, so the page never waits on Meta.
+ */
+function capi_send(array $inv, string $event, array $custom, string $eventId, bool $later = true): void
+{
     $pixel = setting('pixel_id');
     $token = setting('capi_token');
-    if ($pixel === '' || $token === '' || !function_exists('curl_init')) return;
-    $user = ['client_ip_address' => $inv['ip'] ?? '', 'client_user_agent' => $inv['user_agent'] ?? ''];
+    if ($pixel === '' || $token === '' || !function_exists('curl_init') || !empty($inv['is_demo'])) return;
+    $user = ['client_ip_address' => $inv['ip'] ?? client_ip(), 'client_user_agent' => $inv['user_agent'] ?? ($_SERVER['HTTP_USER_AGENT'] ?? '')];
     if (!empty($inv['phone'])) $user['ph'] = [hash('sha256', '91' . normalize_phone($inv['phone']))];
+    if (!empty($inv['email'])) $user['em'] = [hash('sha256', strtolower(trim($inv['email'])))];
     if (!empty($inv['fbp'])) $user['fbp'] = $inv['fbp'];
     if (!empty($inv['fbclid'])) $user['fbc'] = 'fb.1.' . (strtotime($inv['created_at']) * 1000) . '.' . $inv['fbclid'];
-    $payload = ['data' => [[
-        'event_name' => 'Purchase',
+    $payload = json_encode(['data' => [[
+        'event_name' => $event,
         'event_time' => time(),
-        'event_id' => 'inv_' . $inv['id'],
+        'event_id' => $eventId,
         'action_source' => 'website',
         'event_source_url' => base_url() . '/p/' . $inv['token'],
         'user_data' => $user,
-        'custom_data' => ['currency' => 'INR', 'value' => $amountPaise / 100, 'content_name' => 'Wedding invite'],
-    ]]];
-    $ch = curl_init('https://graph.facebook.com/v19.0/' . rawurlencode($pixel) . '/events?access_token=' . rawurlencode($token));
-    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_POST => true, CURLOPT_TIMEOUT => 8,
-        CURLOPT_HTTPHEADER => ['Content-Type: application/json'], CURLOPT_POSTFIELDS => json_encode($payload)]);
-    @curl_exec($ch);
-    curl_close($ch);
+        'custom_data' => $custom,
+    ]]]);
+    $go = function () use ($pixel, $token, $payload) {
+        $ch = curl_init('https://graph.facebook.com/v19.0/' . rawurlencode($pixel) . '/events?access_token=' . rawurlencode($token));
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_POST => true, CURLOPT_TIMEOUT => 8,
+            CURLOPT_HTTPHEADER => ['Content-Type: application/json'], CURLOPT_POSTFIELDS => $payload]);
+        @curl_exec($ch);
+        curl_close($ch);
+    };
+    if (!$later) { $go(); return; }
+    register_shutdown_function(function () use ($go) {
+        if (function_exists('fastcgi_finish_request')) @fastcgi_finish_request();
+        $go();
+    });
 }
 
 /* ---------- page chrome ---------- */
@@ -818,7 +836,7 @@ function site_header(string $active = ''): void
 }
 
 /** The single bottom action bar on phones. */
-function sticky_cta(string $href = '/designs', string $label = 'Create our wedding website', string $note = 'Free to start · No card needed'): string
+function sticky_cta(string $href = '/designs', string $label = 'Create our wedding website', string $note = 'Live free for 3 days · No card needed'): string
 {
     $cls = $href === '/designs' ? 'btn js-make' : 'btn';
     return '<div class="sticky-cta"><a class="' . $cls . '" href="' . e($href) . '">' . e($label) . '</a><small>' . e($note) . '</small></div>';
