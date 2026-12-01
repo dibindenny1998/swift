@@ -639,11 +639,11 @@
   }
   function rwCover(v, first) {
     return '<div class="wl-cover wl-rw" role="dialog" aria-label="Invitation" data-act="1700" data-out="1200">' +
-      '<div class="wl-rw-env">' + rwEmboss('wl-rw-emb', false) +
+      '<div class="wl-rw-env"><div class="wl-rw-tex"></div>' +
         '<div class="wl-rw-lining"></div><div class="wl-rw-slit"></div>' +
         '<svg class="wl-rw-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0,100 L50,51 L100,100" fill="none" stroke="rgba(214,170,110,.5)" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>' +
-        rwEmboss('wl-rw-gold', true) + '<div class="wl-rw-glow"></div><div class="wl-rw-rays"></div>' +
-        '<div class="wl-rw-flap"><div class="wl-rw-flap-f">' + rwEmboss('wl-rw-emb', false) +
+        '<div class="wl-rw-goldtex"></div><div class="wl-rw-glow"></div><div class="wl-rw-rays"></div>' +
+        '<div class="wl-rw-flap"><div class="wl-rw-flap-f"><div class="wl-rw-tex"></div>' +
           '<svg class="wl-rw-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L50,100 L100,0" fill="none" stroke="rgba(226,184,120,.8)" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg></div><div class="wl-rw-flap-b"></div></div>' +
       '</div>' +
       '<p class="wl-rw-k">The wedding of</p><p class="wl-rw-n">' + esc(v.p1) + ' <i>&amp;</i> ' + esc(v.p2) + '</p>' +
@@ -1104,19 +1104,34 @@
         });
       });
       h += '</div></section>';
-      // 6. each place: a drawing, the map, directions
-      var seen = {};
+      // 6. the main place: a painting, the map, directions. Other places sit together in one list
+      var venues = [], seen = {};
       v.events.forEach(function (ev) {
-        var key = (ev.venue || '').trim().toLowerCase(); if (!key || seen[key]) return; seen[key] = 1;
-        var q = [ev.venue, ev.address].filter(Boolean).join(', '), map = mapLink(ev);
-        var all = v.events.filter(function (e) { return (e.venue || '').trim().toLowerCase() === key; });
-        h += '<section class="wl-sec rw-venue" data-sec="venue">' + rwHead('Location', all.map(function (e) { return e.name || 'Wedding'; }).join(' · ')) + rwVenue(ev.venue + ' ' + (ev.name || '')) +
-          '<h3>' + esc(ev.venue) + '</h3>' + (ev.address ? '<p class="rw-addr">' + nl2br(ev.address) + '</p>' : '') +
-          (ev.date ? '<p class="rw-when">' + esc(longDate(ev.date)) + (ev.time ? ' · ' + esc(time12(ev.time)) : '') + '</p>' : '') +
+        var key = (ev.venue || '').trim().toLowerCase(); if (!key) return;
+        if (!seen[key]) { seen[key] = { ev: ev, names: [] }; venues.push(seen[key]); }
+        seen[key].names.push(ev.name || 'Wedding');
+      });
+      var mainKey = v.main && (v.main.venue || '').trim().toLowerCase();
+      venues.sort(function (x, y) { return (y.ev.venue || '').trim().toLowerCase() === mainKey ? 1 : (x.ev.venue || '').trim().toLowerCase() === mainKey ? -1 : 0; });
+      if (venues.length) {
+        var ev = venues[0].ev, q = [ev.venue, ev.address].filter(Boolean).join(', '), map = mapLink(ev);
+        h += '<section class="wl-sec rw-venue" data-sec="venue">' + rwHead('Location', venues[0].names.join(' · ')) +
+          '<h3>' + esc(ev.venue) + '</h3>' + (ev.date ? '<p class="rw-when">' + esc(longDate(ev.date)) + (ev.time ? ' · ' + esc(time12(ev.time)) : '') + '</p>' : '') +
+          (ev.address ? '<p class="rw-addr">' + nl2br(ev.address) + '</p>' : '') + rwVenue(ev.venue + ' ' + venues[0].names.join(' ')) +
           (mode === 'editor' ? '<div class="rw-map rw-map-ph">Map of ' + esc(ev.venue) + '</div>' : '<div class="rw-map"><iframe loading="lazy" title="Map of ' + esc(ev.venue) + '" src="https://maps.google.com/maps?q=' + encodeURIComponent(q) + '&z=15&output=embed" referrerpolicy="no-referrer-when-downgrade"></iframe></div>') +
           '<div class="wl-ev-acts">' + (map ? '<a class="wl-btn" href="' + esc(map) + '" target="_blank" rel="noopener">Open in Maps</a>' : '') +
           (ev.date ? '<a class="wl-btn ghost" href="' + esc(calLink(ev, title)) + '" target="_blank" rel="noopener">Add to calendar</a>' : '') + '</div></section>';
-      });
+      }
+      if (venues.length > 1) {
+        h += '<section class="wl-sec rw-more" data-sec="venues">' + rwHead(venues.length > 2 ? 'More venues' : 'Also at') + '<div class="rw-more-list">' +
+          venues.slice(1).map(function (vn) {
+            var e = vn.ev, m = mapLink(e);
+            return '<article class="rw-more-i"><p class="rw-kick">' + esc(vn.names.join(' · ')) + '</p><h3>' + esc(e.venue) + '</h3>' +
+              (e.date ? '<p class="rw-when">' + esc(longDate(e.date)) + (e.time ? ' · ' + esc(time12(e.time)) : '') + '</p>' : '') + (e.address ? '<p class="rw-addr">' + nl2br(e.address) + '</p>' : '') +
+              '<div class="wl-ev-acts">' + (m ? '<a class="wl-btn" href="' + esc(m) + '" target="_blank" rel="noopener">Directions</a>' : '') +
+              (e.date ? '<a class="wl-btn ghost" href="' + esc(calLink(e, title)) + '" target="_blank" rel="noopener">Add to calendar</a>' : '') + '</div></article>';
+          }).join('<span class="rw-more-sep" aria-hidden="true"></span>') + '</div></section>';
+      }
     }
     // 7. dress code, drawn in their colours
     if (v.dress || v.dressColors.length) h += '<section class="wl-sec wl-dress rw-dress" data-sec="dress">' + rwHead('Dress code') + rwImg('guests', 'rw-people', true) +

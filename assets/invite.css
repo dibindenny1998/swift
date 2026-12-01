@@ -1668,3 +1668,20 @@ img.rw-people { display: block; width: 100%; max-width: 420px; height: auto; mar
 @keyframes rwLeaf { 0% { transform: translate(0, 0); } 100% { transform: translate(var(--x), 110vh); } }
 @keyframes rwLeafSpin { from { transform: rotate(-35deg) scaleX(1); } to { transform: rotate(40deg) scaleX(.6); } }
 @media (prefers-reduced-motion: reduce) { .rw-leaves { display: none; } }
+
+/* Rosewood envelope: the leather photo, and the same roses lit in gold */
+.wl-rw-tex { position: absolute; inset: 0; background: #3A1214 url(/assets/img/rw/leather.webp?v=1) center / cover no-repeat; }
+.wl-rw-flap-f .wl-rw-tex { bottom: auto; height: 196.08%; filter: brightness(1.12) contrast(1.05); }
+.wl-rw-flap-f { background: #3A1214; }
+.wl-rw-env::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(90% 60% at 50% 45%, transparent 40%, rgba(15,3,3,.55) 100%); }
+.wl-rw-goldtex { position: absolute; inset: 0; z-index: 2; opacity: 0; pointer-events: none; mix-blend-mode: screen; background: url(/assets/img/rw/leather-gold.webp?v=1) center / cover no-repeat;
+  -webkit-mask: radial-gradient(circle at 50% 50%, #000 0, #000 var(--rwg, 0%), transparent calc(var(--rwg, 0%) + 22%)); mask: radial-gradient(circle at 50% 50%, #000 0, #000 var(--rwg, 0%), transparent calc(var(--rwg, 0%) + 22%));
+  transition: opacity .5s ease .7s, --rwg 1.6s ease .7s; filter: drop-shadow(0 0 6px rgba(255,190,100,.6)); }
+.wl-rw.act .wl-rw-goldtex { --rwg: 80%; opacity: 1; }
+.wl-rw-lining { z-index: 1; }
+/* other venues, listed together */
+.rw-more-list { max-width: 400px; margin: 0 auto; }
+.rw-more-i h3 { margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 1.3rem; color: #3E1A20; }
+.rw-more-i .wl-ev-acts { justify-content: center; margin-top: 12px; }
+.rw-more-sep { display: block; width: 60px; height: 1px; margin: 26px auto; background: #B08A4E; }
+.wl[data-theme=rosewood] .rw-more { --rwbg: #FFFBF8; padding: 56px 28px !important; text-align: center; }
