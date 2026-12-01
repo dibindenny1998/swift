@@ -126,7 +126,7 @@
     if (!C.signedIn && !C.hasEmail && !C.hasPhone) {
       return WLSignin.ask({ t: C.t, kind: 'invite', email: (C.prefill || {}).email }).then(function (email) {
         C.signedIn = true; if (C.prefill && !C.prefill.email) C.prefill.email = email;
-        btn.disabled = false; btn.textContent = original; startPay(btn, chosen);
+        btn.disabled = false; btn.textContent = original; startPay(btn, chosen, true);
       }, function () { reset(); });
     }
 
