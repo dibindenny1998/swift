@@ -78,7 +78,7 @@
   if (mPay) mPay.addEventListener('click', function (e) {
     e.preventDefault();
     document.getElementById('plans').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    setTimeout(function () { var te = document.getElementById('trial-email'); (te && !te.value ? te : document.getElementById('trial') || payBtn).focus({ preventScroll: true }); }, 500);
+    setTimeout(function () { var tp = document.getElementById('trial-phone'); (tp && !tp.value ? tp : document.getElementById('trial') || payBtn).focus({ preventScroll: true }); }, 500);
   });
 
   // payment: PayU hosted checkout (the customer goes to PayU's page and comes back here)
@@ -88,7 +88,32 @@
     document.body.appendChild(f); f.submit();
   }
 
-  function startPay(btn, chosen) {
+  // Inside Instagram or Facebook, UPI apps often don't open. Offer Chrome / Safari before paying.
+  var UA = navigator.userAgent || '', IN_APP = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Line\/|Snapchat/i.test(UA), IS_IOS = /iPhone|iPad|iPod/i.test(UA);
+  function payHere(chosen) {
+    return new Promise(function (resolve, reject) {
+      var url = location.origin + location.pathname + '?pay=' + encodeURIComponent(chosen);
+      var box = document.createElement('div'); box.className = 'dt-modal';
+      box.innerHTML = '<div class="dt-box ia-box" role="dialog" aria-modal="true" aria-labelledby="ia-h"><button type="button" class="dt-x" aria-label="Close">&times;</button>' +
+        '<h2 id="ia-h">Pay with GPay, PhonePe or any UPI app</h2>' +
+        '<p class="dt-lead">You are inside ' + (/FBAN|FBAV|FB_IAB|FBIOS/.test(UA) ? 'Facebook' : 'Instagram') + '. Its browser often can\'t open UPI apps, so open this page in ' + (IS_IOS ? 'Safari' : 'Chrome') + ' to pay in one tap.</p>' +
+        (IS_IOS
+          ? '<ol class="ia-steps"><li>Tap <b>•••</b> at the top right</li><li>Tap <b>Open in external browser</b></li><li>Tap <b>Pay</b> again there</li></ol><button type="button" class="btn ia-copy" style="width:100%">Copy the link instead</button>'
+          : '<a class="btn ia-go" style="width:100%" href="intent://' + location.host + location.pathname + '?pay=' + encodeURIComponent(chosen) + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end">Open in Chrome to pay</a>') +
+        '<button type="button" class="linkbtn ia-here">Pay here with card, net banking or UPI ID</button></div>';
+      document.body.appendChild(box); document.documentElement.style.overflow = 'hidden';
+      function close() { box.remove(); document.documentElement.style.overflow = ''; }
+      box.querySelector('.dt-x').addEventListener('click', function () { close(); reject(new Error('cancelled')); });
+      box.querySelector('.ia-here').addEventListener('click', function () { close(); resolve(); });
+      var cp = box.querySelector('.ia-copy');
+      if (cp) cp.addEventListener('click', function () { (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { cp.textContent = 'Copied. Paste it in Safari'; }, function () { prompt('Copy this link and open it in Safari:', url); }); });
+      var go = box.querySelector('.ia-go');
+      if (go) go.addEventListener('click', function () { try { fbq('trackCustom', 'OpenInChrome'); } catch (x) {} });
+    });
+  }
+
+  function startPay(btn, chosen, skipInApp) {
+    if (IN_APP && !skipInApp && chosen !== 'free') return payHere(chosen).then(function () { startPay(btn, chosen, true); }, function () {});
     var err = document.getElementById('pay-err');
     var original = btn.textContent;
     err.textContent = '';
@@ -98,7 +123,7 @@
     function reset(msg) { btn.disabled = false; btn.textContent = original; if (msg) err.textContent = msg; }
 
     // sign in first, so the couple can always come back to their website
-    if (!C.signedIn && !C.hasEmail) {
+    if (!C.signedIn && !C.hasEmail && !C.hasPhone) {
       return WLSignin.ask({ t: C.t, kind: 'invite', email: (C.prefill || {}).email }).then(function (email) {
         C.signedIn = true; if (C.prefill && !C.prefill.email) C.prefill.email = email;
         btn.disabled = false; btn.textContent = original; startPay(btn, chosen);
@@ -182,13 +207,14 @@
   var tf = document.getElementById('trial-form');
   if (tf) tf.addEventListener('submit', function (e) {
     e.preventDefault();
-    var btn = document.getElementById('trial'), err = document.getElementById('pay-err'), te = document.getElementById('trial-email'), label = btn.textContent;
-    var email = te ? te.value.trim() : '';
+    var btn = document.getElementById('trial'), err = document.getElementById('pay-err'), te = document.getElementById('trial-email'), tp = document.getElementById('trial-phone'), label = btn.textContent;
+    var email = te ? te.value.trim() : '', phone = tp ? tp.value.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '') : '';
     err.textContent = '';
-    if (te && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Enter your email, so you can come back to your website.'; te.focus(); return; }
+    if (phone.length !== 10) { err.textContent = 'Enter your 10-digit WhatsApp number, so we can send you your website link.'; if (tp) tp.focus(); return; }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'That email looks incomplete. Fix it, or leave it empty.'; te.focus(); return; }
     btn.disabled = true; btn.textContent = 'Publishing…';
-    post('/api.php?a=start_trial', { t: C.t, email: email }).then(function (r) {
-      if (!r.ok) { btn.disabled = false; btn.textContent = label; err.textContent = r.error || 'Could not start. Try again.'; if (r.field === 'email' && te) te.focus(); return; }
+    post('/api.php?a=start_trial', { t: C.t, phone: phone, email: email }).then(function (r) {
+      if (!r.ok) { btn.disabled = false; btn.textContent = label; err.textContent = r.error || 'Could not start. Try again.'; if (r.field === 'email' && te) te.focus(); if (r.field === 'phone' && tp) tp.focus(); return; }
       try { fbq('track', 'StartTrial', { value: C.prices.premium, currency: 'INR', predicted_ltv: C.prices.premium }, r.eid ? { eventID: r.eid } : undefined); } catch (x) {}
       location.href = location.pathname + '?published=1';
     }).catch(function () { btn.disabled = false; btn.textContent = label; err.textContent = 'No connection. Try again.'; });
@@ -237,6 +263,19 @@
   document.querySelectorAll('.js-up').forEach(function (b) {
     b.addEventListener('click', function () { startPay(b, b.dataset.plan); });
   });
+
+  // opened in Chrome / Safari from the "Open in Chrome to pay" button: start paying straight away
+  var autoPay = (location.search.match(/[?&]pay=(\w+)/) || [])[1];
+  if (autoPay && !IN_APP) {
+    history.replaceState(null, '', location.pathname);
+    setTimeout(function () {
+      var up = document.querySelector('.js-up[data-plan="' + autoPay + '"]') || document.querySelector('.js-up');
+      if (up) return startPay(up, up.dataset.plan, true);
+      var r = document.querySelector('input[name=plan][value="' + autoPay + '"]');
+      if (r && !r.disabled) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+      if (payBtn) { payBtn.scrollIntoView({ block: 'center' }); startPay(payBtn, r && !r.disabled ? autoPay : plan, true); }
+    }, 600);
+  }
 
   // gift list: let the couple free up a reserved gift
   document.querySelectorAll('.js-release').forEach(function (b) {

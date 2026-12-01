@@ -391,7 +391,7 @@ function offer_bar(): string
 {
     if (!offer_active()) return '';
     $end = offer_end();
-    return '<div class="offer-bar" id="offer-bar"><a href="/pricing"><b>Launch offer</b><span class="ob-price">Premium <s>₹' . regular_price('premium') . '</s> ₹' . offer_price() . '</span>'
+    return '<div class="offer-bar" id="offer-bar"><a href="/pricing"><b>Early couple offer</b><span class="ob-price">Premium <s>₹' . regular_price('premium') . '</s> ₹' . offer_price() . '</span>'
         . '<span class="ob-left">ends in <span class="ob-cd" data-end="' . ($end * 1000) . '">' . max(0, (int)ceil(($end - time()) / 86400)) . ' days</span></span><span class="ob-go">Grab it →</span></a></div>'
         . '<script>(function(){var e=document.querySelector(".ob-cd");if(!e)return;var end=+e.dataset.end;function p(n){return String(n).padStart(2,"0")}'
         . 'function t(){var s=Math.max(0,Math.floor((end-Date.now())/1000));if(!s){var b=document.getElementById("offer-bar");if(b)b.remove();document.body.classList.remove("has-offer");return}'

@@ -155,7 +155,7 @@ function sec_pricing(): void
         </div>
         <div class="plan pick">
           <h3>Premium</h3>
-          <p class="price"><span>₹<?= $pp ?></span> <small>one time</small></p>
+          <p class="price"><span><?= premium_price_html() ?></span> <small>one time</small></p>
           <p class="who">Every function, every guest, one link</p>
           <ul>
             <li><?= $tick ?>All functions, with maps and countdown</li>
@@ -166,6 +166,7 @@ function sec_pricing(): void
             <li><?= $tick ?>Live for 1 year, no <?= e($brand) ?> mark</li>
           </ul>
           <a class="btn js-make" href="/designs">Choose Premium</a>
+          <p class="guar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l6 3v5c0 4-3 7-6 8-3-1-6-4-6-8V5l6-3z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 10l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span><b>Love it, or your money back</b> within 7 days. No questions.</span></p>
         </div>
         <div class="plan custom">
           <h3>Built for you</h3>

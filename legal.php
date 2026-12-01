@@ -27,7 +27,7 @@ $pages = [
     <h2>Retention and deletion</h2><p>Invites and their photos are kept while the invite is live and for up to 30 days after. Ask us any time and we'll delete your invite and data.</p>
     <h2>Contact</h2><p>$contactLine</p>"],
   'refund' => ['Refund and cancellation policy', "<p>This policy applies to purchases on $brand, a service owned and operated by $biz.</p><p>You can see your complete invite before paying, so please check it carefully first.</p>
-    <h2>When we refund</h2><ul><li>You were charged more than once for the same invite.</li><li>You paid but your invite did not go live and we could not fix it within 24 hours.</li><li>You ask within 24 hours of payment and have not shared the link yet.</li><li>Your paid link stops working before your wedding and we cannot fix it within 24 hours of you telling us.</li></ul>
+    <h2>When we refund</h2><ul><li>You were charged more than once for the same invite.</li><li>You paid but your invite did not go live and we could not fix it within 24 hours.</li><li>You ask within 7 days of payment, for any reason. This is our money-back promise: if you don't love your website, we refund you in full.</li><li>Your paid link stops working before your wedding and we cannot fix it within 24 hours of you telling us.</li></ul>
     <h2>How refunds work</h2><p>Contact us with the phone number you used. Approved refunds go back to your original payment method within 5 to 7 working days.</p>
     <h2>Cancellation</h2><p>There is no subscription to cancel. Payment is one time.</p>
     <h2>Contact</h2><p>$contactLine</p>"],

@@ -54,7 +54,7 @@ $cfg = [
     't' => $inv['token'], 'paid' => $paid, 'plan' => $inv['plan'], 'data' => $d,
     'prices' => ['free' => 0, 'standard' => $ps, 'premium' => $pp], 'upgrade' => $upgradeDiff, 'upgrades' => $upgrades, 'defaultPlan' => $defaultPlan,
     'rank' => PLAN_RANK, 'tierNames' => TIER_NAMES, 'live' => payments_live(),
-    'signedIn' => (bool)current_user(), 'hasEmail' => !empty($inv['email']), 'hasDetails' => (bool)$cust, 'prefill' => ['phone' => $inv['phone'] ?: '', 'email' => $inv['email'] ?: '', 'name' => ''], 'states' => INDIAN_STATES,
+    'signedIn' => (bool)current_user(), 'hasEmail' => !empty($inv['email']), 'hasPhone' => !empty($inv['phone']), 'hasDetails' => (bool)$cust, 'prefill' => ['phone' => $inv['phone'] ?: '', 'email' => $inv['email'] ?: '', 'name' => ''], 'states' => INDIAN_STATES,
     'refLink' => $refLink, 'showUpsell' => $justPublished && $paid && $inv['plan'] !== 'premium', 'purchase' => $trackPurchase ? ['value' => $inv['amount'] / 100, 'id' => 'inv_' . $inv['id']] : null,
 ];
 site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $brand);
@@ -108,9 +108,11 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
     <h2>Publish your invite</h2>
     <form class="trial-form" id="trial-form" novalidate>
       <p class="trial-lead"><b>Go live free for <?= TRIAL_DAYS ?> days</b> with this design. Share it with your family, then decide.</p>
-      <?php if (!current_user()): ?><label class="sr" for="trial-email">Your email</label><input id="trial-email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="Your email, to come back to your website" value="<?= e($inv['email'] ?? '') ?>"><?php endif; ?>
+      <label class="trial-lbl" for="trial-phone">Your WhatsApp number <small>(we'll send your website link here)</small></label>
+      <div class="trial-ph"><span>+91</span><input id="trial-phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="10-digit mobile number" value="<?= e($inv['phone'] ?? '') ?>"></div>
+      <?php if (!current_user()): ?><label class="sr" for="trial-email">Email (optional)</label><input id="trial-email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="Email (optional)" value="<?= e($inv['email'] ?? '') ?>"><?php endif; ?>
       <button class="btn trial-btn" id="trial">Publish free for <?= TRIAL_DAYS ?> days</button>
-      <p class="trial-note">No payment now. We'll email you the link to your website.</p>
+      <p class="trial-note">No payment now. No card needed.</p>
     </form>
     <div class="or-line"><span>or keep it live for a whole year</span></div>
     <div class="plan-opts" role="radiogroup" aria-label="Plan">
@@ -124,6 +126,7 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
     <?php if ($offFriend || $offCredit): ?><p class="ref-applied">🎁 <?= $offFriend ? '₹' . $offFriend . ' friend discount' : '' ?><?= $offFriend && $offCredit ? ' + ' : '' ?><?= $offCredit ? '₹' . $offCredit . ' referral credit' : '' ?> applied to the prices above.</p><?php endif; ?>
     <button type="button" class="btn alt pay-btn" id="pay">Pay ₹<?= $pp ?> and publish</button>
     <p class="value-line">Less than printing 50 cards, and it reaches every guest with maps and RSVP.</p>
+    <p class="guar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l6 3v5c0 4-3 7-6 8-3-1-6-4-6-8V5l6-3z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 10l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span><b>Love it, or your money back</b> within 7 days. No questions.</span></p>
     <p class="err" id="pay-err" role="alert" style="margin-top:10px"></p>
     <p class="safe"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l6 3v5c0 4-3 7-6 8-3-1-6-4-6-8V5l6-3z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>UPI, cards and net banking via <?= cf_live() ? 'Cashfree' : 'secure checkout' ?></p>
     <?= wa_help('Hi! We made our wedding website on ' . setting('brand') . ' (' . (THEMES[$theme]['name'] ?? $theme) . ' design, ' . invite_title($d) . '). We have a question before we pay.', 'Questions before you pay? Chat with us on WhatsApp') ?>
@@ -141,9 +144,14 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
     <?php if (!empty($inv['trial'])): ?>
     <div class="trial-box<?= $isExp ? ' ended' : '' ?>">
       <b><?= $isExp ? 'Your free trial has ended' : 'Free Premium trial' ?></b>
-      <span><?= $isExp ? 'Your website is paused. Everything is saved: pay once and the same link works again for a year.' : 'Live until ' . date('j F, g:i a', strtotime($exp)) . '. Pay once to keep it live for a whole year.' ?></span>
+      <?php $hrsLeft = max(0, (int)ceil((strtotime($exp) - time()) / 3600)); $act = []; if ((int)$inv['views'] > 0) $act[] = '<b>' . (int)$inv['views'] . '</b> ' . ((int)$inv['views'] === 1 ? 'open' : 'opens') . ' by your guests'; if (count($rsvps)) $act[] = '<b>' . count($rsvps) . '</b> RSVP' . (count($rsvps) === 1 ? '' : 's') . ($coming ? ' (' . $coming . ' coming)' : ''); ?>
+      <?php if ($act): ?><p class="trial-act"><?= implode(' · ', $act) ?><br><?= $isExp ? 'Your guests can\'t open it right now.' : 'Your guests are already using it.' ?></p><?php endif; ?>
+      <span><?= $isExp ? 'Your website is paused. Everything is saved: pay once and the same link works again for a year.' : ($hrsLeft <= 30 ? 'It pauses in ' . ($hrsLeft <= 1 ? 'less than an hour' : $hrsLeft . ' hours') . ' (' . date('j F, g:i a', strtotime($exp)) . ').' : 'Live until ' . date('j F, g:i a', strtotime($exp)) . '.') . ' Pay once to keep it live for a whole year.' ?></span>
       <button type="button" class="btn pay-btn js-up" data-plan="premium">Keep it live for a year: ₹<?= (int)($upgrades['premium'] ?? $pp) ?></button>
+      <?php if (offer_active()): ?><p class="trial-offer">Early couple price until <?= date('j M', offer_end()) ?>: <s>₹<?= regular_price('premium') ?></s> ₹<?= offer_price() ?></p><?php endif; ?>
+      <p class="guar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l6 3v5c0 4-3 7-6 8-3-1-6-4-6-8V5l6-3z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 10l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span><b>Love it, or your money back</b> within 7 days. No questions.</span></p>
       <p class="err" id="pay-err" role="alert"></p>
+      <?php if ($inv['phone'] && !$isExp): ?><a class="btn alt small wa-self" href="https://wa.me/91<?= e($inv['phone']) ?>?text=<?= rawurlencode("Our wedding website ($names)\nShare with guests: $live\nMy private edit page (keep safe): $ownerUrl") ?>" target="_blank" rel="noopener">Save my links in my WhatsApp</a><?php endif; ?>
     </div>
     <?php else: ?>
     <p class="live-until<?= $isExp ? ' ended' : '' ?>"><?= $isExp ? 'This link ended on ' : 'Live until ' ?><b><?= date('j F Y', strtotime($exp)) ?></b> · <?= PLAN_NAMES[$inv['plan']] ?> plan (<?= plan_term($inv['plan']) ?>)<?php if ($isExp && $inv['plan'] !== 'premium'): ?>. Upgrade below to switch it back on.<?php elseif ($isExp): ?>. Message us on WhatsApp to renew it.<?php endif; ?></p>

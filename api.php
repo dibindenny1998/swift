@@ -432,21 +432,23 @@ try {
         if (!$inv) json_out(['ok' => false, 'error' => 'This invite was not found.'], 404);
         if ($inv['status'] === 'paid') json_out(['ok' => true]);
         $u = current_user();
+        $phone = normalize_phone((string)($j['phone'] ?? ''));
+        if (strlen($phone) !== 10) json_out(['ok' => false, 'field' => 'phone', 'error' => 'Enter your 10-digit WhatsApp number, so we can send you your website link.'], 422);
         $email = strtolower(clip($j['email'] ?? '', 120));
-        if ($u && !filter_var($email, FILTER_VALIDATE_EMAIL)) $email = strtolower((string)$u['email']);
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) json_out(['ok' => false, 'field' => 'email', 'error' => 'Enter your email, so you can come back to your website.'], 422);
-        // fair use: 3 trials per email (or account), 5 per connection per day
-        $st = db()->prepare('SELECT COUNT(*) FROM invites WHERE trial_started_at IS NOT NULL AND (lower(email) = ? OR (user_id IS NOT NULL AND user_id = ?))');
-        $st->execute([$email, $u ? (int)$u['id'] : -1]);
+        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) json_out(['ok' => false, 'field' => 'email', 'error' => 'That email looks incomplete. Fix it, or leave it empty.'], 422);
+        if ($email === '' && $u) $email = strtolower((string)$u['email']);
+        // fair use: 3 trials per number, email or account, 5 per connection per day
+        $st = db()->prepare("SELECT COUNT(*) FROM invites WHERE trial_started_at IS NOT NULL AND (phone = ? OR (? != '' AND lower(email) = ?) OR (user_id IS NOT NULL AND user_id = ?))");
+        $st->execute([$phone, $email, $email, $u ? (int)$u['id'] : -1]);
         if ((int)$st->fetchColumn() >= 3) json_out(['ok' => false, 'error' => 'You have used your free trials. Pay once to publish this one.'], 429);
         $st = db()->prepare('SELECT COUNT(*) FROM invites WHERE trial_ip = ? AND trial_started_at > ?');
         $st->execute([client_ip(), date('Y-m-d H:i:s', time() - 86400)]);
         if ((int)$st->fetchColumn() >= 5) json_out(['ok' => false, 'error' => 'Too many trials from this connection today. Try again tomorrow.'], 429);
-        db()->prepare('UPDATE invites SET email = ?, trial_ip = ?, trial_started_at = ? WHERE id = ?')->execute([$email, client_ip(), now(), $inv['id']]);
+        db()->prepare('UPDATE invites SET phone = ?, email = CASE WHEN ? != \'\' THEN ? ELSE email END, trial_ip = ?, trial_started_at = ? WHERE id = ?')->execute([$phone, $email, $email, client_ip(), now(), $inv['id']]);
         if ($u) attach_to_user('invites', (int)$inv['id']);
         start_trial(find_invite('id', (string)$inv['id']) ?: $inv);
         $now = find_invite('id', (string)$inv['id']);
-        if ($now) send_trial_mail($email, $now, 'start');
+        if ($now && $email !== '') send_trial_mail($email, $now, 'start');
         $trialId = 'trial_' . $inv['id'];
         if ($now) capi_send($now, 'StartTrial', ['currency' => 'INR', 'value' => price('premium'), 'predicted_ltv' => price('premium')], $trialId);
         json_out(['ok' => true, 'days' => TRIAL_DAYS, 'eid' => $trialId]);

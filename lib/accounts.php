@@ -126,7 +126,11 @@ function send_trial_mail(string $email, array $inv, string $kind): bool
             . "Any questions? Just reply to this email.\r\n\r\n$brand · $host";
     } else {
         $subject = "Your wedding website pauses tomorrow: $title";
-        $body = "Hi! Your free trial ends on $ends, and your wedding website will pause until it is renewed.\r\n\r\n"
+        $rs = db()->prepare('SELECT COUNT(*) n, COALESCE(SUM(CASE WHEN attending = 1 THEN guests ELSE 0 END), 0) g FROM rsvps WHERE invite_id = ?'); $rs->execute([$inv['id']]); $rs = $rs->fetch();
+        $views = (int)$inv['views'];
+        $act = $views || $rs['n'] ? 'Your guests are already using it: ' . $views . ' ' . ($views === 1 ? 'open' : 'opens') . ($rs['n'] ? ', ' . $rs['n'] . ' RSVP' . ($rs['n'] == 1 ? '' : 's') . ' (' . $rs['g'] . ' coming)' : '') . ".\r\n\r\n" : '';
+        if ($views || $rs['n']) $subject = "$views guests opened your wedding website. It pauses tomorrow";
+        $body = "Hi! " . $act . "Your free trial ends on $ends, and your wedding website will pause until it is renewed.\r\n\r\n"
             . "Keep it live for a whole year, through your wedding, for $price, once. Same link, nothing to redo:\r\n    $owner\r\n\r\n"
             . "Your guests' link stays the same:\r\n    $guest\r\n\r\n"
             . "Need help adding venues or photos? Just reply to this email.\r\n\r\n$brand · $host";

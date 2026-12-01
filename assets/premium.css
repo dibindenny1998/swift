@@ -415,3 +415,21 @@ body.on-quick .prev-fab { display: none !important; }
 .qr-box .btn { width: 100%; }
 .qr-box .note { font-size: .82rem; margin-top: 10px; }
 .qr-x { position: absolute; top: 10px; right: 12px; width: 36px; height: 36px; border: 0; background: none; font-size: 1.7rem; line-height: 1; color: var(--ink-2); cursor: pointer; }
+
+/* conversion: WhatsApp trial, guest activity, guarantee, in-app payment choice */
+.trial-lbl { display: block; margin: 4px 0 6px; font-weight: 600; font-size: .92rem; color: var(--ink); text-align: left; }
+.trial-lbl small { font-weight: 400; color: var(--ink-2); }
+.trial-ph { display: flex; align-items: stretch; border: 1px solid var(--hair); border-radius: 14px; background: #fff; overflow: hidden; margin-bottom: 10px; }
+.trial-ph span { display: grid; place-items: center; padding: 0 12px; background: #FAF3EF; color: var(--ink-2); font-weight: 600; border-right: 1px solid var(--hair); }
+.trial-ph input { flex: 1; min-width: 0; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; margin: 0 !important; font-size: 1rem; }
+.trial-act { margin: 6px 0 8px; padding: 10px 12px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px var(--hair); color: var(--wine-d); font-size: .95rem; line-height: 1.45; }
+.trial-act b { font-size: 1.05rem; }
+.trial-offer { margin: 10px 0 0; font-size: .9rem; color: var(--wine-d); font-weight: 600; }
+.trial-offer s { color: var(--ink-2); font-weight: 400; }
+.guar { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 0; font-size: .86rem; line-height: 1.4; color: #2F6B4F; text-align: left; }
+.guar svg { flex: 0 0 18px; width: 18px; height: 18px; margin-top: 1px; }
+.plan .guar { justify-content: center; text-align: center; }
+.ia-box h2 { margin: 0 34px 8px 0; font-size: 1.3rem; }
+.ia-steps { margin: 4px 0 16px; padding-left: 22px; line-height: 1.8; }
+.ia-here { display: block; width: 100%; margin-top: 12px; text-align: center; }
+.wa-self { display: block; width: 100%; margin-top: 10px; text-align: center; }
