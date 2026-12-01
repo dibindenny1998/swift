@@ -14,7 +14,7 @@ site_head("Wedding Invitation Website Designs: Hindu, Christian, Muslim, Sikh | 
         <span class="tag">Hindu · Christian · Muslim · Sikh · Kerala</span>
         <h1>Wedding designs</h1>
         <p>Tap any design to see it live.</p>
-        <p class="dz-free"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Every design, live free for 3 days. No card needed.</p>
+        <p class="dz-free"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Try any design free for 3 days. No card.</p>
       </div>
       <div class="dz-fan" aria-hidden="true">
         <?php foreach (['noor', 'lumiere', 'mayil', 'vogue', 'kasavu'] as $i => $d): ?><img src="<?= asset('assets/img/designs/' . $d . '.jpg') ?>" alt="" width="232" height="480" style="--i:<?= $i - 2 ?>"<?= $i === 2 ? '' : ' loading="lazy"' ?>><?php endforeach; ?>

@@ -10,7 +10,7 @@ $swatch = [
  'lavender' => 'radial-gradient(circle at 40% 40%,#B39DDB 0 22%,#FAF7FD 23%)', 'mehndi' => 'radial-gradient(circle at 50% 50%,#DDBB66 0 18%,#1E4A35 19%)',
     'mughal' => 'linear-gradient(180deg,#C9A24A 0 18%,#FBF6EA 18%)', 'bloom' => 'radial-gradient(ellipse at 50% 60%,#E7A5AF 0 34%,#FDF3F4 35%)',
     'sage' => 'radial-gradient(circle at 30% 30%,#A7B293 0 24%,#F6F3EA 25%)', 'seal' => 'radial-gradient(circle at 50% 55%,#C9A24A 0 20%,#D6C09E 21%)',
-    'ink' => 'radial-gradient(circle at 50% 50%,#5A2E2A 0 14%,#F7F2EA 15%)', 'toile' => 'linear-gradient(135deg,#F8F6F0 0 55%,#2F4A7A 55%)',
+    'ink' => 'radial-gradient(circle at 50% 50%,#5A2E2A 0 14%,#F7F2EA 15%)', 'toile' => 'linear-gradient(135deg,#F8F6F0 0 55%,#2F4A7A 55%)', 'rosewood' => 'radial-gradient(circle at 50% 50%,#E9CDB8 0 16%,#5A1420 17%)',
     'classic' => 'linear-gradient(135deg,#FBF8F2 0 60%,#1E1E1E 60%)', 'blush' => 'radial-gradient(circle at 50% 40%,#E7A5AF 0 22%,#FDF1F2 23%)',
     'champagne' => 'linear-gradient(135deg,#FBE6E3,#F3E1C8)', 'kasavu' => 'linear-gradient(90deg,#C9A227 0 20%,#FBF7EC 20% 80%,#C9A227 80%)',
     'noor' => 'radial-gradient(circle at 50% 35%,#E3C26E 0 14%,#145A44 15%)', 'chapel' => 'linear-gradient(160deg,#3B5BA9,#C9506E 55%,#E7A93C)',

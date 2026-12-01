@@ -19,6 +19,7 @@
     sage: 'family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Italianno&family=Jost:wght@300;400;500',
     seal: 'family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400',
     ink: 'family=Mrs+Saint+Delafield&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Cormorant+SC:wght@400;500',
+    rosewood: 'family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500',
     toile: 'family=Parisienne&family=Jost:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,500;1,500',
     champagne: 'family=Bodoni+Moda:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500',
     kasavu: 'family=Great+Vibes&family=Marcellus',
@@ -285,6 +286,7 @@
     journal: '<path d="M0,6 C-9,0 -6,-8 0,-3.5 C6,-8 9,0 0,6Z" fill="none" stroke-width="1.4"/>',
     vogue: '<rect x="-9" y="-1.5" width="18" height="3"/>',
     sage: '<path d="M-8,4 C-2,2 2,-2 8,-4" fill="none" stroke-width="1.1"/><ellipse cx="-3" cy="0" rx="3" ry="1.4" transform="rotate(-50 -3 0)"/><ellipse cx="3" cy="-3" rx="3" ry="1.4" transform="rotate(40 3 -3)"/>',
+    rosewood: '<circle r="6.5"/><path d="M-3,0 A3,3 0 1 1 3,0 A3,3 0 1 1 -3,0" fill="none" stroke="#F3D9B0" stroke-width=".9"/>',
     seal: '<circle r="6.5"/><circle r="4.2" fill="none" stroke="#fff" stroke-width=".8" opacity=".6"/>',
     ink: '<path d="M0,6 C-9,0 -6,-8 0,-3.5 C6,-8 9,0 0,6Z"/>',
     toile: '<path d="M0,0 C-6,-6 -9,-1 -8,2 C-6,4 -3,2 0,0Z M0,0 C6,-6 9,-1 8,2 C6,4 3,2 0,0Z M0,0 L-3,7 M0,0 L3,7" stroke-width="1.1"/>',
@@ -298,7 +300,7 @@
     reel: '<rect x="-7" y="-5" width="14" height="10" rx="1.5" fill="none" stroke-width="1.2"/><path d="M-2,-2.6 L3,0 L-2,2.6Z"/>'
   };
   function divider(theme) {
-    var c = theme === 'reel' ? '#D9B76A' : theme === 'mono' ? '#1A1A1A' : theme === 'marigold' ? '#E0700A' : theme === 'mullappoo' ? '#5D8B69' : theme === 'thamara' ? '#B5546B' : theme === 'classic' ? '#2B2B2B' : theme === 'terra' ? '#B5583A' : theme === 'olive' ? '#6B7A45' : theme === 'indigo' ? '#2E3F8F' : theme === 'blush' ? '#C27A86' : theme === 'lavender' ? '#8C78B4' : theme === 'mehndi' ? '#C9A24A' : theme === 'bloom' ? '#C27A86' : theme === 'sage' ? '#6B7A55' : theme === 'seal' ? '#A88A5E' : theme === 'ink' ? '#5A2E2A' : theme === 'toile' ? '#2F4A7A' : foil(theme);
+    var c = theme === 'reel' ? '#D9B76A' : theme === 'mono' ? '#1A1A1A' : theme === 'marigold' ? '#E0700A' : theme === 'mullappoo' ? '#5D8B69' : theme === 'thamara' ? '#B5546B' : theme === 'classic' ? '#2B2B2B' : theme === 'terra' ? '#B5583A' : theme === 'olive' ? '#6B7A45' : theme === 'indigo' ? '#2E3F8F' : theme === 'blush' ? '#C27A86' : theme === 'lavender' ? '#8C78B4' : theme === 'mehndi' ? '#C9A24A' : theme === 'bloom' ? '#C27A86' : theme === 'sage' ? '#6B7A55' : theme === 'seal' ? '#A88A5E' : theme === 'rosewood' ? '#7A1F2E' : theme === 'ink' ? '#5A2E2A' : theme === 'toile' ? '#2F4A7A' : foil(theme);
     return '<svg class="wl-div" viewBox="0 0 200 20" aria-hidden="true"><rect x="10" y="9.5" width="72" height="1" fill="' + c + '"/><rect x="118" y="9.5" width="72" height="1" fill="' + c + '"/>' +
       '<g fill="' + c + '" stroke="' + c + '" stroke-width="0" transform="translate(100,10)">' + (MOTIF[theme] ? '<g stroke-linecap="round">' + MOTIF[theme] + '</g><circle cx="-14" r="1.4"/><circle cx="14" r="1.4"/>' : '<path d="M0,-8 L4,0 L0,8 L-4,0Z"/><circle cx="-11" r="2"/><circle cx="11" r="2"/><circle cx="-18" r="1.2"/><circle cx="18" r="1.2"/>') + '</g></svg>';
   }
@@ -312,7 +314,7 @@
     '<radialGradient id="wlLampIn"><stop offset="0" stop-color="#FFF4C4"/><stop offset=".7" stop-color="#FFC75A"/><stop offset="1" stop-color="#E08A1E"/></radialGradient>' +
     '</defs></svg>';
 
-  var LIGHT = { terra: 1, olive: 1, indigo: 1, mono: 1, lavender: 1, mughal: 1, bloom: 1, lumiere: 1, journal: 1, vogue: 1, sage: 1, seal: 1, ink: 1, toile: 1, classic: 1, blush: 1, kasavu: 1, champagne: 1, chapel: 1, jaipur: 1, gulmohar: 1, grace: 1, mullappoo: 1, thamara: 1, marigold: 1 };
+  var LIGHT = { terra: 1, olive: 1, indigo: 1, mono: 1, lavender: 1, mughal: 1, bloom: 1, lumiere: 1, journal: 1, vogue: 1, sage: 1, seal: 1, rosewood: 1, ink: 1, toile: 1, classic: 1, blush: 1, kasavu: 1, champagne: 1, chapel: 1, jaipur: 1, gulmohar: 1, grace: 1, mullappoo: 1, thamara: 1, marigold: 1 };
   function foil(theme) { return theme === 'grace' ? 'url(#wlSilver)' : (LIGHT[theme] ? 'url(#wlFoilD)' : 'url(#wlFoil)'); }
 
   function bokeh(seed, n, w, h) {
@@ -518,13 +520,13 @@
   }
 
   /* ---------- premium art: sage, seal, ink, toile ---------- */
-  var TIMELINE = { sage: 1, ink: 1, toile: 1, journal: 1 };
+  var TIMELINE = { sage: 1, ink: 1, toile: 1, journal: 1, rosewood: 1 };
   var PHOTO_LED = { lumiere: 1, journal: 1, vogue: 1, bloom: 1 };
   // Each design opens differently: the shape of the cover photo and how the names sit with it
   var COVER = { terra: 'arch', noor: 'arch', qamar: 'arch', mughal: 'arch', jaipur: 'arch', chapel: 'arch',
     olive: 'circle', kasavu: 'circle', mullappoo: 'circle', thamara: 'circle', nilavu: 'circle', gopuram: 'circle',
     reel: 'full', velvet: 'full', sindoor: 'full', kesar: 'full', marigold: 'full', mehndi: 'full', mono: 'full',
-    seal: 'polaroid', ink: 'polaroid', sage: 'polaroid',
+    seal: 'polaroid', ink: 'polaroid', sage: 'polaroid', rosewood: 'arch',
     grace: 'split', toile: 'split', mayil: 'split', gulmohar: 'split' };
   // ...and lists the celebrations in its own way
   var EVSTYLE = { reel: 'ticket', champagne: 'ticket', velvet: 'ticket', mono: 'ticket', vogue: 'ticket', lumiere: 'ticket', gulmohar: 'ticket', grace: 'ticket', lavender: 'ticket',
@@ -534,7 +536,7 @@
     toile: 'butterflies', velvet: 'dust', gopuram: 'marigolds', mayil: 'feathers', qamar: 'lanterns', chapel: 'light', jaipur: 'kites', mono: 'grain',
     champagne: 'bubbles', nilavu: 'fireflies',
     kasavu: 'dust', noor: 'stars', sindoor: 'petals', kesar: 'sparkle', grace: 'light', marigold: 'marigolds', mullappoo: 'blossom', thamara: 'petals',
-    lavender: 'petals', mehndi: 'leaves', gulmohar: 'petals', reel: 'dust' };
+    lavender: 'petals', mehndi: 'leaves', gulmohar: 'petals', reel: 'dust', rosewood: 'petals' };
   function particles(kind) {
     if (!kind) return '';
     var r = rng(kind.length * 97), o = '<div class="wl-fx wl-fx-' + kind + '" aria-hidden="true">';
@@ -549,12 +551,12 @@
       return '<img' + (i ? '' : ' class="on"') + ' src="' + esc(src) + '" alt="' + (i ? '' : esc(alt)) + '"' + (i ? ' loading="lazy"' : '') + '>';
     }).join('') + '</div>';
   }
-  var CALENDAR = { ink: 1, toile: 1, seal: 1 };
+  var CALENDAR = { ink: 1, toile: 1, seal: 1, rosewood: 1 };
   // how sections arrive as guests scroll, by family of design
   var REVEAL = { journal: 'ink', ink: 'ink', toile: 'ink', sage: 'ink', seal: 'ink', lavender: 'ink', olive: 'ink',
     champagne: 'sweep', velvet: 'sweep', mono: 'sweep', lumiere: 'sweep', vogue: 'sweep', reel: 'sweep', indigo: 'sweep', classic: 'sweep',
     kasavu: 'bloom', sindoor: 'bloom', noor: 'bloom', gopuram: 'bloom', mughal: 'bloom', jaipur: 'bloom', kesar: 'bloom', marigold: 'bloom', nilavu: 'bloom',
-    mayil: 'bloom', qamar: 'bloom', chapel: 'bloom', mehndi: 'bloom', mullappoo: 'bloom', thamara: 'bloom', grace: 'bloom', gulmohar: 'bloom', bloom: 'bloom', blush: 'bloom', terra: 'bloom' };
+    mayil: 'bloom', qamar: 'bloom', chapel: 'bloom', mehndi: 'bloom', mullappoo: 'bloom', thamara: 'bloom', grace: 'bloom', gulmohar: 'bloom', rosewood: 'bloom', bloom: 'bloom', blush: 'bloom', terra: 'bloom' };
   function sprig(cls) {
     var leaves = '';
     [[30, 120, -40], [52, 98, 30], [70, 80, -35], [92, 62, 28], [110, 46, -30], [130, 32, 25], [150, 20, -20]].forEach(function (l) {
@@ -592,6 +594,43 @@
     s += '<circle cx="90" cy="82" r="6"/><circle cx="140" cy="30" r="5"/><path d="M20,140 C14,134 16,126 24,126 M58,110 C62,118 70,118 74,112"/>';
     return s + '</g></svg>';
   }
+  /* ---------- Rosewood: a velvet envelope, a wax seal, golden light ---------- */
+  // a bunch of deep red roses with leaves, for the corners of the page
+  function rwCluster(cls) {
+    return '<svg class="' + cls + '" viewBox="0 0 200 170" aria-hidden="true">' +
+      leaf(70, 40, 20, 60, '#5E6B48', '#3F4A2E') + leaf(40, 92, 70, 52, '#6B7852', '#3F4A2E') + leaf(118, 30, -10, 54, '#7A8760', '#3F4A2E') + leaf(30, 30, 40, 44, '#56643F', '#3F4A2E') +
+      leaf(96, 104, 55, 40, '#6B7852', '#3F4A2E') +
+      rose(46, 50, 34, '#8E2436', '#5A0F1E') + rose(98, 66, 24, '#B23A4E', '#6E1626') + rose(24, 104, 20, '#D9A3A8', '#A0596A') +
+      rose(132, 42, 15, '#E8C4C2', '#B07A84') + rose(70, 112, 13, '#8E2436', '#5A0F1E') +
+      '<g fill="#F1DCC8" stroke="#C9A27A" stroke-width=".5"><circle cx="150" cy="70" r="3"/><circle cx="160" cy="84" r="2.2"/><circle cx="118" cy="104" r="2.6"/><circle cx="140" cy="22" r="2"/></g></svg>';
+  }
+  function rwArch() {
+    return '<svg class="wl-rw-arch" viewBox="0 0 300 420" preserveAspectRatio="none" aria-hidden="true"><path d="M18,418 V150 A132,132 0 0 1 282,150 V418" fill="none" stroke="#B08A4E" stroke-width="1.4"/>' +
+      '<path d="M30,418 V154 A120,120 0 0 1 270,154 V418" fill="none" stroke="#B08A4E" stroke-width=".6" opacity=".7"/></svg>';
+  }
+  // embossed roses all over the envelope: drawn twice, once dark (pressed in) and once in gold for when the light comes through
+  function rwEmboss(cls, petal, edge) {
+    var s = '<svg class="' + cls + '" viewBox="0 0 360 780" preserveAspectRatio="xMidYMid slice" aria-hidden="true">';
+    var r = rng(41), pts = [];
+    for (var y = 30; y < 800; y += 92) for (var x = (y / 92 | 0) % 2 ? 70 : 10; x < 380; x += 120) pts.push([x + (r() - .5) * 40, y + (r() - .5) * 30, 16 + r() * 16]);
+    pts.forEach(function (p, i) {
+      s += leaf(p[0] - 4, p[1] + 6, 120 + i * 37, p[2] * 1.6, petal, edge) + leaf(p[0] + 4, p[1] - 4, -30 + i * 41, p[2] * 1.4, petal, edge) + rose(p[0], p[1], p[2], petal, edge);
+    });
+    return s + '</svg>';
+  }
+  function rwCover(v, first) {
+    return '<div class="wl-cover wl-rw" role="dialog" aria-label="Invitation" data-act="1500" data-out="1100">' +
+      '<div class="wl-rw-env">' + rwEmboss('wl-rw-emb', 'rgba(255,190,170,.035)', 'rgba(255,214,170,.16)') + rwEmboss('wl-rw-gold', 'rgba(255,210,140,.08)', '#F2C77A') +
+        '<svg class="wl-rw-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0,100 L50,50 L100,100" fill="none" stroke="rgba(214,170,110,.45)" stroke-width=".35" vector-effect="non-scaling-stroke"/></svg>' +
+        '<div class="wl-rw-glow"></div><div class="wl-rw-rays"></div>' +
+        '<div class="wl-rw-flap"><div class="wl-rw-flap-f">' + rwEmboss('wl-rw-emb', 'rgba(255,190,170,.03)', 'rgba(255,214,170,.13)') +
+          '<svg class="wl-rw-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L50,100 L100,0" fill="none" stroke="rgba(226,184,120,.75)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div><div class="wl-rw-flap-b"></div></div>' +
+      '</div>' +
+      '<p class="wl-rw-k">The wedding of</p><p class="wl-rw-n">' + esc(v.p1) + ' <i>&amp;</i> ' + esc(v.p2) + '</p>' +
+      '<button type="button" class="wl-open wl-rw-seal" aria-label="Break the seal and open the invitation"><span>' + esc(initial(v.p1)) + '<i>&amp;</i>' + esc(initial(v.p2)) + '</span></button>' +
+      '<p class="wl-rw-tap">' + (first && first.date ? esc(longDate(first.date)) + '<br>' : '') + '<b>Tap the seal to open</b></p></div>';
+  }
+
   function sealDecor() {
     var s = '<svg class="wl-blooms" viewBox="0 0 400 140" aria-hidden="true">';
     [[0, 1], [400, -1]].forEach(function (side) {
@@ -645,6 +684,7 @@
       case 'mughal': return '<div class="wl-hd-top">' + starBand('url(#wlFoilD)') + '</div>' + mihrab('url(#wlFoilD)') + '<svg class="wl-mg-dome" viewBox="0 0 120 70" aria-hidden="true"><path d="M10,70 C10,40 35,18 60,6 C85,18 110,40 110,70" fill="none" stroke="url(#wlFoilD)" stroke-width="1.6"/><path d="M60,6 L60,-2 M56,1 L64,1" stroke="url(#wlFoilD)" stroke-width="1.4"/><circle cx="60" cy="-4" r="2.5" fill="url(#wlFoilD)"/></svg>';
       case 'sage': return washes() + sprig('wl-sprig l') + sprig('wl-sprig r');
       case 'seal': return sealDecor() + '<div class="wl-frame wl-frame-2"></div>';
+      case 'rosewood': return rwArch() + rwCluster('wl-rwc l') + rwCluster('wl-rwc r');
       case 'ink': return '';
       case 'toile': return gazebo() + toileFlorals('wl-tf l') + toileFlorals('wl-tf r');
       case 'classic': return '<div class="wl-frame wl-frame-2"></div>';
@@ -703,6 +743,7 @@
     vogue: ['magazine', 'The wedding issue', 'Read the issue'],
     sage: ['watercolour', 'Painted in olive and sage', 'Open'],
     seal: ['envelope'],
+    rosewood: ['wax'],
     ink: ['letter', 'A letter for you', 'Unfold the letter'],
     toile: ['sketch', 'Drawn by hand, for you', 'Open'],
     velvet: ['curtain', 'Tonight, a love story', 'Raise the curtain'],
@@ -772,7 +813,7 @@
     return l;
   }
   function opener(v, title, first) {
-    if (v.theme === 'seal') return '';
+    if (v.theme === 'seal' || v.theme === 'rosewood') return '';
     var o = OPENER[v.theme] || OPENER.classic, kind = o[0];
     var date = first && first.date ? '<p class="wl-cover-d">' + esc(longDate(first.date)) + '</p>' : '';
     var mono = '<div class="wl-mono"><span>' + esc(initial(v.p1)) + '</span><i>&amp;</i><span>' + esc(initial(v.p2)) + '</span></div>';
@@ -933,6 +974,7 @@
         '<div class="wl-cover-in"><p class="wl-cover-k">You are invited</p><div class="wl-env"><div class="wl-env-back"></div><div class="wl-env-card"><span>' + esc(title) + '</span></div><div class="wl-env-front"></div><div class="wl-env-flap"></div>' +
         '<button type="button" class="wl-open wl-seal" aria-label="Open invitation"><span>' + esc(initial(v.p1)) + '<i>&amp;</i>' + esc(initial(v.p2)) + '</span></button></div>' +
         '<p class="wl-cover-d">' + (first && first.date ? esc(longDate(first.date)) : '') + '</p><p class="wl-env-tap">Tap the seal to open</p></div></div>';
+      else if (v.theme === 'rosewood') html += rwCover(v, first);
       else html += opener(v, title, first);
     }
 

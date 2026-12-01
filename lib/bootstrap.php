@@ -38,6 +38,7 @@ const THEMES = [
     'sage'      => ['name' => 'Sage',      'note' => 'Olive watercolour and a timeline of your day', 'tags' => ['modern', 'christian', 'kerala'], 'tier' => 'premium'],
     'seal'      => ['name' => 'Wax Seal',  'note' => 'Opens from a sealed champagne envelope', 'tags' => ['modern', 'christian', 'hindu', 'muslim'], 'tier' => 'premium'],
     'ink'       => ['name' => 'Ink',       'note' => 'A handwritten letter with a heart on the date', 'tags' => ['modern', 'christian'], 'tier' => 'premium'],
+    'rosewood'  => ['name' => 'Rosewood',  'note' => 'A velvet envelope, a wax seal and golden light', 'tags' => ['modern', 'christian', 'hindu', 'muslim', 'sikh'], 'tier' => 'premium'],
     'toile'     => ['name' => 'Toile',     'note' => 'Navy line drawings, a gazebo and a calendar', 'tags' => ['modern', 'christian'], 'tier' => 'premium'],
     'velvet'    => ['name' => 'Velvet',    'note' => 'Wine velvet with art deco gold', 'tags' => ['modern'], 'tier' => 'premium'],
     'gopuram'   => ['name' => 'Gopuram',   'note' => 'Temple tower in gold on maroon', 'tags' => ['hindu', 'kerala'], 'tier' => 'premium'],
@@ -52,7 +53,7 @@ const THEMES = [
 /* Showcase order and what makes each Premium design special. Must match ANIM / PHOTO_LED in assets/invite.js. */
 const PHOTO_LED_THEMES = ['lumiere', 'vogue', 'journal', 'bloom'];
 const THEME_FX = ['bloom' => 'petals', 'lumiere' => 'bokeh', 'journal' => 'confetti', 'vogue' => 'flash', 'mughal' => 'stars', 'sage' => 'leaves', 'seal' => 'blossom', 'ink' => 'hearts',
-    'toile' => 'butterflies', 'velvet' => 'dust', 'gopuram' => 'marigolds', 'mayil' => 'feathers', 'qamar' => 'lanterns', 'chapel' => 'light', 'jaipur' => 'kites', 'mono' => 'grain',
+    'rosewood' => 'petals', 'toile' => 'butterflies', 'velvet' => 'dust', 'gopuram' => 'marigolds', 'mayil' => 'feathers', 'qamar' => 'lanterns', 'chapel' => 'light', 'jaipur' => 'kites', 'mono' => 'grain',
     'champagne' => 'bubbles', 'nilavu' => 'fireflies', 'kasavu' => 'dust', 'noor' => 'stars', 'sindoor' => 'petals', 'kesar' => 'sparkle', 'grace' => 'light', 'marigold' => 'marigolds',
     'mullappoo' => 'blossom', 'thamara' => 'petals', 'lavender' => 'petals', 'mehndi' => 'leaves', 'gulmohar' => 'petals', 'reel' => 'dust'];
 /* What happens when a guest opens each design: shown on the design cards. */
@@ -60,12 +61,12 @@ const THEME_OPEN = ['classic' => 'Doors slide open', 'blush' => 'The card lifts 
     'noor' => 'Arched doors open', 'sindoor' => 'A spinning mandala', 'kesar' => 'Phulkari border opens', 'grace' => 'A wreath of light', 'marigold' => 'Garlands drop away',
     'nilavu' => 'Guests light the diyas', 'mullappoo' => 'Jasmine curtains part', 'thamara' => 'A lotus blooms open', 'lavender' => 'Blown away on a breeze', 'mehndi' => 'Henna draws itself',
     'gulmohar' => 'Falls like a petal', 'bloom' => 'Step through a flower arch', 'mughal' => 'Palace gates swing open', 'lumiere' => 'A 3-2-1 film countdown', 'journal' => 'An album cover opens',
-    'vogue' => 'A magazine cover splits', 'sage' => 'Watercolour pulls away', 'seal' => 'Break the wax seal', 'ink' => 'A folded letter opens', 'toile' => 'Sketched in ink',
+    'vogue' => 'A magazine cover splits', 'sage' => 'Watercolour pulls away', 'seal' => 'Break the wax seal', 'rosewood' => 'The seal breaks and light pours out', 'ink' => 'A folded letter opens', 'toile' => 'Sketched in ink',
     'velvet' => 'Velvet curtains rise', 'gopuram' => 'Guests ring the temple bell', 'mayil' => 'Peacock feathers fan out', 'qamar' => 'Lanterns float into the night',
     'chapel' => 'Light through stained glass', 'jaipur' => 'Palace windows open', 'mono' => 'A camera shutter clicks', 'reel' => 'Your film plays in the header'];
 
 /* Design scores out of 10 (visual review, Nov 2026). Designs are shown best first everywhere. */
-const THEME_SCORE = ['vogue' => 9.2, 'lumiere' => 9.0, 'mono' => 9.0, 'velvet' => 8.7, 'reel' => 8.6, 'gopuram' => 8.5, 'qamar' => 8.4,
+const THEME_SCORE = ['rosewood' => 9.4, 'vogue' => 9.2, 'lumiere' => 9.0, 'mono' => 9.0, 'velvet' => 8.7, 'reel' => 8.6, 'gopuram' => 8.5, 'qamar' => 8.4,
     'bloom' => 8.3, 'kasavu' => 8.2, 'journal' => 8.1, 'mughal' => 8.0, 'noor' => 8.0, 'nilavu' => 7.9, 'mayil' => 7.8, 'champagne' => 7.6,
     'sindoor' => 7.5, 'mehndi' => 7.5, 'kesar' => 7.4, 'chapel' => 7.4, 'sage' => 7.3, 'ink' => 7.3, 'seal' => 7.0, 'jaipur' => 7.0, 'toile' => 7.0,
     'mullappoo' => 6.9, 'thamara' => 6.9, 'gulmohar' => 6.8, 'marigold' => 6.8, 'lavender' => 6.8, 'terra' => 6.8, 'grace' => 6.5, 'indigo' => 6.5,

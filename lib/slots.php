@@ -44,6 +44,7 @@ const SAMPLE_PROMPTS = [
     'qamar' => 'Muslim bride and groom at night on a terrace hung with glowing brass lanterns, the bride in an emerald and gold gharara, the groom in an ivory sherwani, a crescent moon in the deep blue sky.',
     'sage' => 'Christian couple walking through an olive grove, the bride in an ivory lace gown with a long veil, the groom in a sage-green suit, soft overcast light, airy and natural.',
     'ink' => 'Intimate close portrait of a couple laughing, foreheads touching, in a sunlit room with white linen curtains, the bride in an ivory chikankari saree, the groom in a cream kurta, quiet and romantic.',
+    'rosewood' => 'Romantic portrait of an Indian bride and groom in a warm candle-lit room with deep red roses, the bride in a blush and burgundy lehenga, the groom in an ivory sherwani, golden light, soft and elegant.',
     'toile' => 'Christian bride and groom under a white garden gazebo, the bride in a classic ivory gown, the groom in a navy suit, blue hydrangeas around them, bright daylight.',
     'gopuram' => 'South Indian Hindu couple in front of a temple gopuram tower, the bride in a maroon and gold Kanjeevaram silk saree with temple jewellery, the groom in a white veshti and angavastram, morning light.',
     'mayil' => 'Indian couple in a garden courtyard with peacocks, the bride in a teal and gold silk saree, the groom in an ivory kurta with a teal stole, rich and joyful.',
