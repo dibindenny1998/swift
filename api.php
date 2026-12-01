@@ -45,6 +45,7 @@ function sanitize_data(array $r): array
     if ($v !== '' && !preg_match('#^https://(www\.|m\.|player\.)?(youtube\.com|youtu\.be|vimeo\.com|drive\.google\.com)/#i', $v)) $v = '';
     $d['video'] = $v;
     $d['video_kind'] = in_array($r['video_kind'] ?? '', ['prewedding', 'wishes', 'story'], true) ? $r['video_kind'] : 'prewedding';
+    $d['lang'] = in_array($r['lang'] ?? '', ['en', 'ml', 'both'], true) ? $r['lang'] : 'en';
     $d['gift_note'] = clip($r['gift_note'] ?? '', 200);
     $d['gifts'] = [];
     $seen = [];
@@ -425,6 +426,25 @@ try {
         json_out(['ok' => true]);
     }
 
+    case 'quick_event': {
+        // "Add another celebration" from the couple's page
+        $j = body_json();
+        $inv = find_invite('token', (string)($j['t'] ?? ''));
+        if (!$inv) json_out(['ok' => false, 'error' => 'This invite was not found.'], 404);
+        $name = clip($j['name'] ?? '', 40); $date = (string)($j['date'] ?? '');
+        if ($name === '') json_out(['ok' => false, 'error' => 'Add the name of the celebration.'], 422);
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || !checkdate((int)substr($date, 5, 2), (int)substr($date, 8, 2), (int)substr($date, 0, 4))) json_out(['ok' => false, 'error' => 'Pick the date.'], 422);
+        $time = preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', (string)($j['time'] ?? '')) ? $j['time'] : '';
+        $d = invite_data($inv); $evs = $d['events'] ?? [];
+        $limit = (int)(PLAN_LIMITS[$inv['status'] === 'paid' ? $inv['plan'] : 'premium']['events'] ?? 6);
+        if (count($evs) >= min(6, $limit)) json_out(['ok' => false, 'error' => count($evs) >= 6 ? 'You can add up to 6 celebrations.' : 'Your plan has ' . $limit . ' celebration. Keep it live with Premium to add more.'], 422);
+        $evs[] = ['name' => $name, 'date' => $date, 'time' => $time, 'venue' => clip($j['venue'] ?? '', 80), 'address' => '', 'map' => ''];
+        usort($evs, fn($a, $b) => strcmp($a['date'] . ($a['time'] ?? ''), $b['date'] . ($b['time'] ?? '')));
+        $d['events'] = $evs;
+        db()->prepare('UPDATE invites SET data = ?, updated_at = ? WHERE id = ?')->execute([json_encode($d, JSON_UNESCAPED_UNICODE), now(), $inv['id']]);
+        json_out(['ok' => true]);
+    }
+
     case 'start_trial': {
         // free Premium trial: signed-in couples only, one per website, three per account
         $j = body_json();
@@ -634,11 +654,13 @@ try {
         if ($name === '') json_out(['ok' => false, 'error' => 'Add your name.'], 422);
         $att = (string)($j['attending'] ?? '1') === '0' ? 0 : 1;
         $guests = $att ? max(1, min(10, (int)($j['guests'] ?? 1))) : 0;
+        $known = array_map(fn($e) => (string)($e['name'] ?? ''), invite_data($inv)['events'] ?? []);
+        $fns = $att && is_array($j['events'] ?? null) ? array_values(array_intersect(array_map('strval', array_slice($j['events'], 0, 12)), $known)) : [];
         $st = db()->prepare('SELECT COUNT(*) FROM rsvps WHERE invite_id = ?');
         $st->execute([$inv['id']]);
         if ((int)$st->fetchColumn() > 2000) json_out(['ok' => false, 'error' => 'RSVPs are full.'], 429);
-        db()->prepare('INSERT INTO rsvps (invite_id, name, phone, attending, guests, message, created_at) VALUES (?,?,?,?,?,?,?)')
-            ->execute([$inv['id'], $name, substr(preg_replace('/[^\d+]/', '', (string)($j['phone'] ?? '')) ?? '', 0, 15), $att, $guests, clip($j['message'] ?? '', 400), now()]);
+        db()->prepare('INSERT INTO rsvps (invite_id, name, phone, attending, guests, message, created_at, events) VALUES (?,?,?,?,?,?,?,?)')
+            ->execute([$inv['id'], $name, substr(preg_replace('/[^\d+]/', '', (string)($j['phone'] ?? '')) ?? '', 0, 15), $att, $guests, clip($j['message'] ?? '', 400), now(), $fns ? json_encode($fns, JSON_UNESCAPED_UNICODE) : null]);
         json_out(['ok' => true]);
     }
 

@@ -244,13 +244,14 @@ site_head('Admin | ' . setting('brand'));
   <div class="card" style="margin-bottom:18px">
     <h2>Free trials: follow these up</h2>
     <p class="lead" style="font-size:.92rem">Best time to message: the day before the trial ends. An automatic reminder email also goes out then.</p>
-    <div class="scroll" style="margin-top:10px"><table class="tbl"><thead><tr><th>Couple</th><th>Trial</th><th>Opens</th><th>Email</th><th></th></tr></thead><tbody>
+    <div class="scroll" style="margin-top:10px"><table class="tbl"><thead><tr><th>Couple</th><th>Trial</th><th>Opens</th><th>Contact</th><th></th></tr></thead><tbody>
     <?php foreach ($tr as $row): $dd = invite_data($row); $mail = $row['email'] ?: ($row['acct_email'] ?? ''); $end = invite_expiry($row); $gone = invite_expired($row);
-        $msg = "Hi! Hope your family loved your wedding website for " . invite_title($dd) . ". Your free trial " . ($gone ? 'ended' : 'ends') . " on " . date('j M', strtotime($end)) . ". Keep it live till your wedding for ₹" . price('premium') . ", once: " . base_url() . '/p/' . $row['token'] . "\n\nNeed help adding venues or photos? Just reply."; ?>
+        $seen = (int)$row['views'] > 0 ? ' ' . (int)$row['views'] . ' guests have already opened it.' : '';
+        $msg = "Hi! Hope your family loved your wedding website for " . invite_title($dd) . "." . $seen . " Your free trial " . ($gone ? 'ended' : 'ends') . " on " . date('j M', strtotime($end)) . ". Keep it live till your wedding for ₹" . price('premium') . ", once: " . base_url() . '/p/' . $row['token'] . "\n\nNeed help adding venues or photos? Just reply."; ?>
       <tr><td><b><?= e(invite_title($dd)) ?></b><br><a href="/i/<?= e($row['slug']) ?>" target="_blank" rel="noopener">View</a></td>
       <td><?= $gone ? '<span class="pill">Ended</span> ' : '<span class="pill ok">Ends</span> ' ?><?= e(date('j M, g:i a', strtotime($end))) ?></td>
-      <td><?= (int)$row['views'] ?></td><td><?= e($mail) ?></td>
-      <td><?php if ($mail): ?><a class="btn small" style="width:auto" href="mailto:<?= e($mail) ?>?subject=<?= rawurlencode('Your wedding website: ' . invite_title($dd)) ?>&amp;body=<?= rawurlencode($msg) ?>">Email</a><?php endif; ?></td></tr>
+      <td><?= (int)$row['views'] ?></td><td><?= $row['phone'] ? e($row['phone']) . '<br>' : '' ?><?= e($mail) ?></td>
+      <td><?php if ($row['phone']): ?><a class="btn small" style="width:auto;background:#25D366;margin-bottom:6px" href="https://wa.me/91<?= e($row['phone']) ?>?text=<?= rawurlencode($msg) ?>" target="_blank" rel="noopener">WhatsApp</a><br><?php endif; ?><?php if ($mail): ?><a class="btn small" style="width:auto" href="mailto:<?= e($mail) ?>?subject=<?= rawurlencode('Your wedding website: ' . invite_title($dd)) ?>&amp;body=<?= rawurlencode($msg) ?>">Email</a><?php endif; ?></td></tr>
     <?php endforeach; ?></tbody></table></div>
   </div>
   <?php endif; ?>

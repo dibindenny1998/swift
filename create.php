@@ -134,6 +134,11 @@ site_head(($editing ? 'Edit your invite' : 'Make your wedding website free') . '
       </div>
       <div class="field"><label for="story">Our story</label><textarea id="story" name="story" maxlength="1200" rows="5" placeholder="How you met, the proposal, a funny moment... A few lines are enough."></textarea><small>Shown as its own section. Leave empty to skip it.</small></div>
       <div class="field"><label for="notes">Good to know</label><textarea id="notes" name="notes" maxlength="500" rows="3" placeholder="Dress code: traditional. Parking at the temple. Rooms booked at Hotel Raviz for outstation guests."></textarea><small>Dress code, parking, stay or anything guests should know.</small></div>
+      <div class="field"><label>Invitation language</label><div class="chips" role="radiogroup" aria-label="Invitation language">
+          <label class="chip-r"><input type="radio" name="lang" value="en" checked><span>English</span></label>
+          <label class="chip-r"><input type="radio" name="lang" value="ml"><span>മലയാളം</span></label>
+          <label class="chip-r"><input type="radio" name="lang" value="both"><span>Both</span></label></div>
+        <small>Headings, buttons, dates and the RSVP form change. The names and lines you type stay as you write them.</small></div>
       <div class="field"><label for="dress">Dress code (optional)</label><textarea id="dress" name="dress" maxlength="300" rows="2" placeholder="Traditional wear in rich wine and gold tones. Kasavu welcome."></textarea></div>
       <div class="field"><label for="dress_colors">Dress code colours (optional)</label><input id="dress_colors" name="dress_colors" maxlength="120" placeholder="Wine, blush, gold, ivory"><small>Separate with commas. Guests see these as colour swatches.</small></div>
       <div class="field"><label for="message">A message for your guests</label><textarea id="message" name="message" maxlength="500" rows="3" placeholder="With the blessings of our elders, we warmly invite you and your family to share our joy."></textarea></div>

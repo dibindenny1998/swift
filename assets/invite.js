@@ -79,6 +79,32 @@
   }
   var VIDEO_TITLE = { prewedding: 'Our pre-wedding film', wishes: 'Wishes from our families', story: 'Our story' };
 
+  /* ---------- language: English, Malayalam, or both ---------- */
+  var LANG = 'en';
+  var ML = {
+    'Celebrations': 'ചടങ്ങുകൾ', 'The celebration': 'ചടങ്ങ്', 'Schedule of events': 'ചടങ്ങുകൾ', 'Location': 'വേദി', 'More venues': 'മറ്റു വേദികൾ', 'Also at': 'മറ്റൊരു വേദി',
+    'Directions': 'വഴി കാണുക', 'Add to calendar': 'കലണ്ടറിൽ ചേർക്കുക', 'Open in Maps': 'മാപ്പിൽ തുറക്കുക',
+    'Will you join us?': 'നിങ്ങൾ വരുമോ?', 'Confirm your attendance': 'വരവ് അറിയിക്കുക', 'Kindly let us know if you can join us': 'വരുമോ എന്ന് ദയവായി അറിയിക്കുക',
+    'Your name': 'നിങ്ങളുടെ പേര്', 'Phone (optional)': 'ഫോൺ (നിർബന്ധമില്ല)', 'Attending': 'വരുന്നുണ്ടോ?', 'Yes, with joy': 'തീർച്ചയായും വരും', "Sorry, can't make it": 'ക്ഷമിക്കണം, വരാൻ കഴിയില്ല',
+    'Number of guests': 'എത്ര പേർ വരും', 'A note for the couple (optional)': 'ദമ്പതികൾക്ക് ഒരു സന്ദേശം (നിർബന്ധമില്ല)', 'Send RSVP': 'മറുപടി അയയ്ക്കുക',
+    'Which celebrations will you join?': 'ഏതൊക്കെ ചടങ്ങുകൾക്ക് വരും?',
+    'Our story': 'ഞങ്ങളുടെ കഥ', 'The couple': 'വധൂവരന്മാർ', 'Good to know': 'അറിയേണ്ട കാര്യങ്ങൾ', 'Dress code': 'വസ്ത്രധാരണം', 'Our moments': 'ഞങ്ങളുടെ നിമിഷങ്ങൾ', 'Gift list': 'സമ്മാനപ്പട്ടിക',
+    'Days': 'ദിവസം', 'Hours': 'മണിക്കൂർ', 'Minutes': 'മിനിറ്റ്', 'Seconds': 'സെക്കൻഡ്', 'Share this invitation': 'ഈ ക്ഷണം പങ്കിടുക',
+    'Us': 'ഞങ്ങൾ', 'Story': 'കഥ', 'Events': 'ചടങ്ങുകൾ', 'Photos': 'ചിത്രങ്ങൾ', 'Film': 'വീഡിയോ', 'Gifts': 'സമ്മാനങ്ങൾ', 'RSVP': 'RSVP',
+    'Wedding Day': 'വിവാഹ ദിനം', 'Scroll down': 'താഴേക്ക്', 'warmly invite you': 'നിങ്ങളെ സ്നേഹപൂർവ്വം ക്ഷണിക്കുന്നു', 'The celebration begins in': 'ആഘോഷത്തിന് ഇനി',
+    'Tap the seal': 'മുദ്രയിൽ തൊടുക', 'Tap the seal to open': 'തുറക്കാൻ മുദ്രയിൽ തൊടുക', 'The wedding of': 'വിവാഹ ക്ഷണം', 'Introducing': 'പരിചയപ്പെടുത്തുന്നു',
+    'are getting married': 'വിവാഹിതരാകുന്നു', 'Scratch to reveal the date': 'തീയതി കാണാൻ ഉരയ്ക്കൂ', 'Our forever begins': 'ഞങ്ങളുടെ പുതിയ ജീവിതം', 'together': 'ഒന്നിച്ച്',
+    'Together with their families': 'കുടുംബാംഗങ്ങളോടൊപ്പം', 'invite you to celebrate their wedding': 'അവരുടെ വിവാഹത്തിലേക്ക് നിങ്ങളെ ക്ഷണിക്കുന്നു',
+    'Your presence is the blessing we look forward to.': 'നിങ്ങളുടെ സാന്നിധ്യമാണ് ഞങ്ങൾക്കുള്ള അനുഗ്രഹം.'
+  };
+  var ML_DAYS = ['ഞായർ', 'തിങ്കൾ', 'ചൊവ്വ', 'ബുധൻ', 'വ്യാഴം', 'വെള്ളി', 'ശനി'];
+  var ML_MONTHS = ['ജനുവരി', 'ഫെബ്രുവരി', 'മാർച്ച്', 'ഏപ്രിൽ', 'മേയ്', 'ജൂൺ', 'ജൂലൈ', 'ഓഗസ്റ്റ്', 'സെപ്റ്റംബർ', 'ഒക്ടോബർ', 'നവംബർ', 'ഡിസംബർ'];
+  // headings: Malayalam alone, or English with Malayalam beneath
+  function TH(en) { var m = ML[en]; if (LANG === 'ml' && m) return m; if (LANG === 'both' && m && m !== en) return en + '<span class="wl-ml">' + m + '</span>'; return en; }
+  // buttons and short words: one language (Malayalam only when chosen alone)
+  function TB(en) { return LANG === 'ml' && ML[en] ? ML[en] : en; }
+  // form labels: both languages side by side when chosen
+  function TL(en) { var m = ML[en]; if (LANG === 'ml' && m) return m; if (LANG === 'both' && m && m !== en) return en + ' · ' + m; return en; }
   var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -104,7 +130,7 @@
     var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
     return { y: +m[1], mo: +m[2] - 1, d: +m[3], wd: d.getUTCDay() };
   }
-  function longDate(s) { var p = parts(s); return p ? DAYS[p.wd] + ', ' + p.d + ' ' + MONTHS[p.mo] + ' ' + p.y : ''; }
+  function longDate(s) { var p = parts(s); if (!p) return ''; return LANG === 'ml' ? p.d + ' ' + ML_MONTHS[p.mo] + ' ' + p.y + ', ' + ML_DAYS[p.wd] : DAYS[p.wd] + ', ' + p.d + ' ' + MONTHS[p.mo] + ' ' + p.y; }
   function time12(t) {
     var m = /^(\d{1,2}):(\d{2})/.exec(t || '');
     if (!m) return '';
@@ -648,9 +674,9 @@
         '<div class="wl-rw-flap"><div class="wl-rw-flap-f"><div class="wl-rw-tex"></div>' +
           '<svg class="wl-rw-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L50,100 L100,0" fill="none" stroke="rgba(226,184,120,.8)" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg></div><div class="wl-rw-flap-b"></div></div>' +
       '</div>' +
-      '<p class="wl-rw-k">The wedding of</p><p class="wl-rw-n">' + esc(v.p1) + ' <i>&amp;</i> ' + esc(v.p2) + '</p>' +
+      '<p class="wl-rw-k">' + TB('The wedding of') + '</p><p class="wl-rw-n">' + esc(v.p1) + ' <i>&amp;</i> ' + esc(v.p2) + '</p>' +
       '<button type="button" class="wl-open wl-rw-seal" aria-label="Break the seal and open the invitation">' + rwSealSvg(v) + '</button>' +
-      '<p class="wl-rw-tap">' + (first && first.date ? esc(longDate(first.date)) + '<br>' : '') + '<b>Tap the seal to open</b></p></div>';
+      '<p class="wl-rw-tap">' + (first && first.date ? esc(longDate(first.date)) + '<br>' : '') + '<b>' + TB('Tap the seal to open') + '</b></p></div>';
   }
   // gold leaves drifting down the whole page
   function rwLeaves() {
@@ -886,18 +912,20 @@
     var plan = LIMITS[d.plan] ? d.plan : 'premium';
     var lim = LIMITS[plan];
     var theme = FONTS[d.theme] ? d.theme : 'champagne';
+    var lang = d.lang === 'ml' || d.lang === 'both' ? d.lang : 'en'; LANG = lang;
     var evs = (d.events || []).filter(function (e) { return e && (e.date || e.name || e.venue); });
     evs = evs.slice(0, lim.events).sort(function (a, b) { return ((a.date || '9') + (a.time || '')).localeCompare((b.date || '9') + (b.time || '')); });
     return {
       theme: theme, plan: plan, lim: lim, bg: d.bg || (w.WL_BG && w.WL_BG[theme]) || '',
       p1: (d.p1 || '').trim() || 'Arjun', p2: (d.p2 || '').trim() || 'Meera',
       p1f: (d.p1_family || '').trim(), p2f: (d.p2_family || '').trim(),
-      intro: (d.intro || '').trim() || (DEFAULTS[theme] || {}).intro || 'Together with their families',
-      line: (d.line || '').trim() || (DEFAULTS[theme] || {}).line || 'invite you to celebrate their wedding',
+      lang: lang,
+      intro: (d.intro || '').trim() || (lang === 'ml' ? ML['Together with their families'] : (DEFAULTS[theme] || {}).intro || 'Together with their families'),
+      line: (d.line || '').trim() || (lang === 'ml' ? ML['invite you to celebrate their wedding'] : (DEFAULTS[theme] || {}).line || 'invite you to celebrate their wedding'),
       message: (d.message || '').trim(),
       aboutP1: (d.about_p1 || '').trim(), aboutP2: (d.about_p2 || '').trim(), story: (d.story || '').trim(), notes: (d.notes || '').trim(),
       dress: (d.dress || '').trim(), dressColors: dressColors(d.dress_colors),
-      closing: (d.closing || '').trim() || 'Your presence is the blessing we look forward to.',
+      closing: (d.closing || '').trim() || (lang === 'ml' ? ML['Your presence is the blessing we look forward to.'] : 'Your presence is the blessing we look forward to.'),
       events: evs,
       main: evs.filter(function (e) { return e.date && /wedding|marriage|muhurt|kalyan|vivah|nikah|thali|minnu|matrimony|shaadi|anand karaj/i.test(e.name || ''); })[0] || evs.filter(function (e) { return e.date; })[0],
       photos: (d.photos || []).slice(0, lim.photos),
@@ -920,26 +948,31 @@
         (ev.date ? '<p class="wl-ev-when">' + esc(longDate(ev.date)) + (ev.time && !TIMELINE[v.theme] ? '<br>' + esc(time12(ev.time)) : '') + '</p>' : '') +
         (ev.venue ? '<p class="wl-ev-venue">' + esc(ev.venue) + '</p>' : '') +
         (ev.address ? '<p class="wl-ev-addr">' + nl2br(ev.address) + '</p>' : '') +
-        '<div class="wl-ev-acts">' + (map ? '<a class="wl-btn" href="' + esc(map) + '" target="_blank" rel="noopener">Directions</a>' : '') +
-        (ev.date ? '<a class="wl-btn ghost" href="' + esc(calLink(ev, title)) + '" target="_blank" rel="noopener">Add to calendar</a>' : '') + '</div>' +
+        '<div class="wl-ev-acts">' + (map ? '<a class="wl-btn" href="' + esc(map) + '" target="_blank" rel="noopener">' + TB('Directions') + '</a>' : '') +
+        (ev.date ? '<a class="wl-btn ghost" href="' + esc(calLink(ev, title)) + '" target="_blank" rel="noopener">' + TB('Add to calendar') + '</a>' : '') + '</div>' +
         (st && dp ? '</div>' : '') + '</article>';
     }).join('');
-    return '<section class="wl-sec wl-events' + (TIMELINE[v.theme] ? ' wl-tl' : EVSTYLE[v.theme] ? ' wl-ev-' + EVSTYLE[v.theme] : '') + '" data-sec="events"><h2>' + (v.events.length > 1 ? 'Celebrations' : 'The celebration') + '</h2>' + divider(v.theme) + cards + '</section>';
+    return '<section class="wl-sec wl-events' + (TIMELINE[v.theme] ? ' wl-tl' : EVSTYLE[v.theme] ? ' wl-ev-' + EVSTYLE[v.theme] : '') + '" data-sec="events"><h2>' + TH(v.events.length > 1 ? 'Celebrations' : 'The celebration') + '</h2>' + divider(v.theme) + cards + '</section>';
   }
 
   function rsvpHtml(v, mode) {
     if (!v.lim.rsvp) return '';
     var opts = '';
     for (var i = 1; i <= 10; i++) opts += '<option>' + i + '</option>';
-    return '<section class="wl-sec wl-rsvp" data-sec="rsvp"><h2>Will you join us?</h2>' + divider(v.theme) +
+    var multi = v.events.length > 1;
+    var who = multi
+      ? '<fieldset class="wl-fns"><legend>' + TL('Which celebrations will you join?') + '</legend>' +
+        v.events.map(function (ev) { return '<label class="wl-chk"><input type="checkbox" name="fn" value="' + esc(ev.name || 'Wedding') + '" checked><span>' + esc(ev.name || 'Wedding') + (ev.date ? '<small>' + esc(longDate(ev.date)) + '</small>' : '') + '</span></label>'; }).join('') +
+        '<label class="wl-chk wl-chk-no"><input type="checkbox" name="none" value="1"><span>' + TL("Sorry, can't make it") + '</span></label></fieldset>'
+      : '<fieldset><legend>' + TL('Attending') + '</legend><label class="wl-radio"><input type="radio" name="attending" value="1" checked> ' + TL('Yes, with joy') + '</label>' +
+        '<label class="wl-radio"><input type="radio" name="attending" value="0"> ' + TL("Sorry, can't make it") + '</label></fieldset>';
+    return '<section class="wl-sec wl-rsvp" data-sec="rsvp"><h2 class="wl-rsvp-h">' + TH('Will you join us?') + '</h2>' + divider(v.theme) +
       '<form class="wl-form" novalidate>' +
-      '<label>Your name<input name="name" required maxlength="80" autocomplete="name"></label>' +
-      '<label>Phone (optional)<input name="phone" inputmode="tel" maxlength="15" autocomplete="tel"></label>' +
-      '<fieldset><legend>Attending</legend><label class="wl-radio"><input type="radio" name="attending" value="1" checked> Yes, with joy</label>' +
-      '<label class="wl-radio"><input type="radio" name="attending" value="0"> Sorry, can\'t make it</label></fieldset>' +
-      '<label class="wl-guests">Number of guests<select name="guests">' + opts + '</select></label>' +
-      '<label>A note for the couple (optional)<textarea name="message" rows="3" maxlength="400"></textarea></label>' +
-      '<button class="wl-btn solid" type="submit">Send RSVP</button><p class="wl-form-msg" role="status"></p></form></section>';
+      '<label>' + TL('Your name') + '<input name="name" required maxlength="80" autocomplete="name"></label>' +
+      '<label>' + TL('Phone (optional)') + '<input name="phone" inputmode="tel" maxlength="15" autocomplete="tel"></label>' + who +
+      '<label class="wl-guests">' + TL('Number of guests') + '<select name="guests">' + opts + '</select></label>' +
+      '<label>' + TL('A note for the couple (optional)') + '<textarea name="message" rows="3" maxlength="400"></textarea></label>' +
+      '<button class="wl-btn solid" type="submit">' + TB('Send RSVP') + '</button><p class="wl-form-msg" role="status"></p></form></section>';
   }
 
   // Free plan: an elegant 'Crafted by' seal that is part of the design
@@ -963,7 +996,7 @@
         (g.link && !isTaken ? '<a href="' + esc(g.link) + '" target="_blank" rel="noopener nofollow">See an example</a>' : '') + '</div>' +
         (isTaken ? '<em class="wl-gift-tag">Reserved</em>' : '<button type="button" class="wl-btn ghost wl-gift-pick">I\'ll gift this</button>') + '</li>';
     }).join('');
-    return '<section class="wl-sec wl-gifts" data-sec="gifts"><h2>Gift list</h2>' + divider(v.theme) +
+    return '<section class="wl-sec wl-gifts" data-sec="gifts"><h2>' + TH('Gift list') + '</h2>' + divider(v.theme) +
       '<p class="wl-gift-note">' + esc(v.giftNote || 'Your blessings are the best gift. If you would like to give something, here are a few things we would love. Pick one so nobody brings the same gift.') + '</p>' +
       '<p class="wl-gift-left">' + (left ? left + ' of ' + v.gifts.length + ' gifts still available' : 'Every gift has been picked. Thank you!') + '</p>' +
       '<ul class="wl-gift-list">' + items + '</ul>' +
@@ -999,9 +1032,9 @@
         '<div class="ky-flap"><div class="ky-flap-f">' + kyImg('liner', 'ky-liner', false) + '<svg class="ky-edge" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L50,100 L100,0" fill="none" stroke="#C9A75C" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div><div class="ky-flap-b"></div></div>' +
       '</div>' + kyWreath(v) +
       '<button type="button" class="wl-open ky-seal" aria-label="Open the invitation">' + kyImg('seal', 'ky-seal-img', false) + '<span>' + esc(initial(v.p1)) + '<i>&amp;</i>' + esc(initial(v.p2)) + '</span></button>' +
-      '<div class="ky-cover-txt"><p class="ky-k">Our forever begins</p><p class="ky-script">together</p>' + (first && first.date ? '<p class="ky-d">' + esc(longDate(first.date)) + '</p>' : '') + '<p class="ky-tap">Tap the seal</p></div></div>';
+      '<div class="ky-cover-txt"><p class="ky-k">' + TB('Our forever begins') + '</p><p class="ky-script">' + TB('together') + '</p>' + (first && first.date ? '<p class="ky-d">' + esc(longDate(first.date)) + '</p>' : '') + '<p class="ky-tap">' + TB('Tap the seal') + '</p></div></div>';
   }
-  function kyHead(title, sub) { return '<h2>' + esc(title) + '</h2>' + (sub ? '<p class="ky-sub">' + esc(sub) + '</p>' : '') + '<span class="ky-rule" aria-hidden="true"><i></i></span>'; }
+  function kyHead(title, sub) { return '<h2>' + TH(title) + '</h2>' + (sub ? '<p class="ky-sub">' + TB(sub) + '</p>' : '') + '<span class="ky-rule" aria-hidden="true"><i></i></span>'; }
   function kyVignette(name) {
     var n = (name || '').toLowerCase();
     if (/church|matrimony|betroth|minnu|manasammatham|nuptial|chapel|basilica|forane|engage/.test(n)) return 'church';
@@ -1014,13 +1047,13 @@
     h += '<header class="wl-hero ky-hero" data-sec="hero">' + kyImg('hero', 'ky-hero-art', false) + particles(ANIM[v.theme]) +
       '<div class="ky-hero-in">' + kyWreath(v) +
       '<h1 class="wl-names"><span>' + esc(v.p1) + '</span><span class="wl-amp">&amp;</span><span>' + esc(v.p2) + '</span></h1>' +
-      '<p class="ky-k">are getting married</p>' +
+      '<p class="ky-k">' + TB('are getting married') + '</p>' +
       (dp ? '<div class="ky-scr' + (mode === 'editor' ? ' done' : '') + '"><p class="ky-scr-date">' + esc(longDate(first.date)) + (first.time ? '<span>' + esc(time12(first.time)) + '</span>' : '') + '</p>' +
-        (mode === 'editor' ? '' : '<canvas aria-hidden="true"></canvas><button type="button" class="ky-scr-tap">Scratch to reveal the date</button>') + '</div>' : '') +
+        (mode === 'editor' ? '' : '<canvas aria-hidden="true"></canvas><button type="button" class="ky-scr-tap">' + TB('Scratch to reveal the date') + '</button>') + '</div>' : '') +
       (first && startOf(first) ? '<div class="wl-cd ky-cd">' + ['Days', 'Hours', 'Minutes', 'Seconds'].map(function (l) { return '<div><b>0</b><span>' + l + '</span></div>'; }).join('') + '</div><p class="wl-cd-done" hidden>Just married. Thank you for your blessings.</p>' : '') +
       '</div></header>';
     // 2. introducing: the terrace over the backwaters
-    h += '<section class="wl-sec ky-intro" data-sec="couple"><div class="ky-intro-in"><p class="ky-k">Introducing</p>' + kyWreath(v) +
+    h += '<section class="wl-sec ky-intro" data-sec="couple"><div class="ky-intro-in"><p class="ky-k">' + TB('Introducing') + '</p>' + kyWreath(v) +
       '<div class="ky-pair"><div><h3>' + esc(v.p1) + '</h3>' + (v.p1f ? '<p>' + nl2br(v.p1f) + '</p>' : '') + (v.aboutP1 ? '<p class="ky-about">' + nl2br(v.aboutP1) + '</p>' : '') + '</div>' +
       '<span class="ky-amp" aria-hidden="true">&amp;</span><div><h3>' + esc(v.p2) + '</h3>' + (v.p2f ? '<p>' + nl2br(v.p2f) + '</p>' : '') + (v.aboutP2 ? '<p class="ky-about">' + nl2br(v.aboutP2) + '</p>' : '') + '</div></div>' +
       (v.message ? '<p class="ky-msg">' + nl2br(v.message) + '</p>' : '') + '</div>' + kyImg('terrace', 'ky-intro-art', true) + '</section>';
@@ -1041,7 +1074,7 @@
         h += '<article class="ky-ev' + (blue ? ' blue' : '') + '">' + (blue ? kyImg('torn2', 'ky-ev-bg', true) : kyImg(kyVignette((ev.name || '') + ' ' + (ev.venue || '')), 'ky-ev-art', true)) +
           '<div class="ky-ev-in">' + (ev.date ? '<p class="ky-k">' + esc(longDate(ev.date)) + '</p>' : '') + '<h3>' + esc(ev.name || 'Wedding') + '</h3>' +
           (ev.time ? '<p class="ky-ev-t">' + esc(time12(ev.time)) + '</p>' : '') + (ev.venue ? '<p class="ky-ev-v">' + esc(ev.venue) + '</p>' : '') + (ev.address ? '<p class="ky-ev-a">' + nl2br(ev.address) + '</p>' : '') +
-          '<div class="wl-ev-acts">' + (m ? '<a class="wl-btn" href="' + esc(m) + '" target="_blank" rel="noopener">Directions</a>' : '') + (ev.date ? '<a class="wl-btn ghost" href="' + esc(calLink(ev, title)) + '" target="_blank" rel="noopener">Add to calendar</a>' : '') + '</div></div></article>';
+          '<div class="wl-ev-acts">' + (m ? '<a class="wl-btn" href="' + esc(m) + '" target="_blank" rel="noopener">' + TB('Directions') + '</a>' : '') + (ev.date ? '<a class="wl-btn ghost" href="' + esc(calLink(ev, title)) + '" target="_blank" rel="noopener">' + TB('Add to calendar') + '</a>' : '') + '</div></div></article>';
       });
       if (v.main && v.main.venue && mode !== 'editor') h += '<div class="ky-map"><iframe loading="lazy" title="Map of ' + esc(v.main.venue) + '" src="https://maps.google.com/maps?q=' + encodeURIComponent([v.main.venue, v.main.address].filter(Boolean).join(', ')) + '&z=15&output=embed" referrerpolicy="no-referrer-when-downgrade"></iframe></div>';
       h += '</section>';
@@ -1051,7 +1084,7 @@
     h += videoHtml(v);
     // 5. RSVP inside an arch
     var rs = rsvpHtml(v, mode);
-    if (rs) h += rs.replace(/<h2>Will you join us\?<\/h2>/, '<div class="ky-arch">' + kyImg('corner', 'ky-corner l', true) + kyImg('church', 'ky-arch-art', true) + kyWreath(v) + '<h2>RSVP</h2><p class="ky-sub">Kindly let us know if you can join us</p>')
+    if (rs) h += rs.replace(/<h2 class="wl-rsvp-h">[\s\S]*?<\/h2>/, '<div class="ky-arch">' + kyImg('corner', 'ky-corner l', true) + kyImg('church', 'ky-arch-art', true) + kyWreath(v) + '<h2>RSVP</h2><p class="ky-sub">' + TB('Kindly let us know if you can join us') + '</p>')
       .replace(/<\/form><\/section>$/, '</form></div></section>');
     h += giftsHtml(v);
     if (v.contactName || v.contactPhone) {
@@ -1125,7 +1158,7 @@
   }
   function dressHtml(v, own) {
     if (!v.dress && !v.dressColors.length) return '';
-    return '<section class="wl-sec wl-dress" data-sec="dress"><h2>Dress code</h2>' + (own ? '' : divider(v.theme)) + (own || '') +
+    return '<section class="wl-sec wl-dress" data-sec="dress"><h2>' + TH('Dress code') + '</h2>' + (own ? '' : divider(v.theme)) + (own || '') +
       (v.dress ? '<p>' + nl2br(v.dress) + '</p>' : '') + swatches(v.dressColors) + '</section>';
   }
 
@@ -1196,25 +1229,25 @@
     return s + '<path d="M10,174 H310" stroke="#C9AE86" stroke-width="1"/></svg>';
   }
   function rwHead(title, kick) {
-    return (kick ? '<p class="rw-kick">' + esc(kick) + '</p>' : '') + '<h2>' + esc(title) + '</h2><span class="rw-rule" aria-hidden="true"><i></i></span>';
+    return (kick ? '<p class="rw-kick">' + esc(kick) + '</p>' : '') + '<h2>' + TH(title) + '</h2><span class="rw-rule" aria-hidden="true"><i></i></span>';
   }
   function rwPage(v, mode, photos, first, title) {
     var h = '', dp = first && first.date ? parts(first.date) : null, pad = function (n) { return ('0' + n).slice(-2); };
     // 1. the painting
     if (mode !== 'editor') h += rwLeaves();
     h += '<header class="wl-hero rw-hero" data-sec="hero">' + rwImg('hero', 'rw-scene', false) + particles(ANIM[v.theme]) +
-      '<div class="rw-hero-in"><p class="rw-wd">Wedding Day</p>' + (dp ? '<p class="rw-num">' + pad(dp.d) + '.' + pad(dp.mo + 1) + '.' + String(dp.y).slice(2) + '</p>' : '') +
+      '<div class="rw-hero-in"><p class="rw-wd">' + TB('Wedding Day') + '</p>' + (dp ? '<p class="rw-num">' + pad(dp.d) + '.' + pad(dp.mo + 1) + '.' + String(dp.y).slice(2) + '</p>' : '') +
       '<h1 class="wl-names"><span>' + esc(v.p1) + '</span><span class="wl-amp">&amp;</span><span>' + esc(v.p2) + '</span></h1>' +
-      '</div><p class="rw-down">Scroll down<i aria-hidden="true"></i></p></header>';
+      '</div><p class="rw-down">' + TB('Scroll down') + '<i aria-hidden="true"></i></p></header>';
     // 2. the invitation itself, on a torn sheet with roses
     h += '<section class="wl-sec rw-inv" data-sec="card"><span class="rw-tear" aria-hidden="true"></span>' + rwImg('corner', 'rw-inv-roses l', true) + rwImg('corner', 'rw-inv-roses r', true) +
       (photos[0] ? '<figure class="rw-photo" data-sec="photos"><img src="' + esc(photos[0]) + '" alt="' + esc(title) + '"></figure>' : '') +
-      '<p class="rw-inv-names">' + esc(v.p1) + ' <i>&amp;</i> ' + esc(v.p2) + '</p><p class="rw-inv-sub">warmly invite you</p>' +
+      '<p class="rw-inv-names">' + esc(v.p1) + ' <i>&amp;</i> ' + esc(v.p2) + '</p><p class="rw-inv-sub">' + TB('warmly invite you') + '</p>' +
       '<p class="rw-inv-line">' + esc(v.intro) + ', ' + esc(v.line.replace(/^invite you to /i, 'to ')) + '</p>' +
       (v.p1f || v.p2f ? '<div class="rw-fam"><p>' + nl2br(v.p1f || '') + '</p><span aria-hidden="true">&amp;</span><p>' + nl2br(v.p2f || '') + '</p></div>' : '') +
       (v.message ? '<p class="rw-msg">' + nl2br(v.message) + '</p>' : '') + '</section>';
     // 3. countdown in script numerals
-    if (first && startOf(first)) h += '<section class="wl-sec wl-count rw-count" data-sec="count" aria-label="Countdown"><p class="rw-cd-k">The celebration begins in</p><div class="wl-cd rw-cd">' +
+    if (first && startOf(first)) h += '<section class="wl-sec wl-count rw-count" data-sec="count" aria-label="Countdown"><p class="rw-cd-k">' + TB('The celebration begins in') + '</p><div class="wl-cd rw-cd">' +
       ['Days', 'Hours', 'Minutes', 'Seconds'].map(function (l) { return '<div><b>0</b><span>' + l + '</span></div>'; }).join('') +
       '</div><p class="wl-cd-done" hidden>Just married. Thank you for the blessings.</p>' + (dp ? '<p class="rw-cd-date">' + esc(longDate(first.date)) + '</p>' : '') + '</section>';
     // 4. the couple and their story
@@ -1254,8 +1287,8 @@
           '<h3>' + esc(ev.venue) + '</h3>' + (ev.date ? '<p class="rw-when">' + esc(longDate(ev.date)) + (ev.time ? ' · ' + esc(time12(ev.time)) : '') + '</p>' : '') +
           (ev.address ? '<p class="rw-addr">' + nl2br(ev.address) + '</p>' : '') + rwVenue(ev.venue + ' ' + venues[0].names.join(' ')) +
           (mode === 'editor' ? '<div class="rw-map rw-map-ph">Map of ' + esc(ev.venue) + '</div>' : '<div class="rw-map"><iframe loading="lazy" title="Map of ' + esc(ev.venue) + '" src="https://maps.google.com/maps?q=' + encodeURIComponent(q) + '&z=15&output=embed" referrerpolicy="no-referrer-when-downgrade"></iframe></div>') +
-          '<div class="wl-ev-acts">' + (map ? '<a class="wl-btn" href="' + esc(map) + '" target="_blank" rel="noopener">Open in Maps</a>' : '') +
-          (ev.date ? '<a class="wl-btn ghost" href="' + esc(calLink(ev, title)) + '" target="_blank" rel="noopener">Add to calendar</a>' : '') + '</div></section>';
+          '<div class="wl-ev-acts">' + (map ? '<a class="wl-btn" href="' + esc(map) + '" target="_blank" rel="noopener">' + TB('Open in Maps') + '</a>' : '') +
+          (ev.date ? '<a class="wl-btn ghost" href="' + esc(calLink(ev, title)) + '" target="_blank" rel="noopener">' + TB('Add to calendar') + '</a>' : '') + '</div></section>';
       }
       if (venues.length > 1) {
         h += '<section class="wl-sec rw-more" data-sec="venues">' + rwHead(venues.length > 2 ? 'More venues' : 'Also at') + '<div class="rw-more-list">' +
@@ -1263,8 +1296,8 @@
             var e = vn.ev, m = mapLink(e);
             return '<article class="rw-more-i"><p class="rw-kick">' + esc(vn.names.join(' · ')) + '</p><h3>' + esc(e.venue) + '</h3>' +
               (e.date ? '<p class="rw-when">' + esc(longDate(e.date)) + (e.time ? ' · ' + esc(time12(e.time)) : '') + '</p>' : '') + (e.address ? '<p class="rw-addr">' + nl2br(e.address) + '</p>' : '') +
-              '<div class="wl-ev-acts">' + (m ? '<a class="wl-btn" href="' + esc(m) + '" target="_blank" rel="noopener">Directions</a>' : '') +
-              (e.date ? '<a class="wl-btn ghost" href="' + esc(calLink(e, title)) + '" target="_blank" rel="noopener">Add to calendar</a>' : '') + '</div></article>';
+              '<div class="wl-ev-acts">' + (m ? '<a class="wl-btn" href="' + esc(m) + '" target="_blank" rel="noopener">' + TB('Directions') + '</a>' : '') +
+              (e.date ? '<a class="wl-btn ghost" href="' + esc(calLink(e, title)) + '" target="_blank" rel="noopener">' + TB('Add to calendar') + '</a>' : '') + '</div></article>';
           }).join('<span class="rw-more-sep" aria-hidden="true"></span>') + '</div></section>';
       }
     }
@@ -1275,9 +1308,9 @@
     h += videoHtml(v) + galleryHtml(v, photos);
     // 8. RSVP behind a wax seal
     var rs = rsvpHtml(v, mode);
-    if (rs) h += rs.replace(/<h2>Will you join us\?<\/h2>[\s\S]*?<form class="wl-form"/, rwImg('garland', 'rw-garland', true) + rwHead('Confirm your attendance') +
+    if (rs) h += rs.replace(/<h2 class="wl-rsvp-h">[\s\S]*?<form class="wl-form"/, rwImg('garland', 'rw-garland', true) + rwHead('Confirm your attendance') +
       '<p class="rw-rsvp-sub">To help us prepare for a joyful celebration, kindly confirm your attendance.</p>' +
-      '<button type="button" class="rw-rsvp-seal" aria-expanded="false"><span>RSVP</span></button><p class="rw-rsvp-tap">Tap the seal</p><form class="wl-form rw-closed"');
+      '<button type="button" class="rw-rsvp-seal" aria-expanded="false"><span>RSVP</span></button><p class="rw-rsvp-tap">' + TB('Tap the seal') + '</p><form class="wl-form rw-closed"');
     h += giftsHtml(v);
     if (v.contactName || v.contactPhone) {
       var tel = v.contactPhone.replace(/^\+?91/, '');
@@ -1299,7 +1332,7 @@
     var html = '';
     if (photos.length > 1) {
       // every photo the couple added, including the cover; guests can open and save them
-      html += '<section class="wl-sec wl-gal" data-sec="gallery"><h2>Our moments</h2>' + divider(v.theme) +
+      html += '<section class="wl-sec wl-gal" data-sec="gallery"><h2>' + TH('Our moments') + '</h2>' + divider(v.theme) +
         '<p class="wl-gal-sub">' + photos.length + ' photos · tap one to view and save</p><div class="wl-grid">' +
         photos.map(function (src, i) { return '<button type="button" class="wl-ph" data-i="' + i + '" aria-label="Open photo ' + (i + 1) + '"><img src="' + esc(src) + '" alt="Photo ' + (i + 1) + '" loading="lazy"></button>'; }).join('') +
         '</div></section>';
@@ -1313,6 +1346,7 @@
     var v = normalize(data);
     loadFont(FONTS[v.theme]);
     loadFont(SCRIPT_FONTS);
+    if (v.lang !== 'en') loadFont('family=Noto+Serif+Malayalam:wght@400;600');
     if (root._wlTimer) { clearInterval(root._wlTimer); root._wlTimer = null; }
 
     var title = v.p1 + ' & ' + v.p2;
@@ -1344,13 +1378,13 @@
     html += '<main class="wl-body">';
     // website-style header: monogram + links to the sections this invite has
     var links = [];
-    if (v.aboutP1 || v.aboutP2) links.push(['couple', 'Us']);
-    if (v.story) links.push(['story', 'Story']);
-    links.push(['events', 'Events']);
-    if (photos.length > 1) links.push(['gallery', 'Photos']);
-    if (v.video) links.push(['video', 'Film']);
-    if (v.lim.rsvp) links.push(['rsvp', 'RSVP']);
-    if (v.gifts.length) links.push(['gifts', 'Gifts']);
+    if (v.aboutP1 || v.aboutP2) links.push(['couple', TB('Us')]);
+    if (v.story) links.push(['story', TB('Story')]);
+    links.push(['events', TB('Events')]);
+    if (photos.length > 1) links.push(['gallery', TB('Photos')]);
+    if (v.video) links.push(['video', TB('Film')]);
+    if (v.lim.rsvp) links.push(['rsvp', TB('RSVP')]);
+    if (v.gifts.length) links.push(['gifts', TB('Gifts')]);
     html += '<nav class="wl-nav" aria-label="Invitation"><button type="button" class="wl-nav-mono" data-go="hero">' + esc(initial(v.p1)) + '<i>&amp;</i>' + esc(initial(v.p2)) + '</button><div class="wl-nav-l">' +
       links.map(function (l) { return '<button type="button" data-go="' + l[0] + '">' + l[1] + '</button>'; }).join('') + '</div></nav>';
     if (v.theme === 'rosewood') html += rwPage(v, mode, photos, first, title);
@@ -1414,15 +1448,15 @@
         return '<article class="wl-cp"><div class="wl-cp-ph">' + (ph ? '<img src="' + esc(ph) + '" alt="' + esc(name) + '" loading="lazy">' : '<span>' + esc(initial(name)) + '</span>') + '</div>' +
           '<h3>' + esc(name) + '</h3>' + (about ? '<p>' + nl2br(about) + '</p>' : '') + '</article>';
       };
-      html += '<section class="wl-sec wl-couple" data-sec="couple"><h2>The couple</h2>' + divider(v.theme) + '<div class="wl-cp-grid">' +
+      html += '<section class="wl-sec wl-couple" data-sec="couple"><h2>' + TH('The couple') + '</h2>' + divider(v.theme) + '<div class="wl-cp-grid">' +
         cp(v.p1, v.aboutP1, photos[1]) + cp(v.p2, v.aboutP2, photos[2]) + '</div></section>';
     }
-    if (v.story) html += '<section class="wl-sec wl-story" data-sec="story"><h2>Our story</h2>' + divider(v.theme) + '<p>' + nl2br(v.story) + '</p></section>';
+    if (v.story) html += '<section class="wl-sec wl-story" data-sec="story"><h2>' + TH('Our story') + '</h2>' + divider(v.theme) + '<p>' + nl2br(v.story) + '</p></section>';
 
     if (v.message) html += '<section class="wl-sec wl-msg" data-sec="message"><span class="wl-quote" aria-hidden="true">\u201C</span><p>' + nl2br(v.message) + '</p>' + divider(v.theme) + '</section>';
 
     html += eventsHtml(v, title);
-    if (v.notes) html += '<section class="wl-sec wl-notes" data-sec="notes"><h2>Good to know</h2>' + divider(v.theme) + '<p>' + nl2br(v.notes) + '</p></section>';
+    if (v.notes) html += '<section class="wl-sec wl-notes" data-sec="notes"><h2>' + TH('Good to know') + '</h2>' + divider(v.theme) + '<p>' + nl2br(v.notes) + '</p></section>';
     html += dressHtml(v, false);
 
     html += videoHtml(v) + galleryHtml(v, photos);
@@ -1442,7 +1476,7 @@
     html += '<footer class="wl-end"><div class="wl-end-mono" aria-hidden="true"><span>' + esc(initial(v.p1)) + '</span><i>&amp;</i><span>' + esc(initial(v.p2)) + '</span></div>' +
       '<p class="wl-closing">' + esc(v.closing) + '</p><p class="wl-sign">' + esc(title) + '</p>' +
       (endDate ? '<p class="wl-end-date">' + ('0' + endDate.d).slice(-2) + ' \u00B7 ' + ('0' + (endDate.mo + 1)).slice(-2) + ' \u00B7 ' + endDate.y + '</p>' : '') + divider(v.theme) +
-      (shareUrl ? '<p class="wl-share"><a class="wl-btn ghost" href="' + esc(shareUrl) + '" target="_blank" rel="noopener">Share this invitation</a></p>' : '') +
+      (shareUrl ? '<p class="wl-share"><a class="wl-btn ghost" href="' + esc(shareUrl) + '" target="_blank" rel="noopener">' + TB('Share this invitation') + '</a></p>' : '') +
       (v.plan === 'free' ? craftedMark(v, 'end') : v.lim.badge ? '<a class="wl-badge" href="/?ref=badge" target="_blank" rel="noopener">Made with ' + esc(v.brand) + '. Make yours</a>' : '') + '</footer>';
     html += '</main>';
 
@@ -1678,8 +1712,14 @@
     if (form) {
       var msg = form.querySelector('.wl-form-msg');
       var guests = form.querySelector('.wl-guests');
-      form.addEventListener('change', function () {
-        guests.hidden = form.querySelector('input[name=attending]:checked').value === '0';
+      var fns = form.querySelectorAll('input[name=fn]'), none = form.querySelector('input[name=none]');
+      function picked() { return Array.prototype.filter.call(fns, function (c) { return c.checked; }).map(function (c) { return c.value; }); }
+      form.addEventListener('change', function (e) {
+        if (fns.length) {
+          if (e.target === none && none.checked) fns.forEach(function (c) { c.checked = false; });
+          if (e.target.name === 'fn' && e.target.checked) none.checked = false;
+          guests.hidden = none.checked || !picked().length;
+        } else guests.hidden = form.querySelector('input[name=attending]:checked').value === '0';
       });
       form.addEventListener('submit', function (ev) {
         ev.preventDefault();
@@ -1691,9 +1731,9 @@
         btn.disabled = true; msg.textContent = 'Sending…';
         fetch('/api.php?a=rsvp', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ slug: v.slug, name: name, phone: fd.get('phone'), attending: fd.get('attending'), guests: fd.get('guests'), message: fd.get('message') })
+          body: JSON.stringify({ slug: v.slug, name: name, phone: fd.get('phone'), attending: fns.length ? (picked().length && !none.checked ? '1' : '0') : fd.get('attending'), events: fns.length ? picked() : [], guests: fd.get('guests'), message: fd.get('message') })
         }).then(function (r) { return r.json(); }).then(function (j) {
-          if (j.ok) { form.innerHTML = '<p class="wl-thanks">Thank you, ' + esc(name) + '. Your reply has reached ' + esc(v.p1) + ' &amp; ' + esc(v.p2) + '.</p>'; }
+          if (j.ok) { form.innerHTML = '<p class="wl-thanks">' + (LANG === 'ml' ? 'നന്ദി, ' + esc(name) + '. നിങ്ങളുടെ മറുപടി ' + esc(v.p1) + ' &amp; ' + esc(v.p2) + ' എന്നിവർക്ക് ലഭിച്ചു.' : 'Thank you, ' + esc(name) + '. Your reply has reached ' + esc(v.p1) + ' &amp; ' + esc(v.p2) + '.') + '</p>'; }
           else { btn.disabled = false; msg.textContent = j.error || 'Could not send. Try again.'; }
         }).catch(function () { btn.disabled = false; msg.textContent = 'No connection. Check your internet and try again.'; });
       });

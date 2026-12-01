@@ -92,8 +92,10 @@
     if (TEXT.indexOf(e.target.name) > -1) { data[e.target.name] = e.target.value; changed(); }
   });
   if (data.video_kind) { var vk = form.querySelector('input[name=video_kind][value="' + data.video_kind + '"]'); if (vk) vk.checked = true; }
+  if (data.lang) { var lg = form.querySelector('input[name=lang][value="' + data.lang + '"]'); if (lg) lg.checked = true; }
   form.addEventListener('change', function (e) {
     if (e.target.name === 'video_kind') { data.video_kind = e.target.value; changed('video'); }
+    if (e.target.name === 'lang') { data.lang = e.target.value; changed('events'); }
     if (e.target.name === 'theme') { data.theme = e.target.value; drawEvents(); placeholders(); changed('hero'); }
   });
 

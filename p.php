@@ -91,6 +91,23 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
     <p class="keep-msg" id="mk-msg" role="status"></p>
   </section>
   <?php endif; ?>
+  <?php $evNames = array_map(fn($e) => strtolower((string)($e['name'] ?? '')), $d['events'] ?? []);
+  $mainDate = ''; foreach (($d['events'] ?? []) as $ev) { $mainDate = $ev['date'] ?? ''; if (preg_match('/wedding|matrimony|muhurt|nikah|karaj|kalyan|thali|minnu/i', $ev['name'] ?? '')) break; }
+  $chips = array_values(array_filter(['Engagement', 'Haldi', 'Mehendi', 'Sangeet', 'Reception'], fn($c) => !in_array(strtolower($c), $evNames, true)));
+  if (count($d['events'] ?? []) < 3 && $chips && (!$paid || $inv['plan'] === 'premium')): ?>
+  <section class="card ev-add" id="ev-add">
+    <h2>Add another celebration?</h2>
+    <p class="lead">Most couples have 3 or 4 functions. Guests see them all in one link, with RSVP for each.</p>
+    <div class="chips ev-chips"><?php foreach ($chips as $c): ?><button type="button" class="ev-chip" data-name="<?= e($c) ?>">+ <?= e($c) ?></button><?php endforeach; ?></div>
+    <form class="ev-form" id="ev-form" hidden novalidate>
+      <div class="ev-row"><label>Celebration<input id="ev-name" maxlength="40"></label></div>
+      <div class="ev-row two"><label>Date<input id="ev-date" type="date" value="<?= e($mainDate) ?>"></label><label>Time<input id="ev-time" type="time"></label></div>
+      <div class="ev-row"><label>Venue <small>(optional)</small><input id="ev-venue" maxlength="80" placeholder="Hall or home, and town"></label></div>
+      <button class="btn">Add to my website</button>
+      <p class="keep-msg" id="ev-msg" role="status"></p>
+    </form>
+  </section>
+  <?php endif; ?>
 
   <section class="card design-card" id="design">
     <div class="design-head"><h2>Change design</h2><small id="design-msg" role="status"></small></div>
@@ -162,6 +179,23 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
     
   </section>
 
+  <?php $evNames = array_map(fn($e) => strtolower((string)($e['name'] ?? '')), $d['events'] ?? []);
+  $mainDate = ''; foreach (($d['events'] ?? []) as $ev) { $mainDate = $ev['date'] ?? ''; if (preg_match('/wedding|matrimony|muhurt|nikah|karaj|kalyan|thali|minnu/i', $ev['name'] ?? '')) break; }
+  $chips = array_values(array_filter(['Engagement', 'Haldi', 'Mehendi', 'Sangeet', 'Reception'], fn($c) => !in_array(strtolower($c), $evNames, true)));
+  if (count($d['events'] ?? []) < 3 && $chips && (!$paid || $inv['plan'] === 'premium')): ?>
+  <section class="card ev-add" id="ev-add">
+    <h2>Add another celebration?</h2>
+    <p class="lead">Most couples have 3 or 4 functions. Guests see them all in one link, with RSVP for each.</p>
+    <div class="chips ev-chips"><?php foreach ($chips as $c): ?><button type="button" class="ev-chip" data-name="<?= e($c) ?>">+ <?= e($c) ?></button><?php endforeach; ?></div>
+    <form class="ev-form" id="ev-form" hidden novalidate>
+      <div class="ev-row"><label>Celebration<input id="ev-name" maxlength="40"></label></div>
+      <div class="ev-row two"><label>Date<input id="ev-date" type="date" value="<?= e($mainDate) ?>"></label><label>Time<input id="ev-time" type="time"></label></div>
+      <div class="ev-row"><label>Venue <small>(optional)</small><input id="ev-venue" maxlength="80" placeholder="Hall or home, and town"></label></div>
+      <button class="btn">Add to my website</button>
+      <p class="keep-msg" id="ev-msg" role="status"></p>
+    </form>
+  </section>
+  <?php endif; ?>
   <?php if (!current_user()): ?><section class="card acct-nudge"><h2>Keep it safe in your account</h2><p class="lead">Sign in once and find this invite on any phone, any time, without this link.</p><a class="btn small" href="/account">Sign in or create an account</a></section><?php endif; ?>
 
   <section class="card ref-card" id="refer">
@@ -203,10 +237,14 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
       <?php if (!$rsvps): ?>
         <p class="lead">Replies from guests will appear here.</p>
       <?php else: ?>
+        <?php $fnNames = array_map(fn($e) => (string)($e['name'] ?? ''), $d['events'] ?? []); if (count($fnNames) > 1): $per = array_fill_keys($fnNames, 0);
+          foreach ($rsvps as $r) { if (!$r['attending']) continue; $got = json_decode((string)($r['events'] ?? ''), true); foreach ($fnNames as $fn) if (!is_array($got) || in_array($fn, $got, true)) $per[$fn] += (int)$r['guests']; } ?>
+        <div class="fn-counts"><?php foreach ($per as $fn => $n): ?><div><b><?= $n ?></b><span><?= e($fn) ?></span></div><?php endforeach; ?></div>
+        <?php endif; ?>
         <table class="rsvp-list"><thead><tr><th>Guest</th><th>Reply</th><th>Note</th></tr></thead><tbody>
         <?php foreach ($rsvps as $r): ?>
           <tr><td><b><?= e($r['name']) ?></b><?= $r['phone'] ? '<br><a href="tel:' . e($r['phone']) . '">' . e($r['phone']) . '</a>' : '' ?></td>
-          <td><?= $r['attending'] ? 'Coming, ' . (int)$r['guests'] : 'Can\'t come' ?></td><td><?= e($r['message']) ?></td></tr>
+          <td><?= $r['attending'] ? 'Coming, ' . (int)$r['guests'] . (($g = json_decode((string)($r['events'] ?? ''), true)) ? '<br><small>' . e(implode(', ', $g)) . '</small>' : '') : 'Can\'t come' ?></td><td><?= e($r['message']) ?></td></tr>
         <?php endforeach; ?></tbody></table>
       <?php endif; ?>
 

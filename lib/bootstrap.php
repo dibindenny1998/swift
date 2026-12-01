@@ -240,6 +240,8 @@ function db(): PDO
     ");
     // v2 pricing: Basic ₹199, Premium ₹499 (runs once, even if old prices were saved in admin)
     // v3: each published invite has its own end date (Free 3 months, Standard 6, Premium 12)
+    $rcols = array_column($pdo->query('PRAGMA table_info(rsvps)')->fetchAll(), 'name');
+    if ($rcols && !in_array('events', $rcols, true)) $pdo->exec('ALTER TABLE rsvps ADD COLUMN events TEXT');
     $cols = array_column($pdo->query('PRAGMA table_info(invites)')->fetchAll(), 'name');
     if (!in_array('expires_at', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN expires_at TEXT');
     // v5: referrals (who sent this couple, and how much reward credit they have used) and customer details

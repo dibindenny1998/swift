@@ -264,6 +264,29 @@
     b.addEventListener('click', function () { startPay(b, b.dataset.plan); });
   });
 
+  // "Add another celebration" chips
+  var evF = document.getElementById('ev-form'), evMsg = document.getElementById('ev-msg');
+  document.querySelectorAll('.ev-chip').forEach(function (c) {
+    c.addEventListener('click', function () {
+      document.querySelectorAll('.ev-chip').forEach(function (x) { x.classList.toggle('on', x === c); });
+      evF.hidden = false; var n = document.getElementById('ev-name'); n.value = c.dataset.name;
+      var dt = document.getElementById('ev-date');
+      if (dt.value && c.dataset.name !== 'Reception' && !dt.dataset.moved) { var d0 = new Date(dt.value + 'T12:00:00'); d0.setDate(d0.getDate() - 1); dt.value = d0.toISOString().slice(0, 10); dt.dataset.moved = '1'; }
+      document.getElementById('ev-time').focus();
+    });
+  });
+  if (evF) evF.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var body = { t: C.t, name: document.getElementById('ev-name').value.trim(), date: document.getElementById('ev-date').value, time: document.getElementById('ev-time').value, venue: document.getElementById('ev-venue').value.trim() };
+    if (!body.name) { evMsg.textContent = 'Add the name of the celebration.'; evMsg.className = 'keep-msg bad'; return; }
+    if (!body.date) { evMsg.textContent = 'Pick the date.'; evMsg.className = 'keep-msg bad'; return; }
+    evMsg.textContent = 'Adding…'; evMsg.className = 'keep-msg';
+    post('/api.php?a=quick_event', body).then(function (r) {
+      if (!r.ok) { evMsg.textContent = r.error || 'Could not add. Try again.'; evMsg.className = 'keep-msg bad'; return; }
+      location.reload();
+    }).catch(function () { evMsg.textContent = 'No connection. Try again.'; evMsg.className = 'keep-msg bad'; });
+  });
+
   // opened in Chrome / Safari from the "Open in Chrome to pay" button: start paying straight away
   var autoPay = (location.search.match(/[?&]pay=(\w+)/) || [])[1];
   if (autoPay && !IN_APP) {
