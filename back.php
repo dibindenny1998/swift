@@ -5,7 +5,7 @@ header('X-Robots-Tag: noindex');
 $fallback = '/designs?see=' . (preg_match('/^[a-z]{3,20}$/', (string)($_GET['see'] ?? '')) && isset(THEMES[$_GET['see']]) ? $_GET['see'] : 'rosewood');
 ?><!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Your wedding invitation | <?= e(setting('brand')) ?></title>
-<meta name="robots" content="noindex"><?= pixel_snippet() ?>
+<meta name="robots" content="noindex"><?= pixel_snippet(true) ?>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#FBF3EF;font:500 16px/1.5 system-ui,sans-serif;color:#5A1420}</style></head>
 <body><p>Opening your invitation…</p>
 <script>

@@ -727,10 +727,10 @@ function clarity_snippet(): string
 {
     $id = setting('clarity_id');
     if (!preg_match('/^[a-z0-9]{6,20}$/i', $id)) return '';
-    return '<script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","' . $id . '");</script>';
+    return '<script>window.wlLater=window.wlLater||function(f){var g=function(){setTimeout(f,2000)};document.readyState===\'complete\'?g():addEventListener(\'load\',g)};(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];wlLater(function(){y.parentNode.insertBefore(t,y)});})(window,document,"clarity","script","' . $id . '");</script>';
 }
 
-function pixel_snippet(): string
+function pixel_snippet(bool $now = false): string
 {
     $id = setting('pixel_id');
     if ($id === '' || !preg_match('/^\d{5,20}$/', $id)) return '<script>window.fbq=window.fbq||function(){};</script>';
@@ -738,7 +738,8 @@ function pixel_snippet(): string
     $u = $GLOBALS['wl_pixel_user'] ?? [];
     if (visitor_id() !== '') $u['external_id'] = visitor_id();
     $am = $u ? ',' . json_encode($u, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) : '';
-    return "<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','{$id}'{$am});fbq('track','PageView');</script>";
+    $later = $now ? 'function(f){f()}' : 'wlLater';
+    return "<script>window.wlLater=window.wlLater||function(f){var g=function(){setTimeout(f,2000)};document.readyState==='complete'?g():addEventListener('load',g)};!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];({$later})(function(){s.parentNode.insertBefore(t,s)})}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','{$id}'{$am});fbq('track','PageView');</script>";
 }
 
 /**
@@ -772,6 +773,7 @@ function site_head(string $title, string $desc = '', string $ogImage = '/assets/
         . '<link rel="stylesheet" href="' . asset('assets/site.css') . '">'
         . '<link rel="stylesheet" href="' . asset('assets/premium.css') . '">'
         . $extraHead . $ld
+        // tracking scripts load 2s after the page, so early taps stay fast; their queues start now, so no event is lost
         . pixel_snippet() . clarity_snippet()
         . '<script>(function(){try{var q=new URLSearchParams(location.search);if(q.get("utm_source")||q.get("utm_campaign")||q.get("fbclid"))localStorage.setItem("wl_attr",JSON.stringify({utm_source:q.get("utm_source")||"",utm_campaign:q.get("utm_campaign")||"",fbclid:q.get("fbclid")||"",t:Date.now()}))}catch(e){}})();</script>'
         . '</head>';
