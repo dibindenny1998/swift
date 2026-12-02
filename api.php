@@ -300,14 +300,15 @@ try {
         if (mb_strlen($name) < 2) json_out(['ok' => false, 'field' => 'name', 'error' => 'Add your name.'], 422);
         if (strlen($phone) !== 10) json_out(['ok' => false, 'field' => 'phone', 'error' => 'Enter a 10-digit mobile number.'], 422);
         if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) json_out(['ok' => false, 'field' => 'email', 'error' => 'That email does not look right. You can also leave it empty.'], 422);
-        if (mb_strlen($city) < 2) json_out(['ok' => false, 'field' => 'city', 'error' => 'Add your city or town.'], 422);
-        if (!in_array($state, INDIAN_STATES, true)) json_out(['ok' => false, 'field' => 'state', 'error' => 'Choose your state.'], 422);
-        if ($state !== 'Outside India' && !preg_match('/^[1-9]\d{5}$/', $pin)) json_out(['ok' => false, 'field' => 'pincode', 'error' => 'Enter a 6-digit PIN code.'], 422);
+        // city, state and PIN are optional now: a digital product needs only a name and a mobile number
+        if ($state !== '' && !in_array($state, INDIAN_STATES, true)) $state = '';
+        if ($pin !== '' && !preg_match('/^[1-9]\d{5}$/', $pin)) $pin = '';
         db()->prepare('INSERT INTO customers (kind, ref_id, name, phone, email, address, city, state, pincode, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)
                        ON CONFLICT(kind, ref_id) DO UPDATE SET name=excluded.name, phone=excluded.phone, email=excluded.email, address=excluded.address, city=excluded.city, state=excluded.state, pincode=excluded.pincode, updated_at=excluded.updated_at')
             ->execute([$kind, $item['id'], $name, $phone, $email, $address, $city, $state, substr($pin, 0, 6), now(), now()]);
         $tbl = $kind === 'biodata' ? 'biodata' : 'invites';
         if ($email !== '') db()->prepare("UPDATE $tbl SET email = ? WHERE id = ? AND (email IS NULL OR email = '')")->execute([$email, $item['id']]);
+        if ($kind === 'invite') db()->prepare("UPDATE invites SET phone = ? WHERE id = ? AND (phone IS NULL OR phone = '')")->execute([$phone, $item['id']]);
         json_out(['ok' => true]);
     }
 
@@ -443,6 +444,25 @@ try {
         $d['events'] = $evs;
         db()->prepare('UPDATE invites SET data = ?, updated_at = ? WHERE id = ?')->execute([json_encode($d, JSON_UNESCAPED_UNICODE), now(), $inv['id']]);
         json_out(['ok' => true]);
+    }
+
+    case 'preview_link': {
+        // free family preview: a private link with a "Preview" ribbon, no deadline. We ask for WhatsApp so the couple can always come back.
+        $j = body_json();
+        $inv = find_invite('token', (string)($j['t'] ?? ''));
+        if (!$inv) json_out(['ok' => false, 'error' => 'This invite was not found.'], 404);
+        $phone = normalize_phone((string)($j['phone'] ?? ''));
+        if (strlen($phone) !== 10) json_out(['ok' => false, 'field' => 'phone', 'error' => 'Enter your 10-digit WhatsApp number.'], 422);
+        $st = db()->prepare('SELECT COUNT(*) FROM invites WHERE trial_ip = ? AND preview_at > ?');
+        $st->execute([client_ip(), date('Y-m-d H:i:s', time() - 86400)]);
+        if ((int)$st->fetchColumn() >= 12) json_out(['ok' => false, 'error' => 'Too many previews from this connection today. Try again tomorrow.'], 429);
+        $first = empty($inv['preview_at']);
+        db()->prepare('UPDATE invites SET phone = ?, preview_at = COALESCE(preview_at, ?), trial_ip = COALESCE(trial_ip, ?), updated_at = ? WHERE id = ?')->execute([$phone, now(), client_ip(), now(), $inv['id']]);
+        attach_to_user('invites', (int)$inv['id']);
+        $now = find_invite('id', (string)$inv['id']) ?: $inv;
+        $eid = 'trial_' . $inv['id'];
+        if ($first) capi_send($now, 'StartTrial', ['currency' => 'INR', 'value' => price('premium'), 'predicted_ltv' => price('premium')], $eid);
+        json_out(['ok' => true, 'eid' => $first ? $eid : '', 'link' => base_url() . '/i/' . $inv['slug'], 'owner' => base_url() . '/p/' . $inv['token'], 'phone' => $phone]);
     }
 
     case 'start_trial': {

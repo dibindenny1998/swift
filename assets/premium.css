@@ -465,3 +465,33 @@ input.bad, select.bad, textarea.bad { border-color: #C62828 !important; box-shad
 .journey-k { margin: 0 0 2px; font: 700 .72rem var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--wine); }
 .quick-next { margin: 18px 0 -6px; font-size: .9rem; color: var(--ink-2); }
 body.quick-start .steps-nav { display: none; }
+.ev-form[hidden] { display: none !important; }
+/* draft page: full screen, family preview, send to guests */
+.open-full { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; }
+.open-full svg { width: 16px; height: 16px; }
+.fam-card { box-shadow: inset 0 0 0 1.5px var(--wine), 0 20px 40px -30px rgba(90,20,40,.4); }
+.fam-card .btn svg { width: 20px; height: 20px; margin-right: 8px; vertical-align: -4px; }
+.fam-form .btn { width: 100%; background: #128C4B; }
+.fam-self { display: block; margin-top: 12px; text-align: center; }
+.fam-ok { display: grid; gap: 6px; margin: 0 0 18px; padding: 14px 16px; border-radius: 16px; background: #EAF6EE; color: #1F5A3B; }
+.fam-ok b { font-size: 1.02rem; }
+.fam-ok .btn { margin-top: 6px; background: #128C4B; }
+.pay-price { margin: 4px 0 2px; font: 600 2rem/1.1 var(--display); color: var(--wine-d); }
+.pay-price small { font: 500 .9rem var(--body); color: var(--ink-2); }
+.pay-price .was { font-size: .6em; color: var(--ink-2); font-weight: 400; margin-right: 4px; }
+.pay-list { list-style: none; margin: 14px 0 16px; padding: 0; display: grid; gap: 8px; }
+.pay-list li { display: flex; gap: 10px; align-items: flex-start; font-size: .95rem; line-height: 1.4; }
+.pay-list svg { flex: 0 0 18px; width: 18px; height: 18px; color: #2F6B4F; margin-top: 2px; }
+.plans-card .pay-btn { width: 100%; }
+/* contrast: darker pink links */
+.mini-note a, .ft-bottom a, p.note > a, p.lead > a { color: #A3344B; }
+/* draft page: cards stack in reading order; the phone preview sits beside them (desktop) or after the family card (phone) */
+.owner.ow-draft { grid-template-areas: none !important; grid-template-rows: none !important; }
+.owner.ow-draft > section { grid-area: auto / 1 !important; }
+.owner.ow-draft > .stage { grid-area: 1 / 2 / span 8 / 3 !important; }
+@media (max-width: 900px) {
+  .owner.ow-draft > section, .owner.ow-draft > .stage { grid-area: auto / 1 !important; }
+  .owner.ow-draft > .stage { order: 2; }
+  .owner.ow-draft > .intro { order: 0; } .owner.ow-draft > .fam-card { order: 1; } .owner.ow-draft > section:not(.intro):not(.fam-card) { order: 3; }
+}
+.fam-form .trial-ph input { padding: 13px 14px; font-size: 1rem; }

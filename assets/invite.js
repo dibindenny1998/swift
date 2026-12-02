@@ -956,7 +956,7 @@
   }
 
   function rsvpHtml(v, mode) {
-    if (!v.lim.rsvp) return '';
+    if (!v.lim.rsvp || v.family) return '';
     var opts = '';
     for (var i = 1; i <= 10; i++) opts += '<option>' + i + '</option>';
     var multi = v.events.length > 1;
@@ -1344,6 +1344,7 @@
     opts = opts || {};
     var mode = opts.mode || 'live';
     var v = normalize(data);
+    v.family = !!opts.family;
     loadFont(FONTS[v.theme]);
     loadFont(SCRIPT_FONTS);
     if (v.lang !== 'en') loadFont('family=Noto+Serif+Malayalam:wght@400;600');
@@ -1363,7 +1364,7 @@
     var sampleOnly = PHOTO_LED[v.theme] && mode !== 'editor' && mode !== 'demo';
     if (sampleOnly) v.bg = '';
     var bgStyle = v.bg ? ' style="--bgimg:url(&quot;' + esc(v.bg).replace(/[()]/g, '') + '&quot;)"' : '';
-    var html = '<div class="wl' + (v.bg ? ' has-bg' : '') + '" data-theme="' + v.theme + '" data-plan="' + v.plan + '" data-mode="' + mode + '" data-rv="' + (REVEAL[v.theme] || 'rise') + '"' + (ANIM[v.theme] ? ' data-anim="' + ANIM[v.theme] + '"' : '') + bgStyle + '>' + DEFS;
+    var html = '<div class="wl' + (v.bg ? ' has-bg' : '') + '" data-theme="' + v.theme + '" data-plan="' + v.plan + '" data-mode="' + mode + '" data-rv="' + (REVEAL[v.theme] || 'rise') + '"' + (ANIM[v.theme] ? ' data-anim="' + ANIM[v.theme] + '"' : '') + bgStyle + '>' + DEFS + (v.family ? '<div class="wl-fam-rib" role="note"><b>Family preview</b><span>' + esc(v.p1) + ' &amp; ' + esc(v.p2) + ' will send the final invitation soon</span></div>' : '');
 
     if (showCover) {
       if (v.theme === 'seal') html += '<div class="wl-cover wl-cover-env" role="dialog" aria-label="Invitation"><div class="wl-door l"></div><div class="wl-door r"></div>' +
@@ -1383,7 +1384,7 @@
     links.push(['events', TB('Events')]);
     if (photos.length > 1) links.push(['gallery', TB('Photos')]);
     if (v.video) links.push(['video', TB('Film')]);
-    if (v.lim.rsvp) links.push(['rsvp', TB('RSVP')]);
+    if (v.lim.rsvp && !v.family) links.push(['rsvp', TB('RSVP')]);
     if (v.gifts.length) links.push(['gifts', TB('Gifts')]);
     html += '<nav class="wl-nav" aria-label="Invitation"><button type="button" class="wl-nav-mono" data-go="hero">' + esc(initial(v.p1)) + '<i>&amp;</i>' + esc(initial(v.p2)) + '</button><div class="wl-nav-l">' +
       links.map(function (l) { return '<button type="button" data-go="' + l[0] + '">' + l[1] + '</button>'; }).join('') + '</div></nav>';

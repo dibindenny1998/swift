@@ -239,17 +239,17 @@ site_head('Admin | ' . setting('brand'));
     $m = metrics($ranges[$r][0]);
     $roas = $m['spend'] > 0 ? round($m['rev'] / $m['spend'], 2) . 'x' : '–';
 ?>
-  <?php $tr = $pdo->query("SELECT i.*, u.email AS acct_email FROM invites i LEFT JOIN users u ON u.id = i.user_id WHERE i.trial = 1 AND i.expires_at > datetime('now', '-2 days') ORDER BY i.expires_at")->fetchAll(); ?>
+  <?php $tr = $pdo->query("SELECT i.*, u.email AS acct_email FROM invites i LEFT JOIN users u ON u.id = i.user_id WHERE ((i.trial = 1 AND i.expires_at > datetime('now', '-2 days')) OR (i.preview_at IS NOT NULL AND i.status != 'paid' AND i.is_demo = 0)) ORDER BY COALESCE(i.preview_at, i.trial_started_at) DESC")->fetchAll(); ?>
   <?php if ($tr): ?>
   <div class="card" style="margin-bottom:18px">
-    <h2>Free trials: follow these up</h2>
-    <p class="lead" style="font-size:.92rem">Best time to message: the day before the trial ends. An automatic reminder email also goes out then.</p>
-    <div class="scroll" style="margin-top:10px"><table class="tbl"><thead><tr><th>Couple</th><th>Trial</th><th>Opens</th><th>Contact</th><th></th></tr></thead><tbody>
-    <?php foreach ($tr as $row): $dd = invite_data($row); $mail = $row['email'] ?: ($row['acct_email'] ?? ''); $end = invite_expiry($row); $gone = invite_expired($row);
+    <h2>Family previews and trials: follow these up</h2>
+    <p class="lead" style="font-size:.92rem">These couples gave their WhatsApp number. A friendly message within a day works best.</p>
+    <div class="scroll" style="margin-top:10px"><table class="tbl"><thead><tr><th>Couple</th><th>Status</th><th>Opens</th><th>Contact</th><th></th></tr></thead><tbody>
+    <?php foreach ($tr as $row): $dd = invite_data($row); $mail = $row['email'] ?: ($row['acct_email'] ?? ''); $isPrev = $row['status'] !== 'paid'; $end = $isPrev ? (string)$row['preview_at'] : invite_expiry($row); $gone = !$isPrev && invite_expired($row);
         $seen = (int)$row['views'] > 0 ? ' ' . (int)$row['views'] . ' guests have already opened it.' : '';
-        $msg = "Hi! Hope your family loved your wedding website for " . invite_title($dd) . "." . $seen . " Your free trial " . ($gone ? 'ended' : 'ends') . " on " . date('j M', strtotime($end)) . ". Keep it live till your wedding for ₹" . price('premium') . ", once: " . base_url() . '/p/' . $row['token'] . "\n\nNeed help adding venues or photos? Just reply."; ?>
+        $msg = $isPrev ? "Hi! This is TheWedLink. Your wedding invitation for " . invite_title($dd) . " looks lovely." . ($seen ? str_replace('guests', 'people in your family', $seen) : '') . " Did your family like it? Anything you'd like changed before you send it to everyone? " . (offer_active() ? "The early couple price is ₹" . price('premium') . " until " . date('j M', offer_end()) . ". " : '') . "Your page: " . base_url() . '/p/' . $row['token'] : "Hi! Hope your family loved your wedding website for " . invite_title($dd) . "." . $seen . " Your free trial " . ($gone ? 'ended' : 'ends') . " on " . date('j M', strtotime($end)) . ". Keep it live till your wedding for ₹" . price('premium') . ", once: " . base_url() . '/p/' . $row['token'] . "\n\nNeed help adding venues or photos? Just reply."; ?>
       <tr><td><b><?= e(invite_title($dd)) ?></b><br><a href="/i/<?= e($row['slug']) ?>" target="_blank" rel="noopener">View</a></td>
-      <td><?= $gone ? '<span class="pill">Ended</span> ' : '<span class="pill ok">Ends</span> ' ?><?= e(date('j M, g:i a', strtotime($end))) ?></td>
+      <td><?= $isPrev ? '<span class="pill ok">Family preview</span> since ' : ($gone ? '<span class="pill">Trial ended</span> ' : '<span class="pill ok">Trial ends</span> ') ?><?= e(date('j M, g:i a', strtotime($end))) ?></td>
       <td><?= (int)$row['views'] ?></td><td><?= $row['phone'] ? e($row['phone']) . '<br>' : '' ?><?= e($mail) ?></td>
       <td><?php if ($row['phone']): ?><a class="btn small" style="width:auto;background:#25D366;margin-bottom:6px" href="https://wa.me/91<?= e($row['phone']) ?>?text=<?= rawurlencode($msg) ?>" target="_blank" rel="noopener">WhatsApp</a><br><?php endif; ?><?php if ($mail): ?><a class="btn small" style="width:auto" href="mailto:<?= e($mail) ?>?subject=<?= rawurlencode('Your wedding website: ' . invite_title($dd)) ?>&amp;body=<?= rawurlencode($msg) ?>">Email</a><?php endif; ?></td></tr>
     <?php endforeach; ?></tbody></table></div>

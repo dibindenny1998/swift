@@ -12,28 +12,23 @@
       box.className = 'dt-modal';
       box.innerHTML = '<form class="dt-box" novalidate role="dialog" aria-modal="true" aria-labelledby="dt-h">' +
         '<button type="button" class="dt-x" aria-label="Close">&times;</button>' +
-        '<h2 id="dt-h">Your details</h2><p class="dt-lead">' + esc(opts.why || 'We need these once, for your receipt and so we can help if anything goes wrong.') + '</p>' +
+        '<h2 id="dt-h">Your details</h2><p class="dt-lead">' + esc(opts.why || 'Just your name and mobile, for your receipt and so we can help if anything goes wrong.') + '</p>' +
         '<div class="field"><label for="dt-name">Full name</label><input id="dt-name" name="name" maxlength="80" autocomplete="name" required value="' + esc(p.name) + '"></div>' +
         '<div class="row2"><div class="field"><label for="dt-phone">Mobile number</label><input id="dt-phone" name="phone" inputmode="tel" maxlength="15" autocomplete="tel" placeholder="98765 43210" required value="' + esc(p.phone) + '"></div>' +
         '<div class="field"><label for="dt-email">Email <small>(optional)</small></label><input id="dt-email" name="email" type="email" maxlength="120" autocomplete="email" value="' + esc(p.email) + '"></div></div>' +
-        '<div class="field"><label for="dt-addr">Address <small>(house, street, area)</small></label><input id="dt-addr" name="address" maxlength="200" autocomplete="street-address"></div>' +
-        '<div class="row3"><div class="field"><label for="dt-city">City / town</label><input id="dt-city" name="city" maxlength="60" autocomplete="address-level2" required></div>' +
-        '<div class="field"><label for="dt-state">State</label><select id="dt-state" name="state" autocomplete="address-level1" required><option value="">Choose</option>' +
-          STATES.map(function (s) { return '<option>' + esc(s) + '</option>'; }).join('') + '</select></div>' +
-        '<div class="field"><label for="dt-pin">PIN code</label><input id="dt-pin" name="pincode" inputmode="numeric" maxlength="6" autocomplete="postal-code" required></div></div>' +
         '<p class="err" role="alert"></p><button class="btn dt-go" type="submit">Continue</button>' +
         '<p class="dt-safe">We never share your details. No spam.</p></form>';
       doc.body.appendChild(box);
       doc.documentElement.style.overflow = 'hidden';
       var f = box.querySelector('form'), err = f.querySelector('.err'), go = f.querySelector('.dt-go');
-      setTimeout(function () { (p.name ? f.elements.city : f.elements.name).focus(); }, 50);
+      setTimeout(function () { (p.name && !p.phone ? f.elements.phone : f.elements.name).focus(); }, 50);
       function close() { box.remove(); doc.documentElement.style.overflow = ''; }
       box.querySelector('.dt-x').addEventListener('click', function () { close(); reject(new Error('cancelled')); });
       box.addEventListener('click', function (e) { if (e.target === box) { close(); reject(new Error('cancelled')); } });
       f.addEventListener('submit', function (e) {
         e.preventDefault();
         var body = { kind: opts.kind, t: opts.t };
-        ['name', 'phone', 'email', 'address', 'city', 'state', 'pincode'].forEach(function (k) { body[k] = f.elements[k].value.trim(); });
+        ['name', 'phone', 'email'].forEach(function (k) { body[k] = f.elements[k].value.trim(); });
         go.disabled = true; go.textContent = 'Saving…'; err.textContent = '';
         fetch('/api.php?a=details', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
           .then(function (r) { return r.json(); })

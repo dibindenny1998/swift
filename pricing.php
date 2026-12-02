@@ -16,7 +16,7 @@ site_head("Pricing: Free Wedding Link, Premium ₹" . price('premium') . " | $br
     <div class="wrap">
       <div class="sec-head"><h2>A video invite, or a wedding website?</h2><p>Many couples send a video invite. Here's what changes when you send a link instead.</p></div>
       <div class="vs-table" role="table" aria-label="Video invite compared with TheWedLink">
-        <div class="vs-row vs-headrow" role="row"><span role="columnheader"></span><span role="columnheader">Video invite<small>₹300 to ₹1,500</small></span><span role="columnheader" class="vs-us"><?= e($brand) ?><small>Free for 3 days · ₹<?= number_format(price('premium')) ?> for a year</small></span></div>
+        <div class="vs-row vs-headrow" role="row"><span role="columnheader"></span><span role="columnheader">Video invite<small>₹300 to ₹1,500</small></span><span role="columnheader" class="vs-us"><?= e($brand) ?><small>Free family preview · ₹<?= number_format(price("premium")) ?> to send</small></span></div>
         <?php foreach ([
             ['Beautiful opening animation', 'Yes, plays once', 'Yes, every time a guest opens it'],
             ['Every function: date, time, venue', 'On screen for a few seconds', 'Always there, one tap away'],

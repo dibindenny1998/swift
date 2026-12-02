@@ -248,6 +248,7 @@ function db(): PDO
     if (!in_array('referred_by', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN referred_by INTEGER');
     if (!in_array('ref_used', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN ref_used INTEGER NOT NULL DEFAULT 0');
     if (!in_array('trial', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN trial INTEGER NOT NULL DEFAULT 0');
+    if (!in_array('preview_at', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN preview_at TEXT');
     if (!in_array('link_mails', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN link_mails INTEGER NOT NULL DEFAULT 0');
     if (!in_array('link_mailed_at', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN link_mailed_at TEXT');
     if (!in_array('trial_ip', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN trial_ip TEXT');
@@ -840,7 +841,7 @@ function site_header(string $active = ''): void
 }
 
 /** The single bottom action bar on phones. */
-function sticky_cta(string $href = '/designs', string $label = 'Create our wedding website', string $note = 'Live free for 3 days · No card needed'): string
+function sticky_cta(string $href = '/designs', string $label = 'Create our wedding website', string $note = 'Free family preview · No card needed'): string
 {
     $cls = $href === '/designs' ? 'btn js-make' : 'btn';
     return '<div class="sticky-cta"><a class="' . $cls . '" href="' . e($href) . '">' . e($label) . '</a><small>' . e($note) . '</small></div>';

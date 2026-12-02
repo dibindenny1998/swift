@@ -141,15 +141,15 @@ function sec_pricing(): void
       </div>
       <div class="plans plans3">
         <div class="plan">
-          <h3>Free</h3>
+          <h3>Family preview</h3>
           <p class="price">₹0 <small>free</small></p>
-          <p class="who">Try it for one function</p>
+          <p class="who">Build it and show your family first</p>
           <ul>
-            <li><?= $tick ?>1 event with maps and countdown</li>
-            <li><?= $tick ?>5 simple designs</li>
-            <li><?= $tick ?>One cover photo</li>
-            <li><?= $tick ?>Live for 1 month</li>
-            <li class="no"><?= $tick ?>"Crafted by <?= e($brand) ?>" mark</li>
+            <li><?= $tick ?>Any design, every function</li>
+            <li><?= $tick ?>Maps, countdown and photos</li>
+            <li><?= $tick ?>A private link to send your family</li>
+            <li><?= $tick ?>No deadline</li>
+            <li class="no"><?= $tick ?>"Family preview" ribbon, RSVP closed</li>
           </ul>
           <a class="btn alt js-make" href="/designs">Start free</a>
         </div>
@@ -201,11 +201,11 @@ function site_faq(): array
     return [
         ['Will older relatives be able to open it?', 'Yes. It opens from WhatsApp like any other link, on any phone. There is no app to install and no login.'],
         ['What if the link stops working near the wedding?', 'Every site runs on our paid hosting and we keep an eye on it. If anything looks wrong, message us' . ($wa ? ' on WhatsApp at +91 ' . $wa : ' on WhatsApp') . ' and we fix it the same day. If we can\'t, you get your money back, as set out in our refund terms.'],
-        ['How long does it stay live?', 'Free sites stay live for 1 month. Premium and Built for you stay live for 1 year from the day you publish.'],
+        ['How long does it stay live?', 'Your free family preview has no deadline. Once you pay, your invitation stays live for 1 year from that day, through your wedding.'],
         ['Can I change times or venues after sending?', 'Yes. Edit it from your private link and every guest sees the update on the same link. No corrected cards.'],
-        ['Is my payment and my family\'s data safe?', 'Payments go through PayU, so we never see your card or UPI details. Your site is only seen by people you send the link to, and it is hidden from Google. Our privacy policy has the details.'],
+        ['Is my payment and my family\'s data safe?', 'Payments go through Cashfree, so we never see your card or UPI details. Your site is only seen by people you send the link to, and it is hidden from Google. Our privacy policy has the details.'],
         ['Can you build it for me?', "Yes. With Built for you (₹$pb4u, fixed), send us your details and photos on WhatsApp and we set up the whole site for you to check."],
-        ['Is it really free?', "Yes. The Free plan covers one function for 1 month, with maps and a countdown. Premium (₹$pp, one time) adds every function, RSVP, photos, a video and all designs."],
+        ['Is it really free?', "Yes. Build your invitation in any design and send a private preview link to your family for free, with no deadline. When you're ready to send it to all your guests, pay ₹$pp once: the preview ribbon goes, RSVP opens and it stays live for a year."],
         ['Do I still need printed cards?', 'Print cards if your family loves them. Your website goes further: every function, venue maps, photos, live updates and RSVP in one beautiful link.'],
     ];
 }

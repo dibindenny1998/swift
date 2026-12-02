@@ -77,9 +77,41 @@
   });
   if (mPay) mPay.addEventListener('click', function (e) {
     e.preventDefault();
-    document.getElementById('plans').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    setTimeout(function () { var tp = document.getElementById('trial-phone'); (tp && !tp.value ? tp : document.getElementById('trial') || payBtn).focus({ preventScroll: true }); }, 500);
+    var to = document.getElementById(mPay.dataset.to || 'plans');
+    to.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(function () { var fp = document.getElementById('fam-phone'); (mPay.dataset.to === 'fam' && fp ? fp : payBtn).focus({ preventScroll: true }); }, 500);
   });
+
+  // free family preview: the WhatsApp number brings the couple back, then their own chat gets both links
+  var famF = document.getElementById('fam-form');
+  if (famF) famF.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var fp = document.getElementById('fam-phone'), ferr = document.getElementById('fam-err'), go = document.getElementById('fam-go'), label = go.innerHTML;
+    var phone = fp.value.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+    ferr.textContent = ''; fp.classList.remove('bad');
+    if (phone.length !== 10) { ferr.textContent = 'Please enter your 10-digit WhatsApp number'; fp.classList.add('bad'); fp.focus(); return; }
+    go.disabled = true; go.textContent = 'Getting your link…';
+    // open the WhatsApp window now, inside the tap, so in-app browsers don't block it
+    var names = (C.data.p1 || '') + ' & ' + (C.data.p2 || '');
+    post('/api.php?a=preview_link', { t: C.t, phone: phone }).then(function (r) {
+      if (!r.ok) { go.disabled = false; go.innerHTML = label; ferr.textContent = r.error || 'Could not get your link. Try again.'; return; }
+      if (r.eid) try { fbq('track', 'StartTrial', { value: C.prices.premium, currency: 'INR', predicted_ltv: C.prices.premium }, { eventID: r.eid }); } catch (x) {}
+      var msg = 'Our wedding invitation (' + names + ')\nFamily preview to share: ' + r.link + '\nMy private edit page, keep it safe: ' + r.owner;
+      try { sessionStorage.setItem('wl_fam_wa', 'https://wa.me/91' + r.phone + '?text=' + encodeURIComponent(msg)); } catch (x) {}
+      location.href = location.pathname + '?fam=1#fam';
+    }).catch(function () { go.disabled = false; go.innerHTML = label; ferr.textContent = 'No connection. Try again.'; });
+  });
+  // after unlocking: offer to save the links in their own WhatsApp chat
+  if (/[?&]fam=1/.test(location.search)) {
+    var waSelf = null; try { waSelf = sessionStorage.getItem('wl_fam_wa'); sessionStorage.removeItem('wl_fam_wa'); } catch (x) {}
+    var fc = document.getElementById('fam');
+    if (fc && waSelf) {
+      var tip = document.createElement('div'); tip.className = 'fam-ok';
+      tip.innerHTML = '<b>Your preview link is ready.</b><span>Save it in your WhatsApp so you can always come back.</span><a class="btn" href="' + waSelf + '" target="_blank" rel="noopener">Save in my WhatsApp</a>';
+      fc.insertBefore(tip, fc.firstChild);
+    }
+    if (fc) setTimeout(function () { fc.scrollIntoView({ block: 'start' }); }, 300);
+  }
 
   // payment: PayU hosted checkout (the customer goes to PayU's page and comes back here)
   function goPayU(pu) {
@@ -123,7 +155,7 @@
     function reset(msg) { btn.disabled = false; btn.textContent = original; if (msg) err.textContent = msg; }
 
     // sign in first, so the couple can always come back to their website
-    if (!C.signedIn && !C.hasEmail && !C.hasPhone) {
+    if (false) { // no sign-in code before paying: the details form takes the mobile number
       return WLSignin.ask({ t: C.t, kind: 'invite', email: (C.prefill || {}).email }).then(function (email) {
         C.signedIn = true; if (C.prefill && !C.prefill.email) C.prefill.email = email;
         btn.disabled = false; btn.textContent = original; startPay(btn, chosen, true);
