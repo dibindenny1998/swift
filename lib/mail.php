@@ -48,12 +48,42 @@ function mail_send(string $to, string $subject, array $lines, string $kind, ?int
     $body = "--$b\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($text))
         . "--$b\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($html)) . "--$b--";
     $headers = "From: $brand <$from>\r\nReply-To: " . (setting('support_email') ?: $from) . "\r\nMIME-Version: 1.0\r\nContent-Type: multipart/alternative; boundary=\"$b\"";
-    $ok = APP_LOCAL_MAIL ? true : @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers, '-f' . $from);
+    $ok = APP_LOCAL_MAIL ? true : mail_deliver($to, $subject, $body, $headers, $from);
     try {
         db()->prepare('INSERT INTO mail_log (invite_id, kind, to_addr, subject, ok, created_at) VALUES (?,?,?,?,?,?)')
             ->execute([$inviteId, $kind, $to, mb_substr($subject, 0, 200), $ok ? 1 : 0, now()]);
     } catch (Throwable $t) {}
     return (bool)$ok;
+}
+
+/** Hands one message over: through the hello@ mailbox (SMTP) when its password is saved, else PHP mail(). */
+function mail_deliver(string $to, string $subject, string $body, string $headers, string $from): bool
+{
+    if (setting('smtp_pass') !== '' && setting('mail_from') !== '') {
+        $err = '';
+        if (smtp_send($to, $subject, $body, $headers, $err)) return true;
+        set_setting('smtp_error', date('Y-m-d H:i') . ' ' . mb_substr($err, 0, 180));
+    }
+    return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers, '-f' . $from);
+}
+
+/** Minimal SMTP over SSL (Hostinger: smtp.hostinger.com:465) with AUTH LOGIN. */
+function smtp_send(string $to, string $subject, string $body, string $headers, string &$err): bool
+{
+    $user = setting('mail_from'); $pass = setting('smtp_pass');
+    $host = setting('smtp_host') ?: 'smtp.hostinger.com';
+    $s = @stream_socket_client('ssl://' . $host . ':465', $no, $str, 12);
+    if (!$s) { $err = "connect: $str"; return false; }
+    stream_set_timeout($s, 15);
+    $read = function () use ($s) { $out = ''; while (($l = fgets($s, 1024)) !== false) { $out .= $l; if (strlen($l) < 4 || $l[3] === ' ') break; } return $out; };
+    $cmd = function (string $c, string $want) use ($s, $read, &$err) { if ($c !== '') fwrite($s, $c . "\r\n"); $r = $read(); if (strncmp($r, $want, strlen($want)) !== 0) { $err = trim(($c && stripos($c, 'AUTH') === false && strlen($c) < 80 ? $c : '') . ' -> ' . $r); return false; } return true; };
+    $domain = substr(strrchr($user, '@'), 1);
+    $msg = 'Date: ' . date('r') . "\r\nTo: <$to>\r\nSubject: =?UTF-8?B?" . base64_encode($subject) . "?=\r\nMessage-ID: <" . bin2hex(random_bytes(12)) . "@$domain>\r\n" . $headers . "\r\n\r\n" . $body;
+    $msg = preg_replace('/^\./m', '..', str_replace(["\r\n", "\n"], ["\n", "\r\n"], $msg));
+    $ok = $cmd('', '220') && $cmd('EHLO ' . $domain, '250') && $cmd('AUTH LOGIN', '334') && $cmd(base64_encode($user), '334') && $cmd(base64_encode($pass), '235')
+        && $cmd("MAIL FROM:<$user>", '250') && $cmd("RCPT TO:<$to>", '25') && $cmd('DATA', '354') && $cmd($msg . "\r\n.", '250');
+    @fwrite($s, "QUIT\r\n"); fclose($s);
+    return $ok;
 }
 
 /** True if this kind of email already went to this invite. */

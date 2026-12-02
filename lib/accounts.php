@@ -87,7 +87,7 @@ function send_login_code(string $email, string $code): bool
     $subject = "$code is your $brand sign-in code";
     $body = "Your $brand sign-in code is:\r\n\r\n    $code\r\n\r\nIt works for 15 minutes. If you did not ask for it, you can ignore this email.\r\n\r\n$brand · $host";
     $headers = "From: $brand <$from>\r\nReply-To: " . (setting('support_email') ?: $from) . "\r\nContent-Type: text/plain; charset=UTF-8";
-    return @mail($email, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers, '-f' . $from);
+    return mail_deliver($email, $subject, $body, $headers, $from);
 }
 
 /** Emails a couple the private link to their (unpublished) wedding website. */
@@ -104,7 +104,7 @@ function send_owner_link(string $email, array $inv): bool
         . "Go live free for 3 days with everyone. After that it stays as a preview for 10 people until you keep it live, from the same page.\r\n\r\n"
         . "Any questions? Just reply to this email.\r\n\r\n$brand · $host";
     $headers = "From: $brand <$from>\r\nReply-To: " . (setting('support_email') ?: $from) . "\r\nContent-Type: text/plain; charset=UTF-8";
-    return @mail($email, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers, '-f' . $from);
+    return mail_deliver($email, $subject, $body, $headers, $from);
 }
 
 /** Trial emails. $kind: 'start' (website is live) or 'reminder' (sent the day before it pauses). */
@@ -136,7 +136,7 @@ function send_trial_mail(string $email, array $inv, string $kind): bool
             . "Need help adding venues or photos? Just reply to this email.\r\n\r\n$brand · $host";
     }
     $headers = "From: $brand <$from>\r\nReply-To: " . (setting('support_email') ?: $from) . "\r\nContent-Type: text/plain; charset=UTF-8";
-    return @mail($email, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers, '-f' . $from);
+    return mail_deliver($email, $subject, $body, $headers, $from);
 }
 
 /** Sends the day-before reminder to trials ending in the next 26 hours (at most every 15 minutes, after the page is sent). */

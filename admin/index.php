@@ -84,8 +84,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pdo->prepare('DELETE FROM adspend WHERE id = ?')->execute([(int)($_POST['id'] ?? 0)]);
         header('Location: /admin/'); exit;
     }
+    if ($act === 'mail_test') {
+        $to = setting('notify_email') ?: setting('support_email') ?: setting('mail_from');
+        $ok = $to && mail_send($to, 'Test email from ' . setting('brand'), ['This is a test. If you can read this, couples are getting your emails too.', ['Open admin', base_url() . '/admin/']], 'test');
+        header('Location: /admin/?v=settings&mt=' . ($ok ? 'ok' : 'fail') . '#mailbox'); exit;
+    }
     if ($act === 'settings') {
         foreach (['brand', 'business_name', 'site_domain', 'demo_video', 'support_phone', 'support_email', 'notify_email', 'address', 'pixel_id', 'clarity_id', 'test_email'] as $k) set_setting($k, mb_substr(trim((string)($_POST[$k] ?? '')), 0, 200));
+        $mf = strtolower(trim((string)($_POST['mail_from'] ?? ''))); set_setting('mail_from', filter_var($mf, FILTER_VALIDATE_EMAIL) ? $mf : '');
+        if (trim((string)($_POST['smtp_pass'] ?? '')) !== '') { set_setting('smtp_pass', (string)$_POST['smtp_pass']); set_setting('smtp_error', ''); }
+        if (!empty($_POST['smtp_clear'])) set_setting('smtp_pass', '');
         $tc = preg_replace('/\D/', '', (string)($_POST['test_code'] ?? '')); set_setting('test_code', strlen($tc) === 6 ? $tc : '');
         foreach (['price_premium', 'price_built', 'founding_price'] as $k) { $v = (int)($_POST[$k] ?? 0); if ($v >= 1) set_setting($k, (string)$v); }
         foreach (['founding_total', 'founding_taken', 'launch_total'] as $k) if (isset($_POST[$k])) set_setting($k, (string)max(0, (int)$_POST[$k]));
@@ -635,6 +643,13 @@ site_head('Admin | ' . setting('brand'));
         <div class="field"><label for="b4n">Notify me at (new payments, refund requests)</label><input id="b4n" name="notify_email" type="email" value="<?= e(setting('notify_email')) ?>"><small>Leave empty to use the support email.</small></div>
       </div>
       <div class="field"><label for="b5">Address</label><input id="b5" name="address" value="<?= e(setting('address')) ?>"></div>
+      <h3 style="margin-top:18px" id="mailbox">Emails to couples</h3>
+      <p class="lead">Every email (receipts, reminders, sign-in codes) is sent from this mailbox. With its password saved, emails go out through Hostinger's mail server, signed for thewedlink.in, so they reach the inbox and show in the mailbox's Sent folder.</p>
+      <?php $mt = $_GET['mt'] ?? ''; if ($mt === 'ok'): ?><p class="ok-msg">Test email sent to <?= e(setting('notify_email') ?: setting('support_email') ?: setting('mail_from')) ?>. Check the inbox (and spam, the first time).</p><?php elseif ($mt === 'fail'): ?><p class="err">The test email could not be sent. <?= e(setting('smtp_error')) ?></p><?php endif; ?>
+      <div class="grid2" style="margin-top:8px">
+        <div class="field"><label for="m1">Send emails from</label><input id="m1" name="mail_from" type="email" value="<?= e(setting('mail_from')) ?>" placeholder="hello@thewedlink.in"></div>
+        <div class="field"><label for="m2">Mailbox password</label><input id="m2" name="smtp_pass" type="password" autocomplete="new-password" placeholder="<?= setting('smtp_pass') !== '' ? 'Saved. Type to change' : 'Password of that mailbox' ?>"><small><?= setting('smtp_pass') !== '' ? 'Saved. ' . (setting('smtp_error') !== '' ? '<b style="color:#C62828">Last problem: ' . e(setting('smtp_error')) . '</b>' : 'Sending through the mailbox.') : 'Not saved yet: emails go out without the mailbox, and may land in spam.' ?></small></div>
+      </div>
       <h3 style="margin-top:18px">Test login for payment gateway review</h3>
       <p class="lead">Give these to Cashfree, PayU or any reviewer. On the Sign in page they enter this email, then this code. No email is sent. Clear both to switch it off.</p>
       <div class="grid2" style="margin-top:8px">
@@ -643,7 +658,9 @@ site_head('Admin | ' . setting('brand'));
       </div>
     </div>
     <button class="btn" style="margin-top:18px">Save settings</button>
+    <button class="btn alt" style="margin-top:10px" form="mailtest">Send me a test email</button>
   </form>
+  <form method="post" id="mailtest"><?= csrf_field() ?><input type="hidden" name="act" value="mail_test"></form>
 
   <?php if (payments_live()): ?>
   <form method="post" style="margin-top:14px"><?= csrf_field() ?><input type="hidden" name="act" value="rzp_clear"><button class="linkbtn">Disconnect payments (back to free launch mode)</button></form>
