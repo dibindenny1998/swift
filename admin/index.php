@@ -434,12 +434,23 @@ site_head('Admin | ' . setting('brand'));
   <?php endforeach; ?></tbody></table></div><?php endif; ?>
 
 <?php elseif ($view === 'emails'): ?>
-  <h1>Emails sent</h1>
+  <h1>Emails couples get</h1>
+  <p class="lead">Each one goes out on its own, once, from <?= e(mail_from()) ?>. Shown with a sample couple. Replies come to <?= e(setting('support_email') ?: mail_from()) ?>.</p>
+  <?php $GLOBALS['mail_preview'] = true;
+  $sample = ['id' => 0, 'slug' => 'anu-and-rahul', 'token' => str_repeat('0', 32), 'theme' => 'olive', 'views' => 34, 'amount' => price('premium') * 100,
+    'data' => json_encode(['p1' => 'Anu', 'p2' => 'Rahul']), 'expires_at' => date('Y-m-d H:i:s', time() + 3 * 86400),
+    'paid_at' => now(), 'rzp_order_id' => 'order_1234567890', 'rzp_payment_id' => '5114919876', 'email' => 'couple@example.com'];
+  $when = ['draft_saved' => 'When they save their invitation (if they gave an email)', 'draft_nudge' => 'A day later, if they haven\'t gone live or tried to pay', 'trial_start' => 'When the 3 free days start', 'trial_reminder' => 'A day before the free days end', 'trial_ended' => 'When the free days end', 'preview_full' => 'When ' . PREVIEW_OPENS . ' people have opened the preview', 'pay_abandoned' => 'An hour after they tapped pay but didn\'t finish', 'receipt' => 'Right after they pay (thank you + receipt)', 'refund_requested' => 'When they ask for a refund', 'refund_done' => 'When you refund them', 'rsvp_digest' => 'When guests reply (at most once a day)'];
+  foreach ($when as $k => $w): $t = mail_template($sample, $k); if (!$t) continue; ?>
+    <details class="card" style="margin-top:12px"><summary style="cursor:pointer"><b><?= e($w) ?></b><br><small>Subject: <?= e($t[0]) ?></small></summary>
+      <iframe title="<?= e($t[0]) ?>" style="width:100%;height:560px;border:0;margin-top:10px;border-radius:12px" srcdoc="<?= e(mail_html($t[1])) ?>"></iframe></details>
+  <?php endforeach; $GLOBALS['mail_preview'] = false; ?>
+  <h2 style="margin-top:28px">Emails sent</h2>
   <p class="lead">Every email the site sent, newest first. "Failed" means the server could not hand it over for delivery.</p>
   <?php $rows = $pdo->query("SELECT m.*, i.data FROM mail_log m LEFT JOIN invites i ON i.id = m.invite_id ORDER BY m.id DESC LIMIT 200")->fetchAll(); ?>
   <?php if (!$rows): ?><p class="lead">No emails yet.</p><?php else: ?>
   <div class="scroll"><table class="tbl"><thead><tr><th>When</th><th>Type</th><th>To</th><th>Subject</th><th>Sent</th></tr></thead><tbody>
-  <?php $names = ['draft_saved' => 'Invitation saved', 'draft_nudge' => 'Come back nudge', 'trial_start' => 'Live free started', 'trial_reminder' => 'Free days end tomorrow', 'trial_ended' => 'Now a preview', 'preview_full' => 'Preview full', 'pay_abandoned' => 'Payment not finished', 'receipt' => 'Payment receipt', 'refund_requested' => 'Refund request received', 'refund_done' => 'Refund done', 'rsvp_digest' => 'New RSVPs', 'payment' => 'To you: new payment', 'refund' => 'To you: refund request'];
+  <?php $names = ['draft_saved' => 'Invitation saved', 'draft_nudge' => 'Come back nudge', 'trial_start' => 'Live free started', 'trial_reminder' => 'Free days end tomorrow', 'trial_ended' => 'Now a preview', 'preview_full' => 'Preview full', 'pay_abandoned' => 'Payment not finished', 'receipt' => 'Payment receipt', 'refund_requested' => 'Refund request received', 'refund_done' => 'Refund done', 'rsvp_digest' => 'New RSVPs', 'owner_payment' => 'To you: new payment', 'owner_refund' => 'To you: refund request', 'test' => 'Test email'];
   foreach ($rows as $row): ?>
     <tr><td><?= e(date('j M, g:i a', strtotime($row['created_at']))) ?></td><td><?= e($names[$row['kind']] ?? $row['kind']) ?></td><td><?= e($row['to_addr']) ?></td><td><?= e($row['subject']) ?></td><td><?= $row['ok'] ? '✅' : '<span style="color:#C62828">Failed</span>' ?></td></tr>
   <?php endforeach; ?></tbody></table></div><?php endif; ?>

@@ -31,19 +31,8 @@ function mail_send(string $to, string $subject, array $lines, string $kind, ?int
     $brand = setting('brand');
     $host = preg_replace('#^https?://#', '', base_url());
     $from = mail_from();
-    $text = implode("\r\n\r\n", array_map(fn($l) => is_array($l) ? $l[0] . ":\r\n    " . $l[1] : $l, $lines)) . "\r\n\r\n$brand · $host";
-    $html = '';
-    foreach ($lines as $l) {
-        if (is_array($l)) {  // [label, url] -> a button
-            $html .= '<p style="margin:22px 0"><a href="' . htmlspecialchars($l[1]) . '" style="display:inline-block;background:#7A1F2E;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:600">' . htmlspecialchars($l[0]) . '</a></p>';
-        } else {
-            $html .= '<p style="margin:0 0 14px">' . nl2br(htmlspecialchars($l)) . '</p>';
-        }
-    }
-    $html = '<!doctype html><html><body style="margin:0;background:#FBF3EF;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#3E1A20;font-size:15px;line-height:1.55">'
-        . '<div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 26px">'
-        . '<p style="margin:0 0 18px;font-family:Georgia,serif;font-size:20px;color:#7A1F2E">' . htmlspecialchars($brand) . '</p>' . $html
-        . '<p style="margin:26px 0 0;font-size:12px;color:#8A6463">Questions? Just reply to this email. · ' . htmlspecialchars($host) . '</p></div></body></html>';
+    $text = implode("\r\n\r\n", array_map(fn($l) => is_array($l) ? $l[0] . ":\r\n    " . $l[1] : preg_replace('/^(# |\[box\])/', '', $l), $lines)) . "\r\n\r\n$brand · $host";
+    $html = mail_html($lines);
     $b = 'b' . bin2hex(random_bytes(8));
     $body = "--$b\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($text))
         . "--$b\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($html)) . "--$b--";
@@ -54,6 +43,36 @@ function mail_send(string $to, string $subject, array $lines, string $kind, ?int
             ->execute([$inviteId, $kind, $to, mb_substr($subject, 0, 200), $ok ? 1 : 0, now()]);
     } catch (Throwable $t) {}
     return (bool)$ok;
+}
+
+/** The branded HTML body for a list of lines. */
+function mail_html(array $lines): string
+{
+    $brand = setting('brand');
+    $host = preg_replace('#^https?://#', '', base_url());
+    $html = '';
+    foreach ($lines as $l) {
+        if (is_array($l)) {  // [label, url] -> a button
+            $html .= '<p style="margin:22px 0"><a href="' . htmlspecialchars($l[1]) . '" style="display:inline-block;background:#7A1F2E;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:600">' . htmlspecialchars($l[0]) . '</a></p>';
+        } else {
+            if (str_starts_with($l, '# ')) $html .= '<h1 style="margin:0 0 16px;font-family:Georgia,serif;font-weight:normal;font-size:26px;line-height:1.25;color:#3E1A20">' . htmlspecialchars(substr($l, 2)) . '</h1>';
+            elseif (str_starts_with($l, '[box]')) {  // label: value rows
+                $rows = '';
+                foreach (explode("\n", trim(substr($l, 5))) as $i => $r) {
+                    [$k, $v] = array_pad(explode(': ', $r, 2), 2, '');
+                    $rows .= $v === '' ? '<tr><td colspan="2" style="padding:0 0 8px;font-weight:700;color:#7A1F2E;letter-spacing:.06em;text-transform:uppercase;font-size:12px">' . htmlspecialchars($k) . '</td></tr>'
+                        : '<tr><td style="padding:6px 12px 6px 0;color:#8A6463;border-top:1px solid #F0E2DD;white-space:nowrap">' . htmlspecialchars($k) . '</td><td style="padding:6px 0;border-top:1px solid #F0E2DD;font-weight:600;text-align:right">' . htmlspecialchars($v) . '</td></tr>';
+                }
+                $html .= '<table role="presentation" style="width:100%;border-collapse:collapse;background:#FBF3EF;border-radius:12px;margin:6px 0 18px;padding:14px 16px;display:block"><tbody style="display:table;width:100%">' . $rows . '</tbody></table>';
+            }
+            else $html .= '<p style="margin:0 0 14px">' . nl2br(htmlspecialchars($l)) . '</p>';
+        }
+    }
+    $html = '<!doctype html><html><body style="margin:0;background:#FBF3EF;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#3E1A20;font-size:15px;line-height:1.55">'
+        . '<div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 26px">'
+        . '<p style="margin:0 0 18px;font-family:Georgia,serif;font-size:20px;color:#7A1F2E">' . htmlspecialchars($brand) . '</p>' . $html
+        . '<p style="margin:26px 0 0;font-size:12px;color:#8A6463">Questions? Just reply to this email. · ' . htmlspecialchars($host) . '</p></div></body></html>';
+    return $html;
 }
 
 /** Hands one message over: through the hello@ mailbox (SMTP) when its password is saved, else PHP mail(). */
@@ -76,12 +95,13 @@ function smtp_send(string $to, string $subject, string $body, string $headers, s
     if (!$s) { $err = "connect: $str"; return false; }
     stream_set_timeout($s, 15);
     $read = function () use ($s) { $out = ''; while (($l = fgets($s, 1024)) !== false) { $out .= $l; if (strlen($l) < 4 || $l[3] === ' ') break; } return $out; };
-    $cmd = function (string $c, string $want) use ($s, $read, &$err) { if ($c !== '') fwrite($s, $c . "\r\n"); $r = $read(); if (strncmp($r, $want, strlen($want)) !== 0) { $err = trim(($c && stripos($c, 'AUTH') === false && strlen($c) < 80 ? $c : '') . ' -> ' . $r); return false; } return true; };
+    // $step names the stage in error messages; the command itself is never logged (it can hold the password)
+    $cmd = function (string $c, string $want, string $step) use ($s, $read, &$err) { if ($c !== '') fwrite($s, $c . "\r\n"); $r = $read(); if (strncmp($r, $want, strlen($want)) !== 0) { $err = $step . ': ' . trim($r); return false; } return true; };
     $domain = substr(strrchr($user, '@'), 1);
     $msg = 'Date: ' . date('r') . "\r\nTo: <$to>\r\nSubject: =?UTF-8?B?" . base64_encode($subject) . "?=\r\nMessage-ID: <" . bin2hex(random_bytes(12)) . "@$domain>\r\n" . $headers . "\r\n\r\n" . $body;
     $msg = preg_replace('/^\./m', '..', str_replace(["\r\n", "\n"], ["\n", "\r\n"], $msg));
-    $ok = $cmd('', '220') && $cmd('EHLO ' . $domain, '250') && $cmd('AUTH LOGIN', '334') && $cmd(base64_encode($user), '334') && $cmd(base64_encode($pass), '235')
-        && $cmd("MAIL FROM:<$user>", '250') && $cmd("RCPT TO:<$to>", '25') && $cmd('DATA', '354') && $cmd($msg . "\r\n.", '250');
+    $ok = $cmd('', '220', 'connect') && $cmd('EHLO ' . $domain, '250', 'hello') && $cmd('AUTH LOGIN', '334', 'login') && $cmd(base64_encode($user), '334', 'login') && $cmd(base64_encode($pass), '235', 'password')
+        && $cmd("MAIL FROM:<$user>", '250', 'sender') && $cmd("RCPT TO:<$to>", '250', 'recipient') && $cmd('DATA', '354', 'message') && $cmd($msg . "\r\n.", '250', 'message');
     @fwrite($s, "QUIT\r\n"); fclose($s);
     return $ok;
 }
@@ -132,43 +152,51 @@ function mail_template(array $inv, string $kind): ?array
     switch ($kind) {
         case 'draft_saved':
             return ["Your wedding invitation is saved: $title", [
+                "# Your invitation is saved",
                 "Hi! Your wedding invitation for $title is saved. Open it any time to add photos, venues and more functions.",
                 ['Open my invitation', $owner],
                 "Go live free for " . TRIAL_DAYS . " days, open to all your guests. After that it stays as a preview for " . PREVIEW_OPENS . " people until you keep it live for $price$offer.",
                 "This is your private link, so keep it safe."]];
         case 'draft_nudge':
             return ["Your wedding invitation is waiting, $title", [
+                "# Your invitation is waiting for you",
                 "Hi! Your invitation for $title is still waiting for you. It takes about 2 minutes to finish.",
                 ['Finish my invitation', $owner],
                 "Go live free for " . TRIAL_DAYS . " days with all your guests. No card needed."]];
         case 'trial_start':
             return ["Your wedding invitation is live: $title", [
-                "Congratulations! Your wedding invitation is live for everyone until $ends.",
+                "# You're live, $title!",
+                "Congratulations! Your wedding invitation is live for everyone until $ends. Send the link to all your guests now, on WhatsApp or anywhere.",
                 ['Share this link with your guests', $guest],
                 ['Your private page (edit, photos, RSVPs)', $owner],
                 "After that it becomes a preview that " . PREVIEW_OPENS . " more people can open. Keep it live for everyone for a whole year for $price$offer, once. Love it, or your money back in 7 days."]];
         case 'trial_reminder':
             $rs = db()->prepare('SELECT COUNT(*) n, COALESCE(SUM(CASE WHEN attending = 1 THEN guests ELSE 0 END), 0) g FROM rsvps WHERE invite_id = ?'); $rs->execute([$inv['id']]); $rs = $rs->fetch();
             $views = (int)$inv['views'];
+            if (!empty($GLOBALS['mail_preview'])) { $views = 34; $rs = ['n' => 12, 'g' => 41]; }
             $act = $views || $rs['n'] ? "Your guests are already using it: $views " . ($views === 1 ? 'open' : 'opens') . ($rs['n'] ? ", {$rs['n']} RSVP" . ($rs['n'] == 1 ? '' : 's') . " ({$rs['g']} coming)" : '') . '.' : '';
             return [($views ? "$views guests opened your invitation. " : '') . "Your free days end tomorrow", array_values(array_filter([
+                "# Your free days end tomorrow",
                 "Hi! $act",
                 "Your free days end on $ends. After that, your link becomes a preview: only " . PREVIEW_OPENS . " more people can open it, with a \"Preview\" label.",
                 "Keep it live for everyone for a whole year, through your wedding, for $price$offer, once. Same link, nothing to redo.",
                 ['Keep it live', $owner . '#plans']]))];
         case 'trial_ended':
             return ["Your invitation is now a preview: $title", [
+                "# Your free days are over",
                 "Hi! Your " . TRIAL_DAYS . " free days have ended. Your link still works as a preview: " . PREVIEW_OPENS . " more people can open it, then new guests see \"the couple is putting the finishing touches\".",
                 "Keep it live for everyone for a year for $price$offer. Same link, RSVP open, no \"Preview\" label.",
                 ['Keep it live for everyone', $owner],
                 "Love it, or your money back in 7 days."]];
         case 'preview_full':
             return ["New guests can't open your invitation yet: $title", [
+                "# Your preview is full",
                 "Hi! " . PREVIEW_OPENS . " people have opened your preview, so new guests now see \"the couple is putting the finishing touches\" instead of your invitation.",
                 "Keep it live for everyone for $price$offer and it opens for all your guests again, on the same link.",
                 ['Open it for everyone', $owner]]];
         case 'pay_abandoned':
             return ["Your payment didn't finish: $title", [
+                "# Your payment didn't finish",
                 "Hi! It looks like your payment for $title didn't go through. No money was taken.",
                 "If GPay or PhonePe didn't open, try again in Chrome, or pay with a UPI ID or card. It takes a minute.",
                 ['Finish payment', $owner . '#plans'],
@@ -178,20 +206,23 @@ function mail_template(array $inv, string $kind): ?array
             $paidOn = date('j F Y, g:i a', strtotime((string)$inv['paid_at']));
             $until = date('j F Y', strtotime((string)$inv['expires_at']));
             return ["Payment received, $title is live for everyone", [
-                "Thank you! We've received your payment. Your wedding invitation is now live for everyone, with RSVP open and no preview label.",
-                "Receipt\nAmount paid: $amt\nPaid on: $paidOn\nOrder: " . ($inv['rzp_order_id'] ?: '-') . "\nPayment ID: " . ($inv['rzp_payment_id'] ?: '-') . "\nPlan: Premium, live until $until\nSold by: " . (setting('business_name') ?: setting('brand')),
+                "# Thank you, $title!",
+                "We've received your payment. Your wedding invitation is now live for everyone, with RSVP open and no preview label.",
+                "[box]Receipt\nAmount paid: $amt\nPaid on: $paidOn\nOrder: " . ($inv['rzp_order_id'] ?: '-') . "\nPayment ID: " . ($inv['rzp_payment_id'] ?: '-') . "\nPlan: Premium, live until $until\nSold by: " . (setting('business_name') ?: setting('brand')),
                 ['Share with your guests', $guest],
                 ['Your private page (edit, RSVPs, QR for cards)', $owner],
                 "Love it, or your money back: if you're not happy, you can request a full refund from your private page within 7 days of payment."]];
         case 'refund_requested':
             return ["We've got your refund request: $title", [
+                "# We've got your request",
                 "Hi! We've received your refund request for $title. We'll process it within 1 working day and email you when it's done.",
                 "The money goes back to the account or UPI you paid from, usually in 5 to 7 working days after we process it.",
                 "Changed your mind? Just reply to this email."]];
         case 'refund_done':
             $rf = db()->prepare("SELECT amount FROM refunds WHERE invite_id = ? AND status = 'refunded' ORDER BY id DESC LIMIT 1"); $rf->execute([$inv['id']]);
-            $ra = '₹' . number_format(((int)$rf->fetchColumn()) / 100);
+            $ra = '₹' . number_format(((int)(!empty($GLOBALS['mail_preview']) ? $inv['amount'] : $rf->fetchColumn())) / 100);
             return ["Your refund of $ra is on its way", [
+                "# Your refund is on its way",
                 "Hi! We've refunded $ra for $title. It should reach the account or UPI you paid from within 5 to 7 working days.",
                 "Your link now works as a preview. If you'd like to use it again later, you can keep it live from your private page any time.",
                 "Thank you for trying " . setting('brand') . ". If anything could have been better, just reply and tell us."]];
@@ -199,11 +230,12 @@ function mail_template(array $inv, string $kind): ?array
             $st = db()->prepare("SELECT name, attending, guests FROM rsvps WHERE invite_id = ? AND created_at > ? ORDER BY id");
             $since = db()->prepare("SELECT MAX(created_at) FROM mail_log WHERE invite_id = ? AND kind = 'rsvp_digest'"); $since->execute([$inv['id']]);
             $st->execute([$inv['id'], (string)($since->fetchColumn() ?: '1970-01-01')]);
-            $new = $st->fetchAll();
+            $new = !empty($GLOBALS['mail_preview']) ? [['name' => 'Anitha Joseph', 'attending' => 1, 'guests' => 4], ['name' => 'Rahul Menon', 'attending' => 1, 'guests' => 2], ['name' => 'Fathima', 'attending' => 0, 'guests' => 0]] : $st->fetchAll();
             if (!$new) return null;
             $coming = array_sum(array_map(fn($r) => $r['attending'] ? (int)$r['guests'] : 0, $new));
             $list = implode("\n", array_map(fn($r) => '• ' . $r['name'] . ': ' . ($r['attending'] ? 'coming, ' . (int)$r['guests'] : "can't come"), array_slice($new, 0, 25)));
             return [count($new) . ' new ' . (count($new) === 1 ? 'reply' : 'replies') . " to your invitation ($coming coming)", [
+                "# New replies are in",
                 "Hi! New replies to your wedding invitation:", $list . (count($new) > 25 ? "\n…and " . (count($new) - 25) . ' more' : ''),
                 ['See all replies and headcount', $owner]]];
     }
