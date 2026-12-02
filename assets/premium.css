@@ -495,3 +495,10 @@ body.quick-start .steps-nav { display: none; }
   .owner.ow-draft > .intro { order: 0; } .owner.ow-draft > .fam-card { order: 1; } .owner.ow-draft > section:not(.intro):not(.fam-card) { order: 3; }
 }
 .fam-form .trial-ph input { padding: 13px 14px; font-size: 1rem; }
+.pv-meter { margin: 4px 0 16px; }
+.pv-bar { height: 8px; border-radius: 99px; background: #F1E6E3; overflow: hidden; }
+.pv-bar i { display: block; height: 100%; border-radius: 99px; background: var(--wine); }
+.pv-meter p { margin: 6px 0 0; font-size: .9rem; color: var(--ink-2); }
+.pv-meter.full .pv-bar i { background: #C62828; }
+.pv-meter.full strong { color: #C62828; }
+.pay-list b { color: var(--ink); }

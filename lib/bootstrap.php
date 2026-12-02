@@ -249,6 +249,7 @@ function db(): PDO
     if (!in_array('ref_used', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN ref_used INTEGER NOT NULL DEFAULT 0');
     if (!in_array('trial', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN trial INTEGER NOT NULL DEFAULT 0');
     if (!in_array('preview_at', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN preview_at TEXT');
+    if (!in_array('preview_opens', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN preview_opens INTEGER NOT NULL DEFAULT 0');
     if (!in_array('link_mails', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN link_mails INTEGER NOT NULL DEFAULT 0');
     if (!in_array('link_mailed_at', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN link_mailed_at TEXT');
     if (!in_array('trial_ip', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN trial_ip TEXT');
@@ -591,6 +592,8 @@ function apply_payment_inner(array $inv, string $target, int $amountPaise, ?stri
 }
 
 const TRIAL_DAYS = 3;
+/** How many different people can open a free family preview link. After that, new visitors see "being updated". */
+const PREVIEW_OPENS = 10;
 /** Publishes a draft on a free Premium trial for TRIAL_DAYS days. */
 function start_trial(array $inv): void
 {

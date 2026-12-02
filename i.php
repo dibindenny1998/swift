@@ -22,6 +22,25 @@ if (!$canShow) {
     exit;
 }
 
+// family preview: up to PREVIEW_OPENS different people (one cookie each, so the same person can come back). Link previews and the couple don't count.
+if ($family && !$own && !is_bot()) {
+    $ck = 'wlpv' . (int)$inv['id'];
+    if (empty($_COOKIE[$ck])) {
+        if ((int)$inv['preview_opens'] >= PREVIEW_OPENS) {
+            $dd = invite_data($inv); $first = sorted_events($dd)[0] ?? null;
+            site_head(invite_title($dd) . ': invitation coming soon');
+            echo '<body class="pv-full"><main class="wrap legal" style="text-align:center;padding-top:80px;max-width:520px">'
+                . '<p style="letter-spacing:.2em;text-transform:uppercase;font-size:.75rem;color:#8a6463;margin:0">The wedding of</p>'
+                . '<h1 style="margin:10px 0 6px">' . e(invite_title($dd)) . '</h1>'
+                . ($first && $first['date'] ? '<p style="font-size:1.1rem;margin:0 0 26px">' . e(date('l, j F Y', strtotime($first['date']))) . '</p>' : '')
+                . '<p style="margin:0 auto;max-width:30em">The couple is putting the finishing touches on their invitation. Please check back soon.</p>'
+                . '</main></body></html>';
+            exit;
+        }
+        db()->prepare('UPDATE invites SET preview_opens = preview_opens + 1 WHERE id = ?')->execute([$inv['id']]);
+        setcookie($ck, '1', ['expires' => time() + 86400 * 365, 'path' => '/i/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => true, 'samesite' => 'Lax']);
+    }
+}
 if (!is_bot() && !$own) {
     try { db()->prepare('UPDATE invites SET views = views + 1 WHERE id = ?')->execute([$inv['id']]); } catch (Throwable $t) {}
 }

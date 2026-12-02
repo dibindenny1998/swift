@@ -1364,7 +1364,7 @@
     var sampleOnly = PHOTO_LED[v.theme] && mode !== 'editor' && mode !== 'demo';
     if (sampleOnly) v.bg = '';
     var bgStyle = v.bg ? ' style="--bgimg:url(&quot;' + esc(v.bg).replace(/[()]/g, '') + '&quot;)"' : '';
-    var html = '<div class="wl' + (v.bg ? ' has-bg' : '') + '" data-theme="' + v.theme + '" data-plan="' + v.plan + '" data-mode="' + mode + '" data-rv="' + (REVEAL[v.theme] || 'rise') + '"' + (ANIM[v.theme] ? ' data-anim="' + ANIM[v.theme] + '"' : '') + bgStyle + '>' + DEFS + (v.family ? '<div class="wl-fam-rib" role="note"><b>Family preview</b><span>' + esc(v.p1) + ' &amp; ' + esc(v.p2) + ' will send the final invitation soon</span></div>' : '');
+    var html = '<div class="wl' + (v.bg ? ' has-bg' : '') + '" data-theme="' + v.theme + '" data-plan="' + v.plan + '" data-mode="' + mode + '" data-rv="' + (REVEAL[v.theme] || 'rise') + '"' + (ANIM[v.theme] ? ' data-anim="' + ANIM[v.theme] + '"' : '') + bgStyle + '>' + DEFS + (v.family ? '<div class="wl-fam-rib" role="note"><b>Preview</b><span>Not the final invitation</span></div>' : '');
 
     if (showCover) {
       if (v.theme === 'seal') html += '<div class="wl-cover wl-cover-env" role="dialog" aria-label="Invitation"><div class="wl-door l"></div><div class="wl-door r"></div>' +

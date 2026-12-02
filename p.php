@@ -90,10 +90,12 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
     </form>
     <?php else: ?>
     <h2>Your family preview link</h2>
-    <p class="lead">Send it to your parents and family. They see your invitation with a small "Family preview" ribbon. RSVP opens when you send it to all your guests.</p>
+    <?php $po = min(PREVIEW_OPENS, (int)$inv['preview_opens']); $full = $po >= PREVIEW_OPENS; ?>
+    <p class="lead">Send it to your parents and close family. <b>Up to <?= PREVIEW_OPENS ?> people</b> can open your free preview. After that, new people see "the couple is putting the finishing touches".</p>
+    <div class="pv-meter<?= $full ? ' full' : '' ?>"><div class="pv-bar"><i style="width:<?= round($po / PREVIEW_OPENS * 100) ?>%"></i></div>
+      <p><b><?= $po ?> of <?= PREVIEW_OPENS ?></b> free opens used<?= $full ? '. <strong>Your preview is full.</strong> Send it to all your guests to open it for everyone.' : '' ?></p></div>
     <div class="linkbox"><input id="link" value="<?= e($live) ?>" readonly aria-label="Your family preview link"><button type="button" class="btn small" id="copy">Copy</button></div>
     <a class="btn wa-btn" href="https://wa.me/?text=<?= rawurlencode("Here is a first look at our wedding invitation. Tell us what you think!\n" . $live) ?>" target="_blank" rel="noopener">Share with family on WhatsApp</a>
-    <?php if ((int)$inv['views'] > 0): ?><p class="trial-act"><b><?= (int)$inv['views'] ?></b> <?= (int)$inv['views'] === 1 ? 'open' : 'opens' ?> by your family so far</p><?php endif; ?>
     <a class="linkbtn fam-self" href="https://wa.me/91<?= e($inv['phone']) ?>?text=<?= rawurlencode("Our wedding invitation ($names)\nFamily preview: $live\nMy private edit page (keep safe): $ownerUrl") ?>" target="_blank" rel="noopener">Send the links to my WhatsApp again</a>
     <?php endif; ?>
   </section>
@@ -151,10 +153,12 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
     <p class="pay-price"><?= premium_price_html($pp) ?> <small>once</small></p>
     <?php if (offer_active()): ?><p class="trial-offer">Early couple price until <?= date('j M', offer_end()) ?></p><?php endif; ?>
     <ul class="pay-list">
-      <li><?= $tick ?>No "Family preview" ribbon: your real invitation</li>
-      <li><?= $tick ?>RSVP for every function, with a headcount for each</li>
-      <li><?= $tick ?>Live for a whole year, through your wedding</li>
-      <li><?= $tick ?>15 photos, your video, music and a gift list</li>
+      <li><?= $tick ?><span><b>Unlimited guests.</b> Send it to every WhatsApp group</span></li>
+      <li><?= $tick ?><span><b>No "Preview" label.</b> Your real invitation</span></li>
+      <li><?= $tick ?><span><b>Change times or venues anytime.</b> Everyone sees it on the same link, no reprinting</span></li>
+      <li><?= $tick ?><span><b>QR code for your printed card</b>, for elders who love a card</span></li>
+      <li><?= $tick ?><span><b>Live for a year.</b> Add your wedding photos after, for family abroad</span></li>
+      <li><?= $tick ?><span>RSVP and headcount for each function, if you want it</span></li>
     </ul>
     <input type="radio" name="plan" value="premium" checked hidden>
     <?php if ($offFriend || $offCredit): ?><p class="ref-applied">🎁 <?= $offFriend ? '₹' . $offFriend . ' friend discount' : '' ?><?= $offFriend && $offCredit ? ' + ' : '' ?><?= $offCredit ? '₹' . $offCredit . ' referral credit' : '' ?> applied</p><?php endif; ?>
@@ -177,8 +181,8 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
     <div class="trial-box<?= $isExp ? ' ended' : '' ?>">
       <b><?= $isExp ? 'Your free trial has ended' : 'Free trial' ?></b>
       <?php $hrsLeft = max(0, (int)ceil((strtotime($exp) - time()) / 3600)); $act = []; if ((int)$inv['views'] > 0) $act[] = '<b>' . (int)$inv['views'] . '</b> ' . ((int)$inv['views'] === 1 ? 'open' : 'opens') . ' by your guests'; if (count($rsvps)) $act[] = '<b>' . count($rsvps) . '</b> RSVP' . (count($rsvps) === 1 ? '' : 's') . ($coming ? ' (' . $coming . ' coming)' : ''); ?>
-      <?php if ($act): ?><p class="trial-act"><?= implode(' · ', $act) ?><br><?= $isExp ? 'Guests now see a family preview with RSVP closed.' : 'Your guests are already using it.' ?></p><?php endif; ?>
-      <span><?= $isExp ? 'Your link still opens as a family preview, with a ribbon and RSVP closed. Pay once and it becomes your real invitation again, for a year.' : ($hrsLeft <= 30 ? 'It pauses in ' . ($hrsLeft <= 1 ? 'less than an hour' : $hrsLeft . ' hours') . ' (' . date('j F, g:i a', strtotime($exp)) . ').' : 'Live until ' . date('j F, g:i a', strtotime($exp)) . '.') . ' Pay once to keep it live for a whole year.' ?></span>
+      <?php if ($act): ?><p class="trial-act"><?= implode(' · ', $act) ?><br><?= $isExp ? 'New guests now see "finishing touches" instead of your invitation.' : 'Your guests are already using it.' ?></p><?php endif; ?>
+      <span><?= $isExp ? 'Your link is now a preview: only ' . PREVIEW_OPENS . ' people can open it, with a "Preview" label. New guests see "the couple is putting the finishing touches". Pay once and it opens for everyone again, for a year.' : ($hrsLeft <= 30 ? 'It pauses in ' . ($hrsLeft <= 1 ? 'less than an hour' : $hrsLeft . ' hours') . ' (' . date('j F, g:i a', strtotime($exp)) . ').' : 'Live until ' . date('j F, g:i a', strtotime($exp)) . '.') . ' Pay once to keep it live for a whole year.' ?></span>
       <button type="button" class="btn pay-btn js-up" data-plan="premium">Keep it live for a year: ₹<?= (int)($upgrades['premium'] ?? $pp) ?></button>
       <?php if (offer_active()): ?><p class="trial-offer">Early couple price until <?= date('j M', offer_end()) ?>: <s>₹<?= regular_price('premium') ?></s> ₹<?= offer_price() ?></p><?php endif; ?>
       <p class="guar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l6 3v5c0 4-3 7-6 8-3-1-6-4-6-8V5l6-3z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 10l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span><b>Love it, or your money back</b> within 7 days. No questions.</span></p>
