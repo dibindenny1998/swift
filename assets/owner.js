@@ -96,18 +96,18 @@
     post('/api.php?a=preview_link', { t: C.t, phone: phone }).then(function (r) {
       if (!r.ok) { go.disabled = false; go.innerHTML = label; ferr.textContent = r.error || 'Could not get your link. Try again.'; return; }
       if (r.eid) try { fbq('track', 'StartTrial', { value: C.prices.premium, currency: 'INR', predicted_ltv: C.prices.premium }, { eventID: r.eid }); } catch (x) {}
-      var msg = 'Our wedding invitation (' + names + ')\nFamily preview to share: ' + r.link + '\nMy private edit page, keep it safe: ' + r.owner;
+      var msg = 'Our wedding invitation (' + names + ')\nLink to share with guests: ' + r.link + '\nMy private edit page, keep it safe: ' + r.owner;
       try { sessionStorage.setItem('wl_fam_wa', 'https://wa.me/91' + r.phone + '?text=' + encodeURIComponent(msg)); } catch (x) {}
-      location.href = location.pathname + '?fam=1#fam';
+      location.href = location.pathname + (r.trial ? '?published=1&fam=1' : '?fam=1#fam');
     }).catch(function () { go.disabled = false; go.innerHTML = label; ferr.textContent = 'No connection. Try again.'; });
   });
   // after unlocking: offer to save the links in their own WhatsApp chat
   if (/[?&]fam=1/.test(location.search)) {
     var waSelf = null; try { waSelf = sessionStorage.getItem('wl_fam_wa'); sessionStorage.removeItem('wl_fam_wa'); } catch (x) {}
-    var fc = document.getElementById('fam');
+    var fc = document.getElementById('fam') || document.querySelector('.trial-box') || document.querySelector('.intro');
     if (fc && waSelf) {
       var tip = document.createElement('div'); tip.className = 'fam-ok';
-      tip.innerHTML = '<b>Your preview link is ready.</b><span>Save it in your WhatsApp so you can always come back.</span><a class="btn" href="' + waSelf + '" target="_blank" rel="noopener">Save in my WhatsApp</a>';
+      tip.innerHTML = '<b>Your invitation is ready.</b><span>Save your links in your WhatsApp so you can always come back.</span><a class="btn" href="' + waSelf + '" target="_blank" rel="noopener">Save in my WhatsApp</a>';
       fc.insertBefore(tip, fc.firstChild);
     }
     if (fc) setTimeout(function () { fc.scrollIntoView({ block: 'start' }); }, 300);

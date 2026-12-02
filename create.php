@@ -69,7 +69,7 @@ site_head(($editing ? 'Edit your invite' : 'Make your wedding website free') . '
     </section>
 
     <section class="panel" data-step="1" hidden>
-      <?php if (!$editing): ?><ol class="journey" aria-label="Your progress"><li class="on"><b>1</b>Your details</li><li class=""><b>2</b>Show family</li><li class=""><b>3</b>Send to guests</li></ol><?php endif; ?>
+      <?php if (!$editing): ?><ol class="journey" aria-label="Your progress"><li class="on"><b>1</b>Your details</li><li class=""><b>2</b>Free 3 days</li><li class=""><b>3</b>Keep it live</li></ol><?php endif; ?>
       <h1>Who is getting married?</h1>
       <p class="lead"><?= $editing ? 'Names appear in the order you type them. Write in any language.' : 'Just your names and the date. Your website is ready in seconds, and you can add the rest later.' ?></p>
       <div class="row2">
@@ -94,7 +94,7 @@ site_head(($editing ? 'Edit your invite' : 'Make your wedding website free') . '
       <?php if ($editing): ?>
       <div class="nav-btns"><button type="button" class="btn js-next">Next: events</button><button type="button" class="btn alt js-back">Back</button></div>
       <?php else: ?>
-      <p class="quick-next">Next you'll see your invitation. Show it to your family free, then send it to guests.</p><div class="nav-btns quick-btns"><button type="button" class="btn js-quick">See my website</button><button type="button" class="btn alt js-next">Add venue, photos and more</button></div>
+      <p class="quick-next">Next you'll see your invitation. Go live free for 3 days when you're happy.</p><div class="nav-btns quick-btns"><button type="button" class="btn js-quick">See my website</button><button type="button" class="btn alt js-next">Add venue, photos and more</button></div>
       <p class="note quick-note">Free to preview. Nothing is shared until you publish.</p>
       <?php endif; ?>
     </section>

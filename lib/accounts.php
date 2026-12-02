@@ -101,7 +101,7 @@ function send_owner_link(string $email, array $inv): bool
     $subject = "Your wedding website: $title";
     $body = "Hi!\r\n\r\nHere is your wedding website on $brand. Open it any time to edit it, preview it and publish it:\r\n\r\n    $link\r\n\r\n"
         . "This is your private link, so keep it safe and don't forward it. When you publish, you get a separate link to share with guests.\r\n\r\n"
-        . "Send a free family preview to your parents any time. When you're ready, send it to all your guests from the same page.\r\n\r\n"
+        . "Go live free for 3 days with everyone. After that it stays as a preview for 10 people until you keep it live, from the same page.\r\n\r\n"
         . "Any questions? Just reply to this email.\r\n\r\n$brand · $host";
     $headers = "From: $brand <$from>\r\nReply-To: " . (setting('support_email') ?: $from) . "\r\nContent-Type: text/plain; charset=UTF-8";
     return @mail($email, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers, '-f' . $from);

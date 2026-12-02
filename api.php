@@ -457,12 +457,24 @@ try {
         $st->execute([client_ip(), date('Y-m-d H:i:s', time() - 86400)]);
         if ((int)$st->fetchColumn() >= 12) json_out(['ok' => false, 'error' => 'Too many previews from this connection today. Try again tomorrow.'], 429);
         $first = empty($inv['preview_at']);
+        // the first 3 days are fully open (a free trial), then it becomes a family preview for PREVIEW_OPENS people.
+        // fair use: 3 trials per number, 5 per connection a day. Past that, it starts as a family preview straight away.
+        $st = db()->prepare('SELECT COUNT(*) FROM invites WHERE trial_started_at IS NOT NULL AND phone = ? AND id != ?');
+        $st->execute([$phone, $inv['id']]); $byPhone = (int)$st->fetchColumn();
+        $st = db()->prepare('SELECT COUNT(*) FROM invites WHERE trial_ip = ? AND trial_started_at > ?');
+        $st->execute([client_ip(), date('Y-m-d H:i:s', time() - 86400)]); $byIp = (int)$st->fetchColumn();
+        $trial = $inv['status'] !== 'paid' && empty($inv['trial_started_at']) && $byPhone < 3 && $byIp < 5;
         db()->prepare('UPDATE invites SET phone = ?, preview_at = COALESCE(preview_at, ?), trial_ip = COALESCE(trial_ip, ?), updated_at = ? WHERE id = ?')->execute([$phone, now(), client_ip(), now(), $inv['id']]);
+        if ($trial) {
+            db()->prepare('UPDATE invites SET trial_started_at = ? WHERE id = ?')->execute([now(), $inv['id']]);
+            start_trial(find_invite('id', (string)$inv['id']) ?: $inv);
+        }
         attach_to_user('invites', (int)$inv['id']);
         $now = find_invite('id', (string)$inv['id']) ?: $inv;
+        if ($trial && !empty($now['email'])) send_trial_mail($now['email'], $now, 'start');
         $eid = 'trial_' . $inv['id'];
         if ($first) capi_send($now, 'StartTrial', ['currency' => 'INR', 'value' => price('premium'), 'predicted_ltv' => price('premium')], $eid);
-        json_out(['ok' => true, 'eid' => $first ? $eid : '', 'link' => base_url() . '/i/' . $inv['slug'], 'owner' => base_url() . '/p/' . $inv['token'], 'phone' => $phone]);
+        json_out(['ok' => true, 'trial' => $trial, 'days' => TRIAL_DAYS, 'eid' => $first ? $eid : '', 'link' => base_url() . '/i/' . $inv['slug'], 'owner' => base_url() . '/p/' . $inv['token'], 'phone' => $phone]);
     }
 
     case 'start_trial': {

@@ -71,7 +71,7 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
 <?php if (!$paid): ?>
   <?php $hasPreview = !empty($inv['preview_at']); $ownView = $live . '?k=' . $inv['token']; ?>
   <section class="card intro">
-    <ol class="journey" aria-label="Your progress"><li class="done"><b>1</b>Your details</li><li class="<?= $hasPreview ? 'done' : 'on' ?>"><b>2</b>Show family</li><li class="<?= $hasPreview ? 'on' : '' ?>"><b>3</b>Send to guests</li></ol>
+    <ol class="journey" aria-label="Your progress"><li class="done"><b>1</b>Your details</li><li class="<?= $hasPreview ? 'done' : 'on' ?>"><b>2</b>Free 3 days</li><li class="<?= $hasPreview ? 'on' : '' ?>"><b>3</b>Keep it live</li></ol>
     <h1>Here is your invite, <?= e($names) ?>.</h1>
     <p class="lead">This is exactly how your guests will open it on WhatsApp.</p>
     <a class="btn open-full" href="<?= e($ownView) ?>" target="_blank" rel="noopener"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg>Open it full screen</a>
@@ -79,12 +79,12 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
 
   <section class="card fam-card" id="fam">
     <?php if (!$hasPreview): ?>
-    <h2>Show it to your family, free</h2>
-    <p class="lead">Get your private preview link on WhatsApp and send it to your parents and family. <b>Free, with no deadline.</b> Come back to edit it any time from the same message.</p>
+    <h2>Go live free for <?= TRIAL_DAYS ?> days</h2>
+    <p class="lead">Get your invitation link on WhatsApp and send it to everyone. <b>Free for <?= TRIAL_DAYS ?> days, open to all your guests.</b> After that it stays as a preview that <?= PREVIEW_OPENS ?> more people can open, until you keep it live.</p>
     <form class="fam-form" id="fam-form" novalidate>
       <label class="trial-lbl" for="fam-phone">Your WhatsApp number</label>
       <div class="trial-ph"><span>+91</span><input id="fam-phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="10-digit mobile number" value="<?= e($inv['phone'] ?? '') ?>"></div>
-      <button class="btn" id="fam-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z" fill="currentColor"/></svg>Send me my preview link</button>
+      <button class="btn" id="fam-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z" fill="currentColor"/></svg>Get my link on WhatsApp</button>
       <p class="err" id="fam-err" role="alert"></p>
       <p class="trial-note">No payment. We only message you about your invite, never your guests.</p>
     </form>
@@ -179,10 +179,11 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
     <?php $exp = invite_expiry($inv); $isExp = invite_expired($inv); ?>
     <?php if (!empty($inv['trial'])): ?>
     <div class="trial-box<?= $isExp ? ' ended' : '' ?>">
-      <b><?= $isExp ? 'Your free trial has ended' : 'Free trial' ?></b>
+      <b><?= $isExp ? 'Your free ' . TRIAL_DAYS . ' days have ended' : 'Free for ' . TRIAL_DAYS . ' days: open to everyone' ?></b>
+      <?php if ($isExp): $po = min(PREVIEW_OPENS, (int)$inv['preview_opens']); ?><div class="pv-meter<?= $po >= PREVIEW_OPENS ? ' full' : '' ?>"><div class="pv-bar"><i style="width:<?= round($po / PREVIEW_OPENS * 100) ?>%"></i></div><p><b><?= $po ?> of <?= PREVIEW_OPENS ?></b> preview opens used<?= $po >= PREVIEW_OPENS ? '. <strong>New guests now see "finishing touches".</strong>' : '' ?></p></div><?php endif; ?>
       <?php $hrsLeft = max(0, (int)ceil((strtotime($exp) - time()) / 3600)); $act = []; if ((int)$inv['views'] > 0) $act[] = '<b>' . (int)$inv['views'] . '</b> ' . ((int)$inv['views'] === 1 ? 'open' : 'opens') . ' by your guests'; if (count($rsvps)) $act[] = '<b>' . count($rsvps) . '</b> RSVP' . (count($rsvps) === 1 ? '' : 's') . ($coming ? ' (' . $coming . ' coming)' : ''); ?>
       <?php if ($act): ?><p class="trial-act"><?= implode(' · ', $act) ?><br><?= $isExp ? 'New guests now see "finishing touches" instead of your invitation.' : 'Your guests are already using it.' ?></p><?php endif; ?>
-      <span><?= $isExp ? 'Your link is now a preview: only ' . PREVIEW_OPENS . ' people can open it, with a "Preview" label. New guests see "the couple is putting the finishing touches". Pay once and it opens for everyone again, for a year.' : ($hrsLeft <= 30 ? 'It pauses in ' . ($hrsLeft <= 1 ? 'less than an hour' : $hrsLeft . ' hours') . ' (' . date('j F, g:i a', strtotime($exp)) . ').' : 'Live until ' . date('j F, g:i a', strtotime($exp)) . '.') . ' Pay once to keep it live for a whole year.' ?></span>
+      <span><?= $isExp ? 'Your link is now a preview: only ' . PREVIEW_OPENS . ' people can open it, with a "Preview" label. New guests see "the couple is putting the finishing touches". Pay once and it opens for everyone again, for a year.' : ($hrsLeft <= 30 ? 'It pauses in ' . ($hrsLeft <= 1 ? 'less than an hour' : $hrsLeft . ' hours') . ' (' . date('j F, g:i a', strtotime($exp)) . ').' : 'Live for everyone until ' . date('j F, g:i a', strtotime($exp)) . '.') . ' After that, only ' . PREVIEW_OPENS . ' more people can open it, with a "Preview" label. Pay once to keep it open to everyone for a whole year.' ?></span>
       <button type="button" class="btn pay-btn js-up" data-plan="premium">Keep it live for a year: ₹<?= (int)($upgrades['premium'] ?? $pp) ?></button>
       <?php if (offer_active()): ?><p class="trial-offer">Early couple price until <?= date('j M', offer_end()) ?>: <s>₹<?= regular_price('premium') ?></s> ₹<?= offer_price() ?></p><?php endif; ?>
       <p class="guar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l6 3v5c0 4-3 7-6 8-3-1-6-4-6-8V5l6-3z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 10l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span><b>Love it, or your money back</b> within 7 days. No questions.</span></p>
@@ -288,7 +289,7 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
     <div class="phone"><iframe id="pv" src="/frame.php" title="Your invite"></iframe></div>
   </aside>
 </main>
-<?php if (!$paid): ?><div class="mobile-pay"><?php if (empty($inv['preview_at'])): ?><a class="btn" href="#fam" id="m-pay" data-to="fam">Show it to family, free</a><?php else: ?><a class="btn" href="#plans" id="m-pay" data-to="plans">Send to all guests: ₹<?= $pp ?></a><?php endif; ?></div><?php endif; ?>
+<?php if (!$paid): ?><div class="mobile-pay"><?php if (empty($inv['preview_at'])): ?><a class="btn" href="#fam" id="m-pay" data-to="fam">Go live free for <?= TRIAL_DAYS ?> days</a><?php else: ?><a class="btn" href="#plans" id="m-pay" data-to="plans">Send to all guests: ₹<?= $pp ?></a><?php endif; ?></div><?php endif; ?>
 <?php if (!empty($_GET['saved'])): ?><div class="toast" role="status" id="toast">Changes saved</div><?php endif; ?>
 
 <?php if ($paid && $inv['plan'] !== 'premium'): $upP = $upgrades['premium'] ?? null; $upS = $upgrades['standard'] ?? null; ?>

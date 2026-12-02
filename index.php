@@ -51,7 +51,7 @@ site_head('Create Your Wedding Website: One Link for Every Guest | ' . $brand,
           <a class="x-link" href="/sample" target="_blank" rel="noopener">See a live wedding site</a>
         </div>
         <ul class="x-proof" data-enter>
-          <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Free family preview</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>No card needed</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Opens from WhatsApp</li>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Live free for 3 days</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>No card needed</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Opens from WhatsApp</li>
         </ul>
         <div class="x-try" data-enter>
           <p class="x-try-label">Try it with your names</p>
@@ -110,8 +110,8 @@ site_head('Create Your Wedding Website: One Link for Every Guest | ' . $brand,
       <div class="sec-head"><h2>Simple plans, paid once</h2><p>Build and preview free. Pay only when you want more.</p></div>
       <div class="mini-plans" id="mini-plans">
         <a class="mp" href="/designs">
-          <span class="mp-name">Family preview</span><b class="mp-price">₹0 <small>free</small></b>
-          <ul><li>Any design, all your functions</li><li>A private link for your family</li><li>No deadline</li><li class="no">"Family preview" ribbon, RSVP closed</li></ul>
+          <span class="mp-name">Free trial</span><b class="mp-price">₹0 <small>free</small></b>
+          <ul><li>Any design, all your functions</li><li>Open to everyone for 3 days</li><li>Then a preview for 10 people</li><li class="no">"Preview" label after 3 days</li></ul>
           <span class="mp-go">Start free</span>
         </a>
         <a class="mp pop" href="/designs" data-start>
