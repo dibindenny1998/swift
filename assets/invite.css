@@ -1538,8 +1538,8 @@
 .rw-tear { position: absolute; left: 0; right: 0; top: -1px; height: 22px; background: #FFFBF8; -webkit-mask: radial-gradient(12px 9px at 50% 100%, transparent 98%, #000) 0 0 / 22px 22px repeat-x; mask: radial-gradient(12px 9px at 50% 100%, transparent 98%, #000) 0 0 / 22px 22px repeat-x; transform: translateY(-21px); }
 .rw-inv-roses { position: absolute; top: -10px; width: 44%; max-width: 210px; pointer-events: none; }
 .rw-inv-roses.l { left: -18px; } .rw-inv-roses.r { right: -18px; transform: scaleX(-1); }
-.rw-photo { margin: 40px auto 26px; width: 220px; padding: 8px; background: #fff; border-radius: 120px 120px 8px 8px; box-shadow: 0 0 0 1px rgba(176,138,78,.5), 0 18px 30px -18px rgba(90,15,30,.4); }
-.rw-photo img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 112px 112px 4px 4px; }
+.rw-photo { margin: 40px auto 26px; width: 220px; padding: 8px; background: #fff; border-radius: 8px; box-shadow: 0 0 0 1px rgba(176,138,78,.5), 0 18px 30px -18px rgba(90,15,30,.4); }
+.rw-photo img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px; }
 .rw-inv-names { margin: 40px 0 0; font-family: 'Pinyon Script', cursive; font-size: 2.4rem; line-height: 1.1; color: #7A1F2E; }
 .rw-photo + .rw-inv-names { margin-top: 0; }
 .rw-inv-names i { font-style: normal; font-size: .6em; color: var(--acc2); }
@@ -1561,7 +1561,7 @@
 /* 4. couple + story */
 .rw-couple, .rw-story, .rw-notes, .rw-dress, .rw-venue, .wl[data-theme=rosewood] .wl-rsvp, .wl[data-theme=rosewood] .wl-gal, .wl[data-theme=rosewood] .wl-video { padding: 60px 28px !important; text-align: center; }
 .rw-cp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-.rw-cp-ph { width: 120px; height: 150px; margin: 0 auto 12px; border-radius: 70px 70px 6px 6px; overflow: hidden; box-shadow: 0 0 0 1px rgba(176,138,78,.55), 0 0 0 6px #fff, 0 0 0 7px rgba(176,138,78,.35); background: #F3E1DA; display: grid; place-items: center; }
+.rw-cp-ph { width: 120px; height: 150px; margin: 0 auto 12px; border-radius: 6px; overflow: hidden; box-shadow: 0 0 0 1px rgba(176,138,78,.55), 0 0 0 6px #fff, 0 0 0 7px rgba(176,138,78,.35); background: #F3E1DA; display: grid; place-items: center; }
 .rw-cp-ph img { width: 100%; height: 100%; object-fit: cover; }
 .rw-cp-ph span { font-family: 'Pinyon Script', cursive; font-size: 3rem; color: #7A1F2E; }
 .rw-cp h3 { margin: 0 0 4px; font-family: 'Pinyon Script', cursive; font-weight: 400; font-size: 1.8rem; color: #7A1F2E; }
@@ -1853,3 +1853,4 @@ img.ky-corner.l { left: 0; } img.ky-corner.r { right: 0; transform: scaleX(-1); 
 .wl-made { margin: 22px 0 0; text-align: center; opacity: .7; }
 .wl-made .wl-badge { font-size: .74rem; text-decoration: none; }
 .wl-water { pointer-events: none; }
+.wl[data-theme=rosewood] { --photo-r: 8px; }
