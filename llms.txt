@@ -1,29 +1,46 @@
 # TheWedLink
 
-> TheWedLink is an Indian website for making a free wedding website (a digital wedding invitation shared as one WhatsApp link) and a free marriage biodata. It is built for Hindu, Christian, Muslim, Sikh, Jain and Kerala weddings.
+> TheWedLink (thewedlink.in) makes digital wedding invitations for Indian couples, especially Kerala (Malayali) weddings. The couple gets one link to send on WhatsApp. When a guest taps it, the invitation opens like a real card (a wax seal or envelope animation), then shows every function with Google Maps directions, a live countdown, RSVP and photos. It replaces a video invite or a PDF e-card, and works alongside printed cards through a QR code. Made in Kerala.
 
-## Free wedding website and invitation maker
-- Couples type their names, events, venues and photos, preview the whole website free, and share one link on WhatsApp.
-- Guests get the invitation, every event with Google Maps directions, a live countdown, add-to-calendar, RSVP, a gift list and a photo gallery. Nothing to install.
-- Plans: Basic is free for 3 months (2 designs, up to 2 events); Standard is a one-time ₹199 for 6 months; Premium is a one-time ₹499 for 1 year (all designs, RSVP, gift list, 15-photo gallery guests can download, a pre-wedding or wishes video, music); Custom websites with the couple's own domain on request.
-- 26 designs, including photo-led Lumière, Journal and Vogue (the couple's photo fills the first screen), Kasavu (Kerala), Noor (Muslim), Chapel (Christian), Kesar (Sikh), Sindoor (Hindu), Wax Seal, Sage, Ink and Toile.
-- Any Indian language (Malayalam, Hindi, Tamil, Telugu, Kannada, Punjabi) and Arabic display correctly.
+## How it works
+- Pick a design, type the two names and the wedding date (venue optional). The invitation is ready in about 2 minutes. No app, no account needed.
+- Free for 3 days: the link is fully open to every guest.
+- After 3 days it becomes a preview that 10 more people can open, so the couple can still show family.
+- Keep it live for everyone for a whole year, through the wedding, with one payment. Same link, nothing to redo.
+- Money-back promise: a full refund within 7 days of payment, requested from the couple's own page.
+
+## Price (one time, no subscription)
+- Free: 3 days open to everyone, then a 10-open preview.
+- Premium: ₹999 one time for 1 year. Early couple price ₹699 until 15 December 2026.
+- Built for you: ₹1,999. Send your details on WhatsApp and the team sets it up.
+
+## What guests get
+- Every function (engagement, haldi, mehndi, wedding, nikah, reception) with date, time, venue and a Google Maps button.
+- Add to calendar, live countdown, RSVP for each function, the couple's story, up to 15 photos, a pre-wedding video, gift list and music.
+- Malayalam, English, or both on the same invitation. Other Indian languages display correctly too.
+- If a time or venue changes, the couple edits once and the same link updates for everyone.
+
+## What the couple gets
+- A private page with RSVP headcount per function, guest opens, a QR code for printed cards, and email updates (live, reminders, receipts, new RSVPs).
+
+## Designs (37)
+- Kerala: Kasavu, Kayal (backwaters), Nilavu, Mullappoo, Thamara, Gopuram, Mayil, Rosewood (wax seal on leather).
+- Muslim: Noor, Qamar. Christian: Chapel, Grace. Hindu: Sindoor, Marigold. Sikh: Kesar.
+- Photo-led: Lumière, Journal, Vogue. Others: Champagne, Monochrome, Olive, Wax Seal, Velvet, Toile, Jaipur, Mughal and more.
 
 ## Free marriage biodata maker
-- Make a marriage biodata online free and download it as an A4 PDF or JPG image for WhatsApp.
-- Pick a religion and the form shows what families expect: gotra, nakshatra, rasi and manglik for Hindu; sect, maslak and community for Muslim; denomination, parish and diocese for Christian; got and Amritdhari or Keshdhari status for Sikh; sect and diet for Jain.
-- Minimal designs in six colours, four layouts, optional photo and religious symbol.
-- Free version carries a small "Created by TheWedLink" strip; a clean copy is a one-time ₹399.
+- Make a marriage biodata online free and download it as an A4 PDF or a JPG for WhatsApp, with fields for Hindu, Muslim, Christian, Sikh, Jain and Kerala families.
 
 ## Pages
-- [Home: free wedding website maker](/)
-- [Free marriage biodata maker](/biodata)
-- [Hindu marriage biodata](/biodata/hindu)
-- [Muslim marriage biodata](/biodata/muslim)
-- [Christian marriage biodata](/biodata/christian)
-- [Sikh marriage biodata](/biodata/sikh)
-- [Jain marriage biodata](/biodata/jain)
-- [Kerala marriage biodata](/biodata/kerala)
-- [Wedding website designs](/designs)
-- [Pricing](/pricing)
-- [Custom wedding website with own domain](/custom)
+- [Home](https://thewedlink.in/)
+- [All designs with live previews](https://thewedlink.in/designs)
+- [Pricing](https://thewedlink.in/pricing)
+- [Built for you](https://thewedlink.in/custom)
+- [Sample invitation](https://thewedlink.in/sample)
+- [Blog](https://thewedlink.in/blog)
+- [Free marriage biodata maker](https://thewedlink.in/biodata)
+- [Kerala marriage biodata](https://thewedlink.in/biodata/kerala)
+
+## Contact
+- WhatsApp: +91 80862 07968
+- Email: hello@thewedlink.in
