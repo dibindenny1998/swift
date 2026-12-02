@@ -72,7 +72,7 @@ function sec_designs(int $limit = 0): void
       </div>
       <?php if (!$limit): ?><div class="dz-empty" id="dz-empty" hidden><p>No design matches that.</p><button type="button" class="btn alt" id="dz-empty-reset">Show all designs</button></div><?php endif; ?>
       <?php preview_modal(); ?>
-      <?php if ($limit): ?><p style="text-align:center;margin-top:34px"><a class="x-btn x-btn-ghost" href="/designs">See all 35 designs <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p><?php endif; ?>
+      <?php if ($limit): ?><p style="text-align:center;margin-top:34px"><a class="x-btn x-btn-ghost" href="/designs">See all <?= count(THEMES) ?> designs <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p><?php endif; ?>
     </div>
   </section>
 <?php

@@ -20,6 +20,7 @@
     seal: 'family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400',
     ink: 'family=Mrs+Saint+Delafield&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Cormorant+SC:wght@400;500',
     kayal: 'family=Parisienne&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500',
+    satin: 'family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500',
     rosewood: 'family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500',
     toile: 'family=Parisienne&family=Jost:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,500;1,500',
     champagne: 'family=Bodoni+Moda:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500',
@@ -314,6 +315,7 @@
     vogue: '<rect x="-9" y="-1.5" width="18" height="3"/>',
     sage: '<path d="M-8,4 C-2,2 2,-2 8,-4" fill="none" stroke-width="1.1"/><ellipse cx="-3" cy="0" rx="3" ry="1.4" transform="rotate(-50 -3 0)"/><ellipse cx="3" cy="-3" rx="3" ry="1.4" transform="rotate(40 3 -3)"/>',
     kayal: '<path d="M0,6 C-9,0 -6,-8 0,-3.5 C6,-8 9,0 0,6Z"/>',
+    satin: '<circle r="4"/><circle r="1.6" fill="#fff" opacity=".6"/>',
     rosewood: '<circle r="6.5"/><path d="M-3,0 A3,3 0 1 1 3,0 A3,3 0 1 1 -3,0" fill="none" stroke="#F3D9B0" stroke-width=".9"/>',
     seal: '<circle r="6.5"/><circle r="4.2" fill="none" stroke="#fff" stroke-width=".8" opacity=".6"/>',
     ink: '<path d="M0,6 C-9,0 -6,-8 0,-3.5 C6,-8 9,0 0,6Z"/>',
@@ -328,7 +330,7 @@
     reel: '<rect x="-7" y="-5" width="14" height="10" rx="1.5" fill="none" stroke-width="1.2"/><path d="M-2,-2.6 L3,0 L-2,2.6Z"/>'
   };
   function divider(theme) {
-    var c = theme === 'reel' ? '#D9B76A' : theme === 'mono' ? '#1A1A1A' : theme === 'marigold' ? '#E0700A' : theme === 'mullappoo' ? '#5D8B69' : theme === 'thamara' ? '#B5546B' : theme === 'classic' ? '#2B2B2B' : theme === 'terra' ? '#B5583A' : theme === 'olive' ? '#6B7A45' : theme === 'indigo' ? '#2E3F8F' : theme === 'blush' ? '#C27A86' : theme === 'lavender' ? '#8C78B4' : theme === 'mehndi' ? '#C9A24A' : theme === 'bloom' ? '#C27A86' : theme === 'sage' ? '#6B7A55' : theme === 'seal' ? '#A88A5E' : theme === 'rosewood' ? '#7A1F2E' : theme === 'kayal' ? '#2F5D9A' : theme === 'ink' ? '#5A2E2A' : theme === 'toile' ? '#2F4A7A' : foil(theme);
+    var c = theme === 'reel' ? '#D9B76A' : theme === 'mono' ? '#1A1A1A' : theme === 'marigold' ? '#E0700A' : theme === 'mullappoo' ? '#5D8B69' : theme === 'thamara' ? '#B5546B' : theme === 'classic' ? '#2B2B2B' : theme === 'terra' ? '#B5583A' : theme === 'olive' ? '#6B7A45' : theme === 'indigo' ? '#2E3F8F' : theme === 'blush' ? '#C27A86' : theme === 'lavender' ? '#8C78B4' : theme === 'mehndi' ? '#C9A24A' : theme === 'bloom' ? '#C27A86' : theme === 'sage' ? '#6B7A55' : theme === 'seal' ? '#A88A5E' : theme === 'rosewood' ? '#7A1F2E' : theme === 'kayal' ? '#2F5D9A' : theme === 'satin' ? '#B07A82' : theme === 'ink' ? '#5A2E2A' : theme === 'toile' ? '#2F4A7A' : foil(theme);
     return '<svg class="wl-div" viewBox="0 0 200 20" aria-hidden="true"><rect x="10" y="9.5" width="72" height="1" fill="' + c + '"/><rect x="118" y="9.5" width="72" height="1" fill="' + c + '"/>' +
       '<g fill="' + c + '" stroke="' + c + '" stroke-width="0" transform="translate(100,10)">' + (MOTIF[theme] ? '<g stroke-linecap="round">' + MOTIF[theme] + '</g><circle cx="-14" r="1.4"/><circle cx="14" r="1.4"/>' : '<path d="M0,-8 L4,0 L0,8 L-4,0Z"/><circle cx="-11" r="2"/><circle cx="11" r="2"/><circle cx="-18" r="1.2"/><circle cx="18" r="1.2"/>') + '</g></svg>';
   }
@@ -342,7 +344,7 @@
     '<radialGradient id="wlLampIn"><stop offset="0" stop-color="#FFF4C4"/><stop offset=".7" stop-color="#FFC75A"/><stop offset="1" stop-color="#E08A1E"/></radialGradient>' +
     '</defs></svg>';
 
-  var LIGHT = { terra: 1, olive: 1, indigo: 1, mono: 1, lavender: 1, mughal: 1, bloom: 1, lumiere: 1, journal: 1, vogue: 1, sage: 1, seal: 1, rosewood: 1, kayal: 1, ink: 1, toile: 1, classic: 1, blush: 1, kasavu: 1, champagne: 1, chapel: 1, jaipur: 1, gulmohar: 1, grace: 1, mullappoo: 1, thamara: 1, marigold: 1 };
+  var LIGHT = { terra: 1, olive: 1, indigo: 1, mono: 1, lavender: 1, mughal: 1, bloom: 1, lumiere: 1, journal: 1, vogue: 1, sage: 1, seal: 1, rosewood: 1, kayal: 1, satin: 1, ink: 1, toile: 1, classic: 1, blush: 1, kasavu: 1, champagne: 1, chapel: 1, jaipur: 1, gulmohar: 1, grace: 1, mullappoo: 1, thamara: 1, marigold: 1 };
   function foil(theme) { return theme === 'grace' ? 'url(#wlSilver)' : (LIGHT[theme] ? 'url(#wlFoilD)' : 'url(#wlFoil)'); }
 
   function bokeh(seed, n, w, h) {
@@ -564,7 +566,7 @@
     toile: 'butterflies', velvet: 'dust', gopuram: 'marigolds', mayil: 'feathers', qamar: 'lanterns', chapel: 'light', jaipur: 'kites', mono: 'grain',
     champagne: 'bubbles', nilavu: 'fireflies',
     kasavu: 'dust', noor: 'stars', sindoor: 'petals', kesar: 'sparkle', grace: 'light', marigold: 'marigolds', mullappoo: 'blossom', thamara: 'petals',
-    lavender: 'petals', mehndi: 'leaves', gulmohar: 'petals', reel: 'dust', rosewood: 'petals', kayal: 'blossom' };
+    lavender: 'petals', mehndi: 'leaves', gulmohar: 'petals', reel: 'dust', rosewood: 'petals', kayal: 'blossom', satin: 'petals' };
   function particles(kind) {
     if (!kind) return '';
     var r = rng(kind.length * 97), o = '<div class="wl-fx wl-fx-' + kind + '" aria-hidden="true">';
@@ -584,7 +586,7 @@
   var REVEAL = { journal: 'ink', ink: 'ink', toile: 'ink', sage: 'ink', seal: 'ink', lavender: 'ink', olive: 'ink',
     champagne: 'sweep', velvet: 'sweep', mono: 'sweep', lumiere: 'sweep', vogue: 'sweep', reel: 'sweep', indigo: 'sweep', classic: 'sweep',
     kasavu: 'bloom', sindoor: 'bloom', noor: 'bloom', gopuram: 'bloom', mughal: 'bloom', jaipur: 'bloom', kesar: 'bloom', marigold: 'bloom', nilavu: 'bloom',
-    mayil: 'bloom', qamar: 'bloom', chapel: 'bloom', mehndi: 'bloom', mullappoo: 'bloom', thamara: 'bloom', grace: 'bloom', gulmohar: 'bloom', rosewood: 'bloom', kayal: 'ink', bloom: 'bloom', blush: 'bloom', terra: 'bloom' };
+    mayil: 'bloom', qamar: 'bloom', chapel: 'bloom', mehndi: 'bloom', mullappoo: 'bloom', thamara: 'bloom', grace: 'bloom', gulmohar: 'bloom', rosewood: 'bloom', kayal: 'ink', satin: 'bloom', bloom: 'bloom', blush: 'bloom', terra: 'bloom' };
   function sprig(cls) {
     var leaves = '';
     [[30, 120, -40], [52, 98, 30], [70, 80, -35], [92, 62, 28], [110, 46, -30], [130, 32, 25], [150, 20, -20]].forEach(function (l) {
@@ -799,6 +801,7 @@
     seal: ['envelope'],
     rosewood: ['wax'],
     kayal: ['heart'],
+    satin: ['drapes'],
     ink: ['letter', 'A letter for you', 'Unfold the letter'],
     toile: ['sketch', 'Drawn by hand, for you', 'Open'],
     velvet: ['curtain', 'Tonight, a love story', 'Raise the curtain'],
@@ -868,7 +871,7 @@
     return l;
   }
   function opener(v, title, first) {
-    if (v.theme === 'seal' || v.theme === 'rosewood' || v.theme === 'kayal') return '';
+    if (v.theme === 'seal' || v.theme === 'rosewood' || v.theme === 'kayal' || v.theme === 'satin') return '';
     var o = OPENER[v.theme] || OPENER.classic, kind = o[0];
     var date = first && first.date ? '<p class="wl-cover-d">' + esc(longDate(first.date)) + '</p>' : '';
     var mono = '<div class="wl-mono"><span>' + esc(initial(v.p1)) + '</span><i>&amp;</i><span>' + esc(initial(v.p2)) + '</span></div>';
@@ -1141,6 +1144,133 @@
     root.querySelectorAll('.ky-pol-b').forEach(function (b) { b.addEventListener('click', function () { s.scrollBy({ left: (b.classList.contains('n') ? 1 : -1) * s.clientWidth * .8, behavior: 'smooth' }); }); });
   }
 
+  /* ---------- Satin: blush silk drapes part on an embroidered stage ---------- */
+  var ST = '/assets/img/st/';
+  function stImg(name, cls, lazy) { return '<img class="' + cls + '" src="' + ST + name + '.webp?v=1" alt="" aria-hidden="true"' + (lazy ? ' loading="lazy"' : '') + ' decoding="async">'; }
+  var ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+  function stCover(v, first) {
+    return '<div class="wl-cover st" role="dialog" aria-label="Invitation" data-act="450" data-out="2700">' +
+      stImg('paper', 'st-c-paper', false) + '<span class="st-c-glow" aria-hidden="true"></span>' +
+      '<div class="st-drape l">' + stImg('panel', '', false) + '<span class="st-sheen"></span></div>' +
+      '<div class="st-drape r">' + stImg('panel-r', '', false) + '<span class="st-sheen"></span></div>' +
+      stImg('cascade', 'st-c-cascade', false) + stImg('corner', 'st-c-corner l', false) + stImg('corner', 'st-c-corner r', false) +
+      '<button type="button" class="wl-open st-plaque" aria-label="Open the invitation">' + stImg('plaque', 'st-plaque-img', false) +
+        '<span class="st-plaque-t"><small>' + TB('The wedding of') + '</small><b>' + esc(v.p1) + ' <i>&amp;</i> ' + esc(v.p2) + '</b>' + (first && first.date ? '<em>' + esc(longDate(first.date)) + '</em>' : '') + '</span></button>' +
+      '<p class="st-tap">' + TB('Tap to open') + '</p></div>';
+  }
+  function stHead(title, kick) {
+    return (kick ? '<p class="st-k">' + TB(kick) + '</p>' : '') + '<h2>' + TH(title) + '</h2><span class="st-rule" aria-hidden="true"><i></i></span>';
+  }
+  function stActs(story) {
+    var s = String(story || '').trim(); if (!s) return [];
+    var paras = s.split(/\n\s*\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+    if (paras.length > 1) return [paras.slice(0, Math.ceil(paras.length / 2)).join('\n\n'), paras.slice(Math.ceil(paras.length / 2)).join('\n\n')];
+    var sent = s.match(/[^.!?]+[.!?]+["'”’]?\s*|[^.!?]+$/g) || [s];
+    if (sent.length < 2) return [s];
+    var half = Math.ceil(sent.length / 2);
+    return [sent.slice(0, half).join('').trim(), sent.slice(half).join('').trim()];
+  }
+  function stScene(name) {
+    var n = (name || '').toLowerCase();
+    return /church|matrimony|betroth|minnu|manasammatham|nuptial|chapel|basilica|forane|cathedral|engage|mass|blessing/.test(n) ? 'church' : 'reception';
+  }
+  function stPage(v, mode, photos, first, title) {
+    var h = '', dp = first && first.date ? parts(first.date) : null;
+    // 1. the stage once the drapes have parted: names under the embroidered garland
+    h += '<header class="wl-hero st-hero" data-sec="hero">' + stImg('paper', 'st-hero-bg', false) + stImg('cascade', 'st-hero-cascade', false) + particles(ANIM[v.theme]) +
+      '<div class="st-hero-in"><span class="st-mono" aria-hidden="true">' + esc(initial(v.p1)) + '<i>&amp;</i>' + esc(initial(v.p2)) + '</span>' +
+      '<p class="st-k">' + esc(v.intro) + '</p>' +
+      '<h1 class="wl-names"><span>' + esc(v.p1) + '</span><span class="wl-amp">&amp;</span><span>' + esc(v.p2) + '</span></h1>' +
+      '<p class="st-line">' + esc(v.line) + '</p>' +
+      (dp ? '<div class="st-date"><span>' + esc(DAYS[dp.wd]) + '</span><b>' + dp.d + '</b><span>' + esc(MONTHS[dp.mo] + ' ' + dp.y) + '</span></div>' : '') +
+      (first && first.venue ? '<p class="st-venue">' + esc(first.venue) + (first.time ? ' · ' + esc(time12(first.time)) : '') + '</p>' : '') +
+      '</div>' + stImg('corner', 'st-hero-corner l', false) + stImg('corner', 'st-hero-corner r', false) + '</header>';
+    // 2. countdown on a theatre ticket: admit two
+    if (first && startOf(first)) h += '<section class="wl-sec st-tix" data-sec="count" aria-label="Countdown"><div class="st-ticket"><div class="st-t-main">' +
+      '<p class="st-k">' + TB('Admit one · with love') + '</p><p class="st-t-n">' + esc(v.p1) + ' <i>&amp;</i> ' + esc(v.p2) + '</p>' +
+      '<div class="wl-cd st-cd">' + ['Days', 'Hours', 'Mins', 'Secs'].map(function (l) { return '<div><b>0</b><span>' + l + '</span></div>'; }).join('') + '</div>' +
+      '<p class="wl-cd-done" hidden>Just married. Thank you for your blessings.</p></div>' +
+      '<div class="st-t-stub">' + (dp ? '<span>' + esc(MONTHS[dp.mo].slice(0, 3)) + '</span><b>' + dp.d + '</b><span>' + dp.y + '</span>' : '<b>&#10084;</b>') + '</div></div></section>';
+    // 3. the couple in little stage frames
+    if (v.aboutP1 || v.aboutP2 || v.p1f || v.p2f) {
+      var cp = function (name, fam, about, ph) {
+        return '<article class="st-cp"><div class="st-frame"><div class="st-frame-ph">' + (ph ? '<img src="' + esc(ph) + '" alt="' + esc(name) + '" loading="lazy">' : '<span>' + esc(initial(name)) + '</span>') + '</div>' +
+          stImg('frame', 'st-frame-art', true) + '</div><h3>' + esc(name) + '</h3>' + (fam ? '<p class="st-fam">' + nl2br(fam) + '</p>' : '') + (about ? '<p>' + nl2br(about) + '</p>' : '') + '</article>';
+      };
+      h += '<section class="wl-sec st-couple" data-sec="couple">' + stHead('The couple', 'Starring') + '<div class="st-cp-grid">' + cp(v.p1, v.p1f, v.aboutP1, photos[1]) + cp(v.p2, v.p2f, v.aboutP2, photos[2]) + '</div>' +
+        (v.message ? '<p class="st-msg">' + nl2br(v.message) + '</p>' : '') + '</section>';
+    } else if (v.message) h += '<section class="wl-sec st-plain" data-sec="couple"><p class="st-msg">' + nl2br(v.message) + '</p></section>';
+    // 4. our story as a theatre programme, in acts; the last act is the wedding itself
+    var acts = stActs(v.story);
+    if (acts.length) {
+      var names = acts.length > 1 ? ['How it began', 'The question'] : ['Our story'];
+      h += '<section class="wl-sec st-story" data-sec="story"><div class="st-prog">' + stImg('corner', 'st-prog-c l', true) + stImg('corner', 'st-prog-c r', true) +
+        '<p class="st-k">' + TB('Tonight’s programme') + '</p><h2>' + TH('Our story') + '</h2><span class="st-rule" aria-hidden="true"><i></i></span><ol class="st-acts">' +
+        acts.map(function (a, i) { return '<li><p class="st-act">' + TB('Act ' + ROMAN[i]) + ' · <em>' + esc(names[i]) + '</em></p><p>' + nl2br(a) + '</p></li>'; }).join('') +
+        (first ? '<li class="st-finale"><p class="st-act">' + TB('Act ' + ROMAN[acts.length]) + ' · <em>' + TB('Happily ever after') + '</em></p><p>' + esc(v.p1) + ' &amp; ' + esc(v.p2) + ' say “I do”' +
+          (first.date ? ', ' + esc(longDate(first.date)) : '') + (first.venue ? ', at ' + esc(first.venue) : '') + '. ' + TB('You are part of this scene.') + '</p></li>' : '') +
+        '</ol></div></section>';
+    }
+    // 5. each celebration is a scene, with its own painting
+    if (v.events.length) {
+      h += '<section class="wl-sec st-events" data-sec="events">' + stHead('The celebrations', v.events.length > 1 ? v.events.length + ' scenes' : 'The scene');
+      v.events.forEach(function (ev, i) {
+        var m = mapLink(ev);
+        h += '<article class="st-scene"><figure class="st-scene-art">' + stImg(stScene((ev.name || '') + ' ' + (ev.venue || '')), '', true) + '</figure>' +
+          '<p class="st-k">' + TB('Scene ' + ROMAN[i % 10]) + '</p><h3>' + esc(ev.name || 'Wedding') + '</h3>' +
+          (ev.date ? '<p class="st-when">' + esc(longDate(ev.date)) + (ev.time ? ' · ' + esc(time12(ev.time)) : '') + '</p>' : '') +
+          (ev.venue ? '<p class="st-where">' + esc(ev.venue) + '</p>' : '') + (ev.address ? '<p class="st-addr">' + nl2br(ev.address) + '</p>' : '') +
+          '<div class="wl-ev-acts">' + (m ? '<a class="wl-btn" href="' + esc(m) + '" target="_blank" rel="noopener">' + TB('Directions') + '</a>' : '') + (ev.date ? '<a class="wl-btn ghost" href="' + esc(calLink(ev, title)) + '" target="_blank" rel="noopener">' + TB('Add to calendar') + '</a>' : '') + '</div></article>';
+      });
+      if (v.main && v.main.venue && mode !== 'editor') h += '<div class="st-map"><iframe loading="lazy" title="Map of ' + esc(v.main.venue) + '" src="https://maps.google.com/maps?q=' + encodeURIComponent([v.main.venue, v.main.address].filter(Boolean).join(', ')) + '&z=15&output=embed" referrerpolicy="no-referrer-when-downgrade"></iframe></div>';
+      h += '</section>';
+    }
+    // 6. dress code as satin swatches
+    if (v.dress || v.dressColors.length) h += '<section class="wl-sec wl-dress st-dress" data-sec="dress">' + stHead('Dress code', 'Wardrobe') + (v.dress ? '<p>' + nl2br(v.dress) + '</p>' : '') +
+      (v.dressColors.length ? '<ul class="st-sw">' + v.dressColors.map(function (c) { return '<li><i style="--c:' + (c.hex || '#EAD8CF') + '"></i>' + esc(c.name) + '</li>'; }).join('') + '</ul>' : '') + '</section>';
+    if (v.notes) h += '<section class="wl-sec st-plain" data-sec="notes">' + stHead('Good to know') + '<p>' + nl2br(v.notes) + '</p></section>';
+    h += videoHtml(v);
+    // 7. photos hung from a silk ribbon with little gold pegs
+    if (photos.length > 1) {
+      h += '<section class="wl-sec st-gal" data-sec="gallery">' + stHead('Our moments', 'Backstage') + '<p class="st-sub">' + photos.length + ' photos · tap one to view and save</p>' +
+        '<div class="st-line"><span class="st-cord" aria-hidden="true"></span><div class="st-hang">' +
+        photos.map(function (src, i) { return '<button type="button" class="wl-ph st-ph" data-i="' + i + '" style="--sw:' + ([1.6, -1.4, 1.1, -1.8, 1.3][i % 5]) + 'deg;--d:' + (i % 4) * .4 + 's" aria-label="Open photo ' + (i + 1) + '"><span class="st-peg" aria-hidden="true"></span><img src="' + esc(src) + '" alt="Photo ' + (i + 1) + '" loading="lazy"></button>'; }).join('') +
+        '</div></div><p class="st-swipe" aria-hidden="true">' + TB('Swipe') + ' &rarr;</p></section>';
+    }
+    // 8. RSVP: take your seat
+    var rs = rsvpHtml(v, mode);
+    if (rs) h += rs.replace(/<h2 class="wl-rsvp-h">[\s\S]*?<form class="wl-form"/, stImg('ribbon', 'st-rsvp-rib', true) + stHead('Take your seat', 'RSVP') +
+      '<p class="st-sub">' + TB('A seat is saved for you. Tap it to reply.') + '</p><div class="st-seats" role="group" aria-label="Choose your seat">' +
+      [0, 1, 2, 3, 4].map(function (i) { return '<button type="button" class="st-seat' + (i === 2 ? ' you' : '') + '" aria-label="Take this seat">' + stImg('seat', '', true) + (i === 2 ? '<span>' + TB('Yours') + '</span>' : '') + '</button>'; }).join('') +
+      '</div><form class="wl-form' + (mode === 'editor' ? '' : ' st-closed') + '"');
+    h += giftsHtml(v);
+    if (v.contactName || v.contactPhone) {
+      var tel = v.contactPhone.replace(/^\+?91/, '');
+      h += '<section class="wl-sec wl-contact st-plain" data-sec="contact"><p>For directions or anything else, call ' + esc(v.contactName || 'us') + '</p>' +
+        (tel ? '<div class="wl-ev-acts"><a class="wl-btn" href="tel:+91' + esc(tel) + '">Call</a><a class="wl-btn ghost" href="https://wa.me/91' + esc(tel) + '" target="_blank" rel="noopener">WhatsApp</a></div>' : '') + '</section>';
+    }
+    // 9. curtain call: the drapes close again on a thank you
+    h += '<div class="st-call" aria-hidden="true">' + stImg('paper', 'st-call-bg', true) + '<div class="st-call-in"><p class="st-k">' + TB('With love') + '</p><p class="st-call-n">' + esc(v.p1) + ' <i>&amp;</i> ' + esc(v.p2) + '</p></div>' +
+      '<div class="st-drape l">' + stImg('panel', '', true) + '</div><div class="st-drape r">' + stImg('panel-r', '', true) + '</div>' + stImg('cascade', 'st-call-cascade', true) +
+      '<div class="st-call-plaque">' + stImg('plaque', '', true) + '<span>' + TB('Thank you') + '</span></div></div>';
+    return h;
+  }
+  function stWire(root, mode) {
+    var seats = root.querySelectorAll('.st-seat');
+    seats.forEach(function (s) {
+      s.addEventListener('click', function () {
+        seats.forEach(function (o) { o.classList.remove('taken'); });
+        s.classList.add('taken'); root.querySelector('.st-seats').classList.add('chosen');
+        var f = root.querySelector('.wl-rsvp .wl-form');
+        if (f && f.classList.contains('st-closed')) { f.classList.remove('st-closed'); setTimeout(function () { var i = f.querySelector('input'); if (i) i.focus({ preventScroll: true }); }, 500); }
+      });
+    });
+    var call = root.querySelector('.st-call'); if (!call) return;
+    if (mode === 'editor' || !('IntersectionObserver' in w)) { call.classList.add('on'); return; }
+    var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { call.classList.add('on'); io.disconnect(); } }, { threshold: .55 });
+    io.observe(call);
+  }
+
   /* ---------- dress code (every design; Rosewood draws it in its own way) ---------- */
   var COLOR_NAMES = { wine: '#6E1626', burgundy: '#6E1626', maroon: '#6E1626', blush: '#E8C4C2', gold: '#C9A24A', golden: '#C9A24A', ivory: '#F4EADB', cream: '#F1E6D0',
     'rose gold': '#D9A08B', rosegold: '#D9A08B', brown: '#7A5540', beige: '#D8C3A5', red: '#B3202A', green: '#2F6B4F', emerald: '#1F6B4F', sage: '#9CAF88', olive: '#6B7A45',
@@ -1373,6 +1503,7 @@
         '<p class="wl-cover-d">' + (first && first.date ? esc(longDate(first.date)) : '') + '</p><p class="wl-env-tap">Tap the seal to open</p></div></div>';
       else if (v.theme === 'rosewood') html += rwCover(v, first);
       else if (v.theme === 'kayal') html += kyCover(v, first);
+      else if (v.theme === 'satin') html += stCover(v, first);
       else html += opener(v, title, first);
     }
 
@@ -1390,6 +1521,7 @@
       links.map(function (l) { return '<button type="button" data-go="' + l[0] + '">' + l[1] + '</button>'; }).join('') + '</div></nav>';
     if (v.theme === 'rosewood') html += rwPage(v, mode, photos, first, title);
     else if (v.theme === 'kayal') html += kyPage(v, mode, photos, first, title);
+    else if (v.theme === 'satin') html += stPage(v, mode, photos, first, title);
     else {
     if (PHOTO_LED[v.theme]) {
       // photo-led designs: the couple's photo fills the first screen
@@ -1665,7 +1797,7 @@
       if (sec) { var y = sec.getBoundingClientRect().top + (root.ownerDocument.scrollingElement || doc.documentElement).scrollTop - 56; (root.ownerDocument.defaultView || w).scrollTo({ top: y, behavior: 'smooth' }); }
     });
 
-    kyScratch(root); kyPolaroids(root);
+    kyScratch(root); kyPolaroids(root); stWire(root, mode);
     paintWater(root, v.theme);
     // Rosewood: the RSVP form sits behind a wax seal; a rose travels down the schedule
     var rseal = root.querySelector('.rw-rsvp-seal');
