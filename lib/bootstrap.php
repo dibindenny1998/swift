@@ -767,7 +767,8 @@ function site_head(string $title, string $desc = '', string $ogImage = '/assets/
         . ($desc ? '<meta property="og:description" content="' . e($desc) . '"><meta name="twitter:description" content="' . e($desc) . '">' : '')
         . '<meta property="og:image" content="' . e($og) . '"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="' . e($title) . '">'
         . '<meta name="theme-color" content="#FFF8F6">'
-        . '<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">'
+        . '<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/img/favicon-96.png" sizes="96x96" type="image/png"><link rel="icon" href="/assets/img/favicon-192.png" sizes="192x192" type="image/png">'
+        . '<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">'
         . '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
         . '<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Jost:wght@400;500;600;700&display=swap">'
         . '<link rel="stylesheet" href="' . asset('assets/site.css') . '">'
@@ -784,7 +785,7 @@ function site_head(string $title, string $desc = '', string $ogImage = '/assets/
 function ld_org(): array
 {
     $o = ['@context' => 'https://schema.org', '@type' => 'Organization', 'name' => setting('brand'), 'url' => base_url() . '/',
-        'logo' => base_url() . '/assets/img/favicon.svg', 'areaServed' => 'IN'];
+        'logo' => base_url() . '/assets/img/icon-512.png', 'areaServed' => 'IN'];
     if (trim(setting('business_name')) !== '') $o['legalName'] = setting('business_name');
     if (setting('support_email')) $o['email'] = setting('support_email');
     if ($ph = normalize_phone(setting('support_phone'))) $o['telephone'] = '+91' . $ph;
