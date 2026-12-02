@@ -167,7 +167,7 @@ site_head('Create Your Wedding Website: One Link for Every Guest | ' . $brand,
 <script>window.WL_DEMO_VIDEO = <?= json_encode(setting('demo_video'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
 <script>window.WL_DEMO_PHOTOS = <?= json_for_script(array_values(array_filter([slot_url('demo-1'), slot_url('demo-2'), slot_url('demo-3')]))) ?>;</script>
 <script>window.WL_THEMES = <?= json_for_script(array_map(fn($t) => ['name' => $t['name'], 'tags' => $t['tags']], THEMES)) ?>;</script>
-<script src="<?= asset('assets/samples.js') ?>"></script>
+<?php if (empty($GLOBALS['wl_samples_js'])): ?><script src="<?= asset('assets/samples.js') ?>"></script><?php endif; ?>
 <script src="<?= asset('assets/landing.js') ?>"></script>
 <script>(function(){
 var rm=matchMedia('(prefers-reduced-motion: reduce)').matches, io=('IntersectionObserver' in window)&&!rm;

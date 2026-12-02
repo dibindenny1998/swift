@@ -35,7 +35,6 @@ function sec_designs(int $limit = 0): void
       </div>
       <div class="dz-chips" role="group" aria-label="Plan">
         <button type="button" data-plan="" aria-pressed="true">All designs</button>
-        <button type="button" data-plan="tier-free" aria-pressed="false">Free</button>
         <button type="button" data-plan="animated" aria-pressed="false">✨ Animated</button>
         <button type="button" data-plan="photo-led" aria-pressed="false">Photo-led</button>
       </div>
@@ -47,8 +46,6 @@ function sec_designs(int $limit = 0): void
         <div class="dz-opts" data-group="trad"><?php foreach (CATEGORIES as $k => $label): ?><button type="button" data-v="<?= $k ?>" aria-pressed="false"><?= e($label) ?></button><?php endforeach; ?></div>
         <p class="dz-lbl">Style</p>
         <div class="dz-opts" data-group="style"><button type="button" data-v="photo-led" aria-pressed="false">Photo-led</button><button type="button" data-v="animated" aria-pressed="false">Animated</button></div>
-        <p class="dz-lbl">Plan</p>
-        <div class="dz-opts" data-group="plan"><button type="button" data-v="tier-free" aria-pressed="false">Free</button></div>
         <div class="dz-sheet-ft"><button type="button" class="btn alt" id="dz-reset">Clear all</button><button type="button" class="btn" id="dz-apply">Show designs</button></div>
       </div></div>
       <?php endif; ?>
@@ -69,7 +66,7 @@ function sec_designs(int $limit = 0): void
               <?php if ($fx): ?><em class="feat-tag">Animated</em><?php endif; ?>
             </span>
             <span class="gd-open"><?= e(THEME_OPEN[$id] ?? '') ?></span>
-            <?php if ($t['tier'] === 'free' || $fx || $photoLed): ?><small class="gd-price"><?= $t['tier'] === 'free' ? '<b>Free</b>' : '' ?><?= $fx ? '<i>Animated</i>' : ($photoLed ? '<i>Photo-led</i>' : '') ?></small><?php endif; ?>
+            <?php if ($fx || $photoLed): ?><small class="gd-price"><?= $fx ? '<i>Animated</i>' : ($photoLed ? '<i>Photo-led</i>' : '') ?></small><?php endif; ?>
           </div>
         <?php endforeach; ?>
       </div>
@@ -101,7 +98,8 @@ function preview_modal(): void
         . '<a class="btn" id="pv-use" href="/create">Make this with your names</a>'
         . wa_help('Hi! I have a question about a design on ' . setting('brand') . '.', 'Questions about this design? Ask on WhatsApp', 'pv-wa') . '</div></div>'
         . '<script>window.WL_PREVIEW = ' . json_for_script($cfg) . ';</script>'
-        . '<script src="' . asset('assets/samples.js') . '"></script><script src="' . asset('assets/preview.js') . '"></script>';
+        . (empty($GLOBALS['wl_samples_js']) ? '<script src="' . asset('assets/samples.js') . '"></script>' : '') . '<script src="' . asset('assets/preview.js') . '"></script>';
+    $GLOBALS['wl_samples_js'] = true;
 }
 
 /** Founding-couples offer: Built for you at a lower price for the first few couples. Spots left come from admin. */

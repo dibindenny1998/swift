@@ -1542,7 +1542,20 @@
 
     // the header film starts once the page has settled, so the invitation itself shows first
     root.querySelectorAll('.wl-film iframe[data-src]').forEach(function (f) {
-      var go = function () { if (!f.src) f.src = f.getAttribute('data-src'); };
+      // the video stays invisible (the photo shows) until it is really playing, so there is never a black box while it loads
+      var yt = /youtube/.test(f.getAttribute('data-src'));
+      var show = function () { f.classList.add('wl-on'); };
+      if (yt) w.addEventListener('message', function (e) {
+        if (e.source !== f.contentWindow) return;
+        var m; try { m = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; }
+        if (m && ((m.event === 'onStateChange' && m.info === 1) || (m.event === 'infoDelivery' && m.info && m.info.playerState === 1))) show();
+      });
+      f.addEventListener('load', function () {
+        if (!f.src) return;
+        if (yt) { try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); } catch (x) {} }
+        else setTimeout(show, 2500);
+      });
+      var go = function () { if (!f.src) { var u = f.getAttribute('data-src'); f.src = yt && !/enablejsapi/.test(u) ? u + (u.indexOf('?') < 0 ? '?' : '&') + 'enablejsapi=1' : u; } };
       if (doc.readyState === 'complete') setTimeout(go, 1200); else w.addEventListener('load', function () { setTimeout(go, 1200); });
     });
 

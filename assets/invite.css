@@ -917,7 +917,8 @@
 .wl-mono-rules i { position: absolute; left: 22px; right: 22px; height: 1px; background: #151515; }
 .wl-mono-rules i:first-child { top: 26px; } .wl-mono-rules i:last-child { top: 32px; }
 /* film cover: the video plays silently, cropped to fill the cover shape */
-.wl-film { overflow: hidden; background: #111; }
+.wl-film { overflow: hidden; background: radial-gradient(70% 50% at 50% 40%, #4A3A2C, #1E1915 80%); }
+.wl-film iframe { opacity: 0; transition: opacity .9s ease; } .wl-film iframe.wl-on { opacity: 1; }
 .wl-film iframe { position: absolute; top: 50%; left: 50%; width: 400%; aspect-ratio: 16 / 9; height: auto; border: 0; transform: translate(-50%, -50%); pointer-events: none; }
 .wl-cv-frame + .wl-film, .wl-pl-img .wl-film { opacity: 1; }
 .wl-cv-full .wl-cv-in { background: none !important; }
