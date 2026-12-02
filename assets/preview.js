@@ -8,8 +8,9 @@
   function data(theme, tier) {
     var s = window.WL_SAMPLES ? WL_SAMPLES.get(WL_SAMPLES.faith(theme)) : { p1: 'Arjun', p2: 'Meera', events: [] };
     var plan = tier === 'free' ? 'free' : 'premium';
-    var photos = (C.photos || []).slice();
-    if (LED[theme]) photos.unshift(LED[theme]);
+    // a sample couple with their own photo set (Joel & Anna) keeps it; the rest use the demo photos led by the design's own couple
+    var photos = s.photos && s.photos.length ? s.photos.slice() : (C.photos || []).slice();
+    if (LED[theme] && !(s.photos && s.photos.length)) photos.unshift(LED[theme]);
     return Object.assign({}, s, { theme: theme, plan: plan, brand: C.brand, domain: C.domain, photos: plan === 'free' ? photos.slice(0, 1) : photos,
       video: plan === 'premium' ? (C.video || '') : '', video_kind: 'prewedding',
       gifts: plan === 'premium' ? [{ id: 'g1aaaaaa', name: 'Dinner set' }, { id: 'g2bbbbbb', name: 'Air fryer' }, { id: 'g3cccccc', name: 'Silver pooja set' }] : [] });
