@@ -4,6 +4,8 @@
   if (/[?&]payfail=1/.test(location.search)) setTimeout(function () { var e = document.getElementById('pay-err'); if (e) { e.textContent = 'The payment did not go through, and no money was taken. Please try again.'; e.scrollIntoView({ block: 'center' }); } history.replaceState(null, '', location.pathname); }, 400);
   window.WL_STATES = C.states;
   function done() { location.href = location.pathname + '?published=1'; }
+  // the last ad click on this phone (kept for 14 days), so admin can see which ad brought them back to go live or pay
+  function src() { try { var a = JSON.parse(localStorage.getItem('wl_attr') || 'null'); if (a && Date.now() - (a.t || 0) < 14 * 864e5) return { src_campaign: a.utm_campaign || (a.fbclid ? 'meta-ad' : ''), src_source: a.utm_source || '' }; } catch (e) {} return {}; }
   var pv = document.getElementById('pv');
   var plan = C.paid ? C.plan : (C.defaultPlan || 'premium');
   var first = true;
@@ -93,7 +95,7 @@
     go.disabled = true; go.textContent = 'Getting your link…';
     // open the WhatsApp window now, inside the tap, so in-app browsers don't block it
     var names = (C.data.p1 || '') + ' & ' + (C.data.p2 || '');
-    post('/api.php?a=preview_link', { t: C.t, phone: phone }).then(function (r) {
+    post('/api.php?a=preview_link', Object.assign({ t: C.t, phone: phone }, src())).then(function (r) {
       if (!r.ok) { go.disabled = false; go.innerHTML = label; ferr.textContent = r.error || 'Could not get your link. Try again.'; return; }
       if (r.eid) try { fbq('track', 'StartTrial', { value: C.prices.premium, currency: 'INR', predicted_ltv: C.prices.premium }, { eventID: r.eid }); } catch (x) {}
       var msg = 'Our wedding invitation (' + names + ')\nLink to share with guests: ' + r.link + '\nMy private edit page, keep it safe: ' + r.owner;
@@ -173,7 +175,7 @@
     // name, mobile and address first (asked once)
     WLDetails.ask({ kind: 'invite', t: C.t, have: C.hasDetails, prefill: C.prefill }).then(function () {
       C.hasDetails = true; btn.textContent = 'Opening payment…';
-      return post('/api.php?a=order', { t: C.t, plan: chosen });
+      return post('/api.php?a=order', Object.assign({ t: C.t, plan: chosen }, src()));
     }, function () { reset(); throw null; }).then(function (o) {
       if (!o) return;
       if (o.need_details) { C.hasDetails = false; return reset('Add your details to continue.'); }

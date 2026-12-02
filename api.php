@@ -317,6 +317,7 @@ try {
         $inv = find_invite('token', (string)($j['t'] ?? ''));
         if (!$inv) json_out(['ok' => false, 'error' => 'This invite was not found.'], 404);
         if (!customer_get('invite', (int)$inv['id'])) json_out(['ok' => false, 'need_details' => true, 'error' => 'Add your details first.'], 428);
+        note_last_touch($inv, $j);
         $plan = ($j['plan'] ?? '') === 'standard' ? 'standard' : 'premium';
         if ($inv['status'] === 'paid' && empty($inv['trial']) && PLAN_RANK[$plan] <= (PLAN_RANK[$inv['plan']] ?? 2)) json_out(['ok' => false, 'error' => 'This invite is already on ' . PLAN_NAMES[$inv['plan']] . '.'], 409);
         if (!theme_allowed($inv['theme'], $plan)) json_out(['ok' => false, 'error' => design_error($inv['theme'])], 422);
@@ -457,6 +458,7 @@ try {
         $st->execute([client_ip(), date('Y-m-d H:i:s', time() - 86400)]);
         if ((int)$st->fetchColumn() >= 12) json_out(['ok' => false, 'error' => 'Too many previews from this connection today. Try again tomorrow.'], 429);
         $first = empty($inv['preview_at']);
+        note_last_touch($inv, $j);
         // the first 3 days are fully open (a free trial), then it becomes a family preview for PREVIEW_OPENS people.
         // fair use: 3 trials per number, 5 per connection a day. Past that, it starts as a family preview straight away.
         $st = db()->prepare('SELECT COUNT(*) FROM invites WHERE trial_started_at IS NOT NULL AND phone = ? AND id != ?');

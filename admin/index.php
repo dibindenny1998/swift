@@ -280,6 +280,18 @@ site_head('Admin | ' . setting('brand'));
   <?php foreach ($srcRows as $row): ?><tr><td><?= e($row['s']) ?></td><td><?= e($row['c']) ?></td><td class="n"><?= (int)$row['started'] ?></td><td class="n"><?= (int)$row['free'] ?></td><td class="n"><?= (int)$row['checkout'] ?></td><td class="n"><?= (int)$row['paid'] ?></td><td class="n"><?= money((int)$row['rev']) ?></td></tr><?php endforeach; ?>
   </tbody></table></div><?php endif; ?>
 
+  <?php $lt = $pdo->prepare("SELECT COALESCE(NULLIF(last_campaign,''), NULLIF(utm_campaign,''), CASE WHEN fbclid != '' THEN 'meta-ad' ELSE '(direct)' END) c,
+        SUM(CASE WHEN trial_started_at IS NOT NULL THEN 1 ELSE 0 END) trials, SUM(CASE WHEN status='paid' AND is_demo=0 AND amount > 100 THEN 1 ELSE 0 END) paid,
+        COALESCE(SUM(CASE WHEN status='paid' AND is_demo=0 AND amount > 100 THEN amount ELSE 0 END),0) rev
+      FROM invites WHERE COALESCE(trial_started_at, paid_at, created_at) >= ? AND (trial_started_at IS NOT NULL OR (status='paid' AND amount > 100)) GROUP BY c ORDER BY paid DESC, trials DESC LIMIT 20");
+    $lt->execute([$ranges[$r][0] . ' 00:00:00']); $ltRows = $lt->fetchAll(); ?>
+  <h2 class="sub">Which ad brought them back to go live or pay (<?= e($ranges[$r][1]) ?>)</h2>
+  <p class="lead" style="font-size:.9rem">The last ad they tapped before going live free or paying. Retargeting shows here as rt_started / rt_visitors.</p>
+  <?php if (!$ltRows): ?><p class="lead">No free trials or payments in this period yet.</p><?php else: ?>
+  <div class="scroll"><table class="tbl"><thead><tr><th>Last ad</th><th class="n">Went live free</th><th class="n">Paid</th><th class="n">Revenue</th></tr></thead><tbody>
+  <?php foreach ($ltRows as $row): ?><tr><td><?= e($row['c']) ?></td><td class="n"><?= (int)$row['trials'] ?></td><td class="n"><?= (int)$row['paid'] ?></td><td class="n"><?= money((int)$row['rev']) ?></td></tr><?php endforeach; ?>
+  </tbody></table></div><?php endif; ?>
+
   <div class="card">
     <h2>Add today's ad spend</h2>
     <p class="lead">Copy the amount spent from Meta Ads Manager each day, so profit stays accurate.</p>

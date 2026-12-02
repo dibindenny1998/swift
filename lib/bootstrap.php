@@ -249,6 +249,8 @@ function db(): PDO
     if (!in_array('ref_used', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN ref_used INTEGER NOT NULL DEFAULT 0');
     if (!in_array('trial', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN trial INTEGER NOT NULL DEFAULT 0');
     if (!in_array('preview_at', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN preview_at TEXT');
+    if (!in_array('last_campaign', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN last_campaign TEXT');
+    if (!in_array('last_source', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN last_source TEXT');
     if (!in_array('preview_opens', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN preview_opens INTEGER NOT NULL DEFAULT 0');
     if (!in_array('link_mails', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN link_mails INTEGER NOT NULL DEFAULT 0');
     if (!in_array('link_mailed_at', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN link_mailed_at TEXT');
@@ -766,6 +768,7 @@ function site_head(string $title, string $desc = '', string $ogImage = '/assets/
         . '<link rel="stylesheet" href="' . asset('assets/premium.css') . '">'
         . $extraHead . $ld
         . pixel_snippet() . clarity_snippet()
+        . '<script>(function(){try{var q=new URLSearchParams(location.search);if(q.get("utm_source")||q.get("utm_campaign")||q.get("fbclid"))localStorage.setItem("wl_attr",JSON.stringify({utm_source:q.get("utm_source")||"",utm_campaign:q.get("utm_campaign")||"",fbclid:q.get("fbclid")||"",t:Date.now()}))}catch(e){}})();</script>'
         . '</head>';
 }
 
@@ -898,6 +901,13 @@ if (PHP_SAPI !== 'cli' && !headers_sent()) {
         setcookie('wl_vid', $vid, ['expires' => time() + 86400 * 400, 'path' => '/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => false, 'samesite' => 'Lax']);
         $_COOKIE['wl_vid'] = $vid;
     }
+}
+/** The ad that brought the couple back most recently (sent by the page from the visitor's stored ad click). */
+function note_last_touch(array $inv, array $j): void
+{
+    $c = clip((string)($j['src_campaign'] ?? ''), 120); $s = clip((string)($j['src_source'] ?? ''), 80);
+    if ($c === '' && $s === '') return;
+    db()->prepare('UPDATE invites SET last_campaign = ?, last_source = ? WHERE id = ?')->execute([$c, $s, $inv['id']]);
 }
 function visitor_id(): string { $v = (string)($_COOKIE['wl_vid'] ?? ''); return preg_match('/^[a-f0-9]{24}$/', $v) ? $v : ''; }
 
