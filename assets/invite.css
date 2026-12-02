@@ -1482,7 +1482,7 @@
   background: linear-gradient(100deg, #C9A05A, #FFE9B8 35%, #D9B06A 55%, #F7DDA0 78%, #B88A40); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .wl-rw-n i { font-style: normal; font-size: .7em; }
 .wl-rw-tap { bottom: calc(9% + env(safe-area-inset-bottom)); font-size: 1rem; font-style: italic; color: rgba(243,221,191,.75); line-height: 1.7; }
-.wl-rw-tap b { display: inline-block; margin-top: 6px; font-family: 'Jost', sans-serif; font-style: normal; font-weight: 400; font-size: .68rem; letter-spacing: .3em; text-transform: uppercase; color: #E9C78E; animation: wlRwTap 2.4s ease-in-out infinite; }
+.wl-rw-tap b { display: inline-block; margin-top: 6px; font-family: 'Jost', sans-serif; font-style: normal; font-weight: 400; font-size: .76rem; letter-spacing: .26em; text-transform: uppercase; color: #E9C78E; animation: wlRwTap 2.4s ease-in-out infinite; }
 @keyframes wlRwTap { 50% { opacity: .45; } }
 .wl-rw .wl-open.wl-rw-seal { position: absolute; left: 50%; top: 51%; z-index: 4; width: 104px; height: 104px; min-height: 0; margin: -52px 0 0 -52px; padding: 0; border: 0; cursor: pointer;
   border-radius: 47% 53% 50% 50% / 52% 46% 54% 48%; color: #8C5A46; display: grid; place-items: center;

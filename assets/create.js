@@ -329,6 +329,13 @@
     qdate.value = (data.events[wi()] || {}).date || '';
     qdate.addEventListener('input', function () { data.events[wi()].date = qdate.value; drawEvents(); changed('events'); });
     evWrap.addEventListener('input', function () { qdate.value = (data.events[wi()] || {}).date || ''; });
+    // optional venue on the same first screen, filling the same event
+    var qvenue = document.getElementById('qvenue');
+    if (qvenue) {
+      qvenue.value = (data.events[wi()] || {}).venue || '';
+      qvenue.addEventListener('input', function () { data.events[wi()].venue = qvenue.value; drawEvents(); changed('events'); });
+      evWrap.addEventListener('input', function () { qvenue.value = (data.events[wi()] || {}).venue || ''; });
+    }
   }
   function THEMES_OK() { var i = form.querySelector('input[name=theme]:checked'); return i && !i.disabled; }
   function go(n) {

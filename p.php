@@ -179,6 +179,9 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
     <p class="lead">Share this link with your guests. Changes you make later show up on the same link.</p>
     <div class="linkbox"><input id="link" value="<?= e($live) ?>" readonly aria-label="Your invite link"><button type="button" class="btn small" id="copy">Copy</button></div>
     <a class="btn wa-btn" href="https://wa.me/?text=<?= rawurlencode("We're getting married! Here is our invitation, with the dates, venues and directions:\n" . $live) ?>" target="_blank" rel="noopener">Share on WhatsApp</a>
+    <a class="btn alt wa-parents" href="https://wa.me/?text=<?= rawurlencode("Here is our wedding invitation. Just tap the link to open it. The date, time, venue and directions are all inside, and you can forward it to our relatives.\n\nഞങ്ങളുടെ വിവാഹ ക്ഷണക്കത്ത് ഇതാ. ലിങ്കിൽ തൊട്ടാൽ തുറക്കും. തീയതി, സമയം, സ്ഥലം, വഴി എല്ലാം ഇതിലുണ്ട്. ബന്ധുക്കൾക്കും ഇത് അയയ്ക്കാം.\n\n" . $live) ?>" target="_blank" rel="noopener">Send to my parents</a>
+    <p class="print-note" style="margin-top:6px">Comes with a short Malayalam note, so elders know to tap the link.</p>
+    <p class="print-note">Printing cards too? Put the QR on them, and send this one link to relatives abroad.</p>
     <div class="nav-btns" style="margin-top:12px"><a class="btn alt small" href="<?= e($live . '?k=' . $inv['token']) ?>" target="_blank" rel="noopener">Open invite</a><a class="btn alt small" href="/create?t=<?= e($inv['token']) ?>">Edit details</a><button type="button" class="btn alt small" id="qr-open">QR for printed cards</button></div>
     <?php $exp = invite_expiry($inv); $isExp = invite_expired($inv); ?>
     <?php if (!empty($inv['trial'])): ?>
@@ -243,6 +246,7 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
   <?php endif; ?>
   <?php if (!current_user()): ?><section class="card acct-nudge"><h2>Keep it safe in your account</h2><p class="lead">Sign in once and find this invite on any phone, any time, without this link.</p><a class="btn small" href="/account">Sign in or create an account</a></section><?php endif; ?>
 
+  <?php if (empty($inv['trial'])): /* refer & earn only after a real payment */ ?>
   <section class="card ref-card" id="refer">
     <span class="tag">Refer &amp; earn</span>
     <h2>Give ₹<?= $refOff ?>, get ₹<?= $refReward ?></h2>
@@ -253,6 +257,7 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
     <div class="stats"><div><b><?= $refs['joined'] ?></b><span>Friends joined</span></div><div><b><?= $refs['paid'] ?></b><span>Bought a plan</span></div><div><b>₹<?= $refs['available'] ?></b><span><?= $inv['plan'] === 'premium' ? 'Cashback due' : 'Credit to use' ?></span></div></div>
     <?php if ($inv['plan'] === 'premium' && $refs['available'] > 0): ?><p class="note">We send your cashback by UPI to <?= e($inv['phone']) ?>. Message us on WhatsApp to claim it.</p><?php endif; ?>
   </section>
+  <?php endif; ?>
 
   <section class="card design-card" id="design">
     <div class="design-head"><h2>Change design</h2><small id="design-msg" role="status"></small></div>

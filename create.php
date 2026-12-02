@@ -77,6 +77,7 @@ site_head(($editing ? 'Edit your invite' : 'Make your wedding website free') . '
         <div class="field"><label for="p2">Second name</label><input id="p2" name="p2" maxlength="40" required placeholder="Meera" autocomplete="off"></div>
       </div>
       <?php if (!$editing): ?><div class="field qdate"><label for="qdate">Wedding date</label><input id="qdate" type="date"></div>
+      <div class="field qvenue"><label for="qvenue">Venue <small>(optional)</small></label><input id="qvenue" maxlength="80" placeholder="St. Mary's Church, Kochi" autocomplete="off"></div>
       <div class="field q-photo"><label class="q-photo-btn"><input type="file" id="q-photo" accept="image/*"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span id="q-photo-l">Add your photo <small>(optional)</small></span></label></div><?php endif; ?>
       <?= $editing ? '' : '<details class="more-opt"><summary>Add family names and a few lines about you <small>(optional)</small></summary>' ?>
       <div class="row2">
@@ -94,7 +95,7 @@ site_head(($editing ? 'Edit your invite' : 'Make your wedding website free') . '
       <?php if ($editing): ?>
       <div class="nav-btns"><button type="button" class="btn js-next">Next: events</button><button type="button" class="btn alt js-back">Back</button></div>
       <?php else: ?>
-      <p class="quick-next">Next you'll see your invitation. Go live free for 3 days when you're happy.</p><div class="nav-btns quick-btns"><button type="button" class="btn js-quick">See my website</button><button type="button" class="btn alt js-next">Add venue, photos and more</button></div>
+      <p class="quick-next">Next you'll see your invitation. Go live free for 3 days when you're happy.</p><div class="nav-btns quick-btns"><button type="button" class="btn js-quick">See my website</button><button type="button" class="btn alt js-next">Add photos, times and more</button></div>
       <p class="note quick-note">Free to preview. Nothing is shared until you publish.</p>
       <?php endif; ?>
     </section>

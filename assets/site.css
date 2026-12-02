@@ -1247,3 +1247,14 @@ s.was { color: var(--plum-2); opacity: .7; font-weight: 400; font-size: .7em; ma
   .hero.lux-hero { --ph: clamp(250px, calc(100vh - 462px), 500px) !important; --ph: clamp(250px, calc(100svh - 462px), 500px) !important; }
   .hero.lux-hero .fan { margin-top: 14px !important; }
 }
+
+/* readability + tap targets (review fixes) */
+a { color: var(--kumkum-d); }                       /* 4.9:1 on the page background, was 3.1:1 */
+.review-sample { font-size: .74rem; }
+.gd .tier { font-size: .72rem; }
+.thumbs figcaption { font-size: .76rem; }
+.chips button { min-height: 40px; padding: 6px 14px; }
+@media (max-width: 760px) {
+  .ft-col { gap: 0; }
+  .ft-col a { display: inline-block; padding: 11px 0; }  /* about 44px tall, easy to tap */
+}
