@@ -1852,3 +1852,4 @@ img.ky-corner.l { left: 0; } img.ky-corner.r { right: 0; transform: scaleX(-1); 
 /* the optional 'Made with · Make yours' line: quiet, last thing on the page */
 .wl-made { margin: 22px 0 0; text-align: center; opacity: .7; }
 .wl-made .wl-badge { font-size: .74rem; text-decoration: none; }
+.wl-water { pointer-events: none; }

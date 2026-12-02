@@ -1505,6 +1505,62 @@
       if (need > room && need > 0) m.style.fontSize = (parseFloat(getComputedStyle(m).fontSize) * room / need).toFixed(1) + 'px';
     });
   }
+  /* Living paintings: in painted designs the water ripples, light glints on it and mist drifts. A mask keeps
+     everything except open water still (swans, boats, pillars, flowers). Drawn on a canvas over the painting
+     (900px wide source) at about 30 frames a second, paused off screen or in a hidden tab, skipped for reduced motion. */
+  var WATER = {
+    rosewood: { img: '.rw-hero img.rw-scene', mask: '/assets/img/rw/water.webp?v=1', x: 100, y: 1120, w: 680, h: 375, mist: [1000, 150, '255,246,236', .30], glint: '255,250,235' },
+    kayal: { img: '.ky-hero img.ky-hero-art', mask: '/assets/img/ky/water.webp?v=1', x: 0, y: 1385, w: 900, h: 214, mist: [1200, 180, '248,251,255', .38], glint: '255,255,250' }
+  };
+  function paintWater(root, theme) {
+    var cfg = WATER[theme], img = cfg && root.querySelector(cfg.img), doc2 = root.ownerDocument, win2 = doc2.defaultView || w;
+    if (!img || !win2.requestAnimationFrame || (win2.matchMedia && win2.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    var mask = new Image(); mask.src = cfg.mask;
+    var X0 = cfg.x, Y0 = cfg.y, WW = cfg.w, HH = cfg.h, MY = cfg.mist[0], MH = cfg.mist[1];
+    function start() {
+      if (!img.naturalWidth || !mask.naturalWidth || img.dataset.water) return;
+      img.dataset.water = '1';
+      var s = img.naturalWidth / 900;
+      var cv = doc2.createElement('canvas'); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+      cv.className = img.className + ' wl-water'; cv.setAttribute('aria-hidden', 'true');
+      img.parentNode.insertBefore(cv, img.nextSibling);
+      var c = cv.getContext('2d'), off = doc2.createElement('canvas'); off.width = WW; off.height = HH;
+      var o = off.getContext('2d'), seen = true, raf = 0, last = 0, top = Math.min(MY, Y0);
+      function frame(ts) {
+        raf = 0; if (!seen || doc2.hidden) return;
+        if (ts - last > 33) {
+          last = ts; var t = ts / 1000;
+          o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, WW, HH);
+          for (var y = 0; y < HH; y++) {
+            var k = y / HH, a = .5 + 2.4 * k;
+            var dx = a * Math.sin(y * (.19 - k * .09) - t * 1.6) + a * .55 * Math.sin(y * .043 + t * .7);
+            var sy = Y0 + y + Math.round(Math.sin(y * .33 - t * 2.1) * k * 1.2);
+            o.drawImage(img, X0 * s, sy * s, WW * s, s, dx, y, WW, 1);
+          }
+          for (var g = 0; g < 7; g++) {
+            var gx = WW * (.15 + ((g * .37) % .7)), gy = HH * (.2 + ((g * .29) % .6)), ga = Math.max(0, Math.sin(t * .9 + g * 1.7)) * .5;
+            if (ga > .02) { var rg = o.createRadialGradient(gx, gy, 0, gx, gy, 9); rg.addColorStop(0, 'rgba(' + cfg.glint + ',' + ga + ')'); rg.addColorStop(1, 'rgba(' + cfg.glint + ',0)'); o.fillStyle = rg; o.fillRect(gx - 14, gy - 4, 28, 8); }
+          }
+          o.globalCompositeOperation = 'destination-in'; o.drawImage(mask, 0, 0);
+          c.clearRect(X0 * s, top * s, WW * s, (Y0 + HH - top) * s);
+          for (var m = 0; m < 3; m++) {
+            var mx = (X0 + WW * (.18 + m * .32) + Math.sin(t * .12 + m * 2) * WW * .13) * s, my = (MY + MH * (.45 + m * .12)) * s, r = WW * .25 * s;
+            var mg = c.createRadialGradient(mx, my, 0, mx, my, r); mg.addColorStop(0, 'rgba(' + cfg.mist[2] + ',' + cfg.mist[3] + ')'); mg.addColorStop(1, 'rgba(' + cfg.mist[2] + ',0)');
+            c.save(); c.beginPath(); c.rect(X0 * s, MY * s, WW * s, MH * s); c.clip(); c.translate(mx, my); c.scale(1, .28); c.translate(-mx, -my); c.fillStyle = mg; c.fillRect(mx - r, my - r, 2 * r, 2 * r); c.restore();
+          }
+          c.drawImage(off, X0 * s, Y0 * s, WW * s, HH * s);
+        }
+        raf = win2.requestAnimationFrame(frame);
+      }
+      function kick() { if (!raf && seen && !doc2.hidden) raf = win2.requestAnimationFrame(frame); }
+      if (win2.IntersectionObserver) new win2.IntersectionObserver(function (es) { seen = es[0].isIntersecting; kick(); }).observe(cv);
+      doc2.addEventListener('visibilitychange', kick);
+      kick();
+    }
+    if (img.complete) start(); else img.addEventListener('load', start);
+    mask.onload = start;
+  }
+
   function wire(root, v, mode, opts) {
     var el = root.querySelector('.wl');
     fitMonos(root);
@@ -1610,6 +1666,7 @@
     });
 
     kyScratch(root); kyPolaroids(root);
+    paintWater(root, v.theme);
     // Rosewood: the RSVP form sits behind a wax seal; a rose travels down the schedule
     var rseal = root.querySelector('.rw-rsvp-seal');
     if (rseal) rseal.addEventListener('click', function () {
