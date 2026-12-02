@@ -139,7 +139,7 @@ HTML,
 <h2>What printed cards cost</h2>
 <p>A typical printed card in India costs anywhere from <b>₹30 to ₹300 or more</b> per card, depending on paper, foil and boxes. For 400 guests, that is easily <b>₹12,000 to over ₹1 lakh</b>, before envelopes, sweets boxes, courier to relatives in other cities, and the many days of hand delivery.</p>
 <h2>What a wedding website costs</h2>
-<p>A wedding website link goes to every guest at once, on WhatsApp, for one price. On TheWedLink there is a <b>free plan</b>, and paid plans are a one-time payment, with no per-guest cost and no courier.</p>
+<p>A wedding website link goes to every guest at once, on WhatsApp, for one price. On TheWedLink you can send it to everyone <b>free for 3 days</b>, then keep it live for a whole year with <b>one payment of ₹999</b> (₹699 early couple price until 15 December 2026). No per-guest cost, no courier.</p>
 <h2>Side by side</h2>
 <table><thead><tr><th></th><th>Printed cards</th><th>Wedding website</th></tr></thead><tbody>
 <tr><td>Cost for 400 guests</td><td>₹12,000 to ₹1 lakh+</td><td>Free, or one small payment</td></tr>
@@ -190,6 +190,7 @@ HTML,
 ];
 
 require __DIR__ . '/blog2.php';
+require __DIR__ . '/blog3.php';
 
 /* Publishing schedule: two guides a week, Tuesdays and Fridays (IST). A guide stays hidden, even from Google, until its day. */
 const BLOG_SCHEDULE = [
@@ -208,7 +209,7 @@ const BLOG_SCHEDULE = [
 function blog_posts(bool $all = false): array
 {
     $out = [];
-    foreach (BLOG_POSTS_1 + BLOG_POSTS_2 as $k => $p) {
+    foreach (BLOG_POSTS_1 + BLOG_POSTS_2 + BLOG_POSTS_3 as $k => $p) {
         $p['date'] = BLOG_SCHEDULE[$k] ?? ($p['date'] ?? '2099-01-01');
         $p['live'] = $p['date'] <= date('Y-m-d');
         $p['cat'] = $p['cat'] ?? 'Wording';

@@ -291,7 +291,7 @@ HTML,
 <h2>What a wedding website includes</h2>
 <ul><li>Your names and families</li><li>Every event with date, time, venue and Google Maps directions</li><li>A countdown to the wedding</li><li>Your photos and story (optional)</li><li>RSVP and a gift list (on Premium)</li></ul>
 <h2>Step 1: Pick a design</h2>
-<p>Choose one that suits your wedding: Kerala, Nikah, church, North Indian, or modern. On TheWedLink, two designs are free.</p>
+<p>Choose one that suits your wedding: Kerala, Nikah, church, North Indian, or modern. On TheWedLink, every design is free to try.</p>
 <h2>Step 2: Add your names</h2>
 <p>Type both names, and your parents' names as family lines. You can write in English or your own language.</p>
 <h2>Step 3: Add your events</h2>
@@ -299,9 +299,9 @@ HTML,
 <h2>Step 4: Add photos and your story</h2>
 <p>Add a pre-wedding photo and a few lines about how you met. Both are optional.</p>
 <h2>Step 5: Publish and share</h2>
-<p>Preview it, publish free, and copy your link. Send it on WhatsApp with a short message.</p>
+<p>Preview it, go live free for 3 days, and copy your link. Send it on WhatsApp with a short message.</p>
 <h2>Free vs paid</h2>
-<p>The free plan covers the essentials for three months. Paid plans add more designs, a photo gallery, RSVP, a gift list, music, video and a longer life. You can upgrade later and keep the same link.</p>
+<p>It is free for 3 days, fully open to every guest, with every feature. After that the link becomes a preview that 10 more people can open. To keep it open to everyone for a whole year, through the wedding, pay once: ₹999, or ₹699 until 15 December 2026. You keep the same link, and there is a 7-day money-back promise.</p>
 HTML,
 ],
 'rsvp-for-indian-wedding' => [
