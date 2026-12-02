@@ -33,7 +33,10 @@ if ($paid) {
 }
 $coming = array_sum(array_map(fn($r) => $r['attending'] ? (int)$r['guests'] : 0, $rsvps));
 $declined = count(array_filter($rsvps, fn($r) => !$r['attending']));
-$trackPurchase = $paid && !$inv['purchase_tracked'] && !$inv['is_demo'];
+// only a real payment is a Purchase: never a free trial, a free plan or a ₹1 test
+$trackPurchase = $paid && !$inv['purchase_tracked'] && !$inv['is_demo'] && empty($inv['trial']) && (int)$inv['amount'] > 100;
+// advanced matching: the pixel hashes these in the browser before sending, so Meta can match the couple to the ad they saw
+$GLOBALS['wl_pixel_user'] = array_filter(['ph' => $inv['phone'] ? '91' . normalize_phone($inv['phone']) : '', 'em' => strtolower(trim((string)$inv['email'])), 'external_id' => 'inv_' . $inv['id']]);
 $upgradeDiff = max(0, $pp - $ps);
 $theme = $inv['theme'];
 $themeName = THEMES[$theme]['name'] ?? $theme;
