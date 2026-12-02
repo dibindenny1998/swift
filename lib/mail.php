@@ -221,7 +221,7 @@ function run_mail_jobs(): void
     $st->execute([date('Y-m-d H:i:s', time() - 3600), date('Y-m-d H:i:s', time() - 48 * 3600)]);
     foreach ($st->fetchAll() as $inv) couple_mail($inv, 'pay_abandoned');
     // made an invitation, gave an email, didn't go live: a nudge after a day (within a week)
-    $st = $pdo->prepare("SELECT * FROM invites WHERE is_demo = 0 AND status != 'paid' AND preview_at IS NULL AND created_at <= ? AND created_at > ?");
+    $st = $pdo->prepare("SELECT * FROM invites WHERE is_demo = 0 AND status != 'paid' AND preview_at IS NULL AND checkout_at IS NULL AND created_at <= ? AND created_at > ?");
     $st->execute([date('Y-m-d H:i:s', time() - 86400), date('Y-m-d H:i:s', time() - 7 * 86400)]);
     foreach ($st->fetchAll() as $inv) couple_mail($inv, 'draft_nudge');
     // new RSVPs: at most one summary email a day per couple
