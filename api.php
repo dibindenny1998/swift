@@ -428,6 +428,15 @@ try {
         json_out(['ok' => true]);
     }
 
+    case 'show_ref': {
+        // paid couple's choice: show the small "Make yours" line on their invitation
+        $j = body_json();
+        $inv = find_invite('token', (string)($j['t'] ?? ''));
+        if (!$inv) json_out(['ok' => false, 'error' => 'This invite was not found.'], 404);
+        db()->prepare('UPDATE invites SET show_ref = ?, updated_at = ? WHERE id = ?')->execute([!empty($j['on']) ? 1 : 0, now(), $inv['id']]);
+        json_out(['ok' => true]);
+    }
+
     case 'refund_request': {
         // 7-day money-back promise: the couple asks from their private page; the owner approves in admin
         $j = body_json();

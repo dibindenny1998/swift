@@ -54,6 +54,8 @@ if (!$lim['gifts']) { $d['gifts'] = []; $d['gifts_taken'] = []; }
 if (!$lim['video']) $d['video'] = '';
 $d['brand'] = setting('brand');
 $d['domain'] = setting('site_domain');
+// small "Make yours" line at the very end: free days and preview always; paid invites only if the couple switched it on
+$d['makeYours'] = $family || !empty($inv['trial']) || !empty($inv['show_ref']);
 
 $title = invite_title($d) . ' are getting married';
 $main = null;

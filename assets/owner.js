@@ -211,6 +211,10 @@
   if (C.showUpsell) history.replaceState(null, '', location.pathname);
 
   // referral link
+  var sr = document.getElementById('show-ref');
+  if (sr) sr.addEventListener('change', function () {
+    post('/api.php?a=show_ref', { t: C.t, on: sr.checked }).then(function (r) { if (!r.ok) sr.checked = !sr.checked; }, function () { sr.checked = !sr.checked; });
+  });
   var rc = document.getElementById('ref-copy');
   if (rc) rc.addEventListener('click', function () {
     var inp = document.getElementById('ref-link'); inp.select();

@@ -934,7 +934,7 @@
       video: lim.video ? videoEmbed(d.video) : '', videoKind: d.video_kind || 'prewedding',
       gifts: lim.gifts ? (d.gifts || []).filter(function (g) { return g && (g.name || '').trim(); }) : [],
       giftsTaken: d.gifts_taken || [], giftNote: (d.gift_note || '').trim(),
-      slug: d.slug || '', brand: d.brand || 'TheWedLink', domain: d.domain || w.WL_DOMAIN || 'thewedlink.in'
+      slug: d.slug || '', makeYours: !!d.makeYours, brand: d.brand || 'TheWedLink', domain: d.domain || w.WL_DOMAIN || 'thewedlink.in'
     };
   }
 
@@ -1478,7 +1478,7 @@
       '<p class="wl-closing">' + esc(v.closing) + '</p><p class="wl-sign">' + esc(title) + '</p>' +
       (endDate ? '<p class="wl-end-date">' + ('0' + endDate.d).slice(-2) + ' \u00B7 ' + ('0' + (endDate.mo + 1)).slice(-2) + ' \u00B7 ' + endDate.y + '</p>' : '') + divider(v.theme) +
       (shareUrl ? '<p class="wl-share"><a class="wl-btn ghost" href="' + esc(shareUrl) + '" target="_blank" rel="noopener">' + TB('Share this invitation') + '</a></p>' : '') +
-      (v.plan === 'free' ? craftedMark(v, 'end') : v.lim.badge ? '<a class="wl-badge" href="/?ref=badge" target="_blank" rel="noopener">Made with ' + esc(v.brand) + '. Make yours</a>' : '') + '</footer>';
+      (v.plan === 'free' ? craftedMark(v, 'end') : (v.lim.badge || (v.makeYours && mode === 'live')) ? '<p class="wl-made"><a class="wl-badge" href="/?ref=' + encodeURIComponent(v.slug || 'badge') + '&amp;utm_source=invite&amp;utm_campaign=make_yours" target="_blank" rel="noopener">Made with ' + esc(v.brand) + ' \u00B7 Make yours</a></p>' : '') + '</footer>';
     html += '</main>';
 
     if (v.music) html += '<button type="button" class="wl-music" aria-label="Play music" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg></button><audio class="wl-audio" src="' + esc(v.music) + '" loop preload="none"></audio>';

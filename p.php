@@ -255,6 +255,7 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
     <a class="btn wa-btn" href="https://wa.me/?text=<?= rawurlencode("We made our wedding website on $brand and it's beautiful! Make yours and get ₹$refOff off with my link:
 " . $refLink) ?>" target="_blank" rel="noopener">Share on WhatsApp</a>
     <div class="stats"><div><b><?= $refs['joined'] ?></b><span>Friends joined</span></div><div><b><?= $refs['paid'] ?></b><span>Bought a plan</span></div><div><b>₹<?= $refs['available'] ?></b><span><?= $inv['plan'] === 'premium' ? 'Cashback due' : 'Credit to use' ?></span></div></div>
+    <label class="ref-switch"><input type="checkbox" id="show-ref"<?= !empty($inv['show_ref']) ? ' checked' : '' ?>><span><b>Show a small "Make yours" line at the very bottom of my invitation</b><small>It sits below everything else, in small grey text. Friends who make theirs from it count as your referrals. Off unless you turn it on.</small></span></label>
     <?php if ($inv['plan'] === 'premium' && $refs['available'] > 0): ?><p class="note">We send your cashback by UPI to <?= e($inv['phone']) ?>. Message us on WhatsApp to claim it.</p><?php endif; ?>
   </section>
   <?php endif; ?>

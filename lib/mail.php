@@ -211,7 +211,8 @@ function mail_template(array $inv, string $kind): ?array
                 "[box]Receipt\nAmount paid: $amt\nPaid on: $paidOn\nOrder: " . ($inv['rzp_order_id'] ?: '-') . "\nPayment ID: " . ($inv['rzp_payment_id'] ?: '-') . "\nPlan: Premium, live until $until\nSold by: " . (setting('business_name') ?: setting('brand')),
                 ['Share with your guests', $guest],
                 ['Your private page (edit, RSVPs, QR for cards)', $owner],
-                "Love it, or your money back: if you're not happy, you can request a full refund from your private page within 7 days of payment."]];
+                "Love it, or your money back: if you're not happy, you can request a full refund from your private page within 7 days of payment.",
+                ...mail_referral_lines($inv)]];
         case 'refund_requested':
             return ["We've got your refund request: $title", [
                 "# We've got your request",
@@ -240,6 +241,19 @@ function mail_template(array $inv, string $kind): ?array
                 ['See all replies and headcount', $owner]]];
     }
     return null;
+}
+
+/** "Know another couple?" lines with the couple's own referral link (empty if referrals are switched off). */
+function mail_referral_lines(array $inv): array
+{
+    $off = (int)setting('ref_friend_off'); $reward = (int)setting('ref_reward');
+    if ($off <= 0 && $reward <= 0) return [];
+    $link = base_url() . '/?ref=' . $inv['slug'] . '&utm_source=email&utm_campaign=referral';
+    $msg = "We made our wedding invitation on " . setting('brand') . " and guests love it. Make yours" . ($off > 0 ? " and get ₹$off off with my link" : '') . ":\n" . $link;
+    return [
+        'Know another couple getting married?' . ($off > 0 ? " They get ₹$off off with your link" : '') . ($reward > 0 ? ", and you get ₹$reward back for each couple who pays." : '.'),
+        ['Share with a friend on WhatsApp', 'https://wa.me/?text=' . rawurlencode($msg)],
+    ];
 }
 
 /** Everything that happens once a real payment lands: Meta purchase, receipt to the couple, a note to the owner. */

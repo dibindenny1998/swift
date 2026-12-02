@@ -252,6 +252,8 @@ function db(): PDO
     if (!in_array('last_campaign', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN last_campaign TEXT');
     if (!in_array('last_source', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN last_source TEXT');
     if (!in_array('preview_opens', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN preview_opens INTEGER NOT NULL DEFAULT 0');
+    // paid couples can choose to show a small "Make yours" line (off by default: Premium promises no mark)
+    if (!in_array('show_ref', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN show_ref INTEGER NOT NULL DEFAULT 0');
     if (!in_array('link_mails', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN link_mails INTEGER NOT NULL DEFAULT 0');
     if (!in_array('link_mailed_at', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN link_mailed_at TEXT');
     if (!in_array('trial_ip', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN trial_ip TEXT');
