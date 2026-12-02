@@ -672,7 +672,9 @@ function capi_send(array $inv, string $event, array $custom, string $eventId, bo
     if (!empty($inv['phone'])) $user['ph'] = [hash('sha256', '91' . normalize_phone($inv['phone']))];
     if (!empty($inv['email'])) $user['em'] = [hash('sha256', strtolower(trim($inv['email'])))];
     if (!empty($inv['fbp'])) $user['fbp'] = $inv['fbp'];
+    elseif (!empty($_COOKIE['_fbp'])) $user['fbp'] = (string)$_COOKIE['_fbp'];
     if (!empty($inv['fbclid'])) $user['fbc'] = 'fb.1.' . (strtotime($inv['created_at']) * 1000) . '.' . $inv['fbclid'];
+    if (visitor_id() !== '') $user['external_id'] = [hash('sha256', visitor_id())];
     $payload = json_encode(['data' => [[
         'event_name' => $event,
         'event_time' => time(),
@@ -727,6 +729,7 @@ function pixel_snippet(): string
     if ($id === '' || !preg_match('/^\d{5,20}$/', $id)) return '<script>window.fbq=window.fbq||function(){};</script>';
     $id = e($id);
     $u = $GLOBALS['wl_pixel_user'] ?? [];
+    if (visitor_id() !== '') $u['external_id'] = visitor_id();
     $am = $u ? ',' . json_encode($u, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) : '';
     return "<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','{$id}'{$am});fbq('track','PageView');</script>";
 }
@@ -887,6 +890,16 @@ require_once __DIR__ . '/cashfree.php';
 
 // signed-in customers: open their session before any page output
 if (PHP_SAPI !== 'cli' && !empty($_COOKIE['wluser'])) current_user();
+// one anonymous id per browser, shared by the pixel and the server (Meta "external_id"), so Meta can join a visitor's events
+if (PHP_SAPI !== 'cli' && !headers_sent()) {
+    $vid = (string)($_COOKIE['wl_vid'] ?? '');
+    if (!preg_match('/^[a-f0-9]{24}$/', $vid)) {
+        $vid = rand_hex(12);
+        setcookie('wl_vid', $vid, ['expires' => time() + 86400 * 400, 'path' => '/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => false, 'samesite' => 'Lax']);
+        $_COOKIE['wl_vid'] = $vid;
+    }
+}
+function visitor_id(): string { $v = (string)($_COOKIE['wl_vid'] ?? ''); return preg_match('/^[a-f0-9]{24}$/', $v) ? $v : ''; }
 
 // referral links (/?ref=arjun-meera): remember who sent this visitor for 60 days
 if (PHP_SAPI !== 'cli' && isset($_GET['ref']) && is_string($_GET['ref']) && preg_match('/^[a-z0-9-]{3,60}$/', $_GET['ref']) && !headers_sent()) {
