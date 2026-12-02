@@ -70,12 +70,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($amt > 0) $pdo->prepare('INSERT INTO adspend (day, amount, note, created_at) VALUES (?,?,?,?)')->execute([$day, $amt, mb_substr(trim((string)($_POST['note'] ?? '')), 0, 80), now()]);
         header('Location: /admin/?saved=spend'); exit;
     }
+    if (in_array($act, ['refund_go', 'refund_mark', 'refund_reject'], true)) {
+        $st = $pdo->prepare('SELECT * FROM refunds WHERE id = ?'); $st->execute([(int)($_POST['id'] ?? 0)]); $rf = $st->fetch();
+        $msg = 'notfound';
+        if ($rf && $rf['status'] === 'requested') {
+            if ($act === 'refund_go') { [$ok, $m] = refund_process($rf); $msg = $ok ? 'refunded' : 'error'; }
+            elseif ($act === 'refund_mark') { refund_mark_done($rf, 'manual'); $msg = 'refunded'; }
+            else { $pdo->prepare("UPDATE refunds SET status = 'rejected', done_at = ? WHERE id = ?")->execute([now(), $rf['id']]); $msg = 'rejected'; }
+        }
+        header('Location: /admin/?v=refunds&r=' . $msg); exit;
+    }
     if ($act === 'spend_del') {
         $pdo->prepare('DELETE FROM adspend WHERE id = ?')->execute([(int)($_POST['id'] ?? 0)]);
         header('Location: /admin/'); exit;
     }
     if ($act === 'settings') {
-        foreach (['brand', 'business_name', 'site_domain', 'demo_video', 'support_phone', 'support_email', 'address', 'pixel_id', 'clarity_id', 'test_email'] as $k) set_setting($k, mb_substr(trim((string)($_POST[$k] ?? '')), 0, 200));
+        foreach (['brand', 'business_name', 'site_domain', 'demo_video', 'support_phone', 'support_email', 'notify_email', 'address', 'pixel_id', 'clarity_id', 'test_email'] as $k) set_setting($k, mb_substr(trim((string)($_POST[$k] ?? '')), 0, 200));
         $tc = preg_replace('/\D/', '', (string)($_POST['test_code'] ?? '')); set_setting('test_code', strlen($tc) === 6 ? $tc : '');
         foreach (['price_premium', 'price_built', 'founding_price'] as $k) { $v = (int)($_POST[$k] ?? 0); if ($v >= 1) set_setting($k, (string)$v); }
         foreach (['founding_total', 'founding_taken', 'launch_total'] as $k) if (isset($_POST[$k])) set_setting($k, (string)max(0, (int)$_POST[$k]));
@@ -223,6 +233,9 @@ site_head('Admin | ' . setting('brand'));
     <a href="/admin/?v=customers" class="<?= $view === 'customers' ? 'on' : '' ?>">Customers</a>
     <a href="/admin/?v=users" class="<?= $view === 'users' ? 'on' : '' ?>">Accounts</a>
     <a href="/admin/?v=refs" class="<?= $view === 'refs' ? 'on' : '' ?>">Referrals</a>
+    <?php $rfOpen = (int)$pdo->query("SELECT COUNT(*) FROM refunds WHERE status = 'requested'")->fetchColumn(); ?>
+    <a href="/admin/?v=refunds" class="<?= $view === 'refunds' ? 'on' : '' ?>">Refunds<?= $rfOpen ? ' (' . $rfOpen . ')' : '' ?></a>
+    <a href="/admin/?v=emails" class="<?= $view === 'emails' ? 'on' : '' ?>">Emails</a>
     <a href="/admin/?v=blog" class="<?= $view === 'blog' ? 'on' : '' ?>">Blog</a>
     <a href="/admin/?v=custom" class="<?= $view === 'custom' ? 'on' : '' ?>">Custom</a>
     <a href="/admin/?v=images" class="<?= $view === 'images' ? 'on' : '' ?>">Images</a>
@@ -390,6 +403,37 @@ site_head('Admin | ' . setting('brand'));
     <tr><td><?= date('j M Y', strtotime($r['created_at'])) ?></td><td><b><?= e($r['name']) ?></b></td><td><a href="mailto:<?= e($r['email']) ?>"><?= e($r['email']) ?></a></td>
     <td><?= $r['phone'] ? '<a href="https://wa.me/91' . e($r['phone']) . '" target="_blank" rel="noopener">' . e($r['phone']) . '</a>' : '<small>not added yet</small>' ?></td>
     <td><?= e(ucfirst((string)$r['via'])) ?></td><td class="n"><?= (int)$r['ninv'] ?></td><td class="n"><?= (int)$r['nbio'] ?></td><td><?= $r['last_login'] ? date('j M, g:i a', strtotime($r['last_login'])) : '' ?></td></tr>
+  <?php endforeach; ?></tbody></table></div><?php endif; ?>
+
+<?php elseif ($view === 'refunds'): ?>
+  <?php $rr = $_GET['r'] ?? ''; if ($rr): ?><p class="ok-msg"><?= ['refunded' => 'Refund done. The couple has been emailed.', 'rejected' => 'Marked as declined.', 'error' => 'Cashfree could not refund it. See the error below, or refund it in Cashfree and use "Mark refunded".', 'notfound' => 'That request was already handled.'][$rr] ?? '' ?></p><?php endif; ?>
+  <h1>Refund requests</h1>
+  <p class="lead">Couples can ask from their private page within <?= REFUND_DAYS ?> days of paying. "Refund via Cashfree" sends the money back straight away. Once refunded, their link turns into a preview and they get an email.</p>
+  <?php $rows = $pdo->query("SELECT r.*, i.data, i.phone, i.token, i.slug, i.rzp_order_id, i.paid_at FROM refunds r JOIN invites i ON i.id = r.invite_id ORDER BY (r.status = 'requested') DESC, r.id DESC LIMIT 100")->fetchAll(); ?>
+  <?php if (!$rows): ?><p class="lead">No refund requests. 🎉</p><?php else: ?>
+  <div class="scroll"><table class="tbl"><thead><tr><th>Couple</th><th>Amount</th><th>Reason</th><th>Asked</th><th>Status</th><th></th></tr></thead><tbody>
+  <?php foreach ($rows as $row): $dd = json_decode($row['data'], true) ?: []; ?>
+    <tr><td><b><?= e(invite_title($dd)) ?></b><br><?= e($row['phone']) ?><br><a href="/p/<?= e($row['token']) ?>" target="_blank" rel="noopener">Their page</a><?php if ($row['phone']): ?> · <a href="https://wa.me/91<?= e($row['phone']) ?>?text=<?= rawurlencode('Hi! This is TheWedLink about your refund request for ' . invite_title($dd) . '. ') ?>" target="_blank" rel="noopener">WhatsApp</a><?php endif; ?></td>
+      <td>₹<?= number_format($row['amount'] / 100) ?><br><small>Order <?= e($row['rzp_order_id'] ?: '-') ?></small></td>
+      <td><?= e($row['reason']) ?><?= $row['note'] ? '<br><small>' . e($row['note']) . '</small>' : '' ?></td>
+      <td><?= e(date('j M, g:i a', strtotime($row['created_at']))) ?></td>
+      <td><?= $row['status'] === 'requested' ? '<span class="pill">Waiting</span>' : ($row['status'] === 'refunded' ? '<span class="pill ok">Refunded</span><br><small>' . e(date('j M', strtotime((string)$row['done_at']))) . '</small>' : '<span class="pill">Declined</span>') ?><?= $row['error'] ? '<br><small style="color:#C62828">' . e($row['error']) . '</small>' : '' ?></td>
+      <td><?php if ($row['status'] === 'requested'): ?>
+        <form method="post" onsubmit="return confirm('Refund ₹<?= number_format($row['amount'] / 100) ?> through Cashfree now?')"><?= csrf_field() ?><input type="hidden" name="act" value="refund_go"><input type="hidden" name="id" value="<?= (int)$row['id'] ?>"><button class="btn small" style="width:auto">Refund via Cashfree</button></form>
+        <form method="post" style="margin-top:6px"><?= csrf_field() ?><input type="hidden" name="act" value="refund_mark"><input type="hidden" name="id" value="<?= (int)$row['id'] ?>"><button class="btn small alt" style="width:auto">Mark refunded</button></form>
+        <form method="post" style="margin-top:6px" onsubmit="return confirm('Decline this request? Talk to the couple first.')"><?= csrf_field() ?><input type="hidden" name="act" value="refund_reject"><input type="hidden" name="id" value="<?= (int)$row['id'] ?>"><button class="linkbtn">Decline</button></form>
+      <?php endif; ?></td></tr>
+  <?php endforeach; ?></tbody></table></div><?php endif; ?>
+
+<?php elseif ($view === 'emails'): ?>
+  <h1>Emails sent</h1>
+  <p class="lead">Every email the site sent, newest first. "Failed" means the server could not hand it over for delivery.</p>
+  <?php $rows = $pdo->query("SELECT m.*, i.data FROM mail_log m LEFT JOIN invites i ON i.id = m.invite_id ORDER BY m.id DESC LIMIT 200")->fetchAll(); ?>
+  <?php if (!$rows): ?><p class="lead">No emails yet.</p><?php else: ?>
+  <div class="scroll"><table class="tbl"><thead><tr><th>When</th><th>Type</th><th>To</th><th>Subject</th><th>Sent</th></tr></thead><tbody>
+  <?php $names = ['draft_saved' => 'Invitation saved', 'draft_nudge' => 'Come back nudge', 'trial_start' => 'Live free started', 'trial_reminder' => 'Free days end tomorrow', 'trial_ended' => 'Now a preview', 'preview_full' => 'Preview full', 'pay_abandoned' => 'Payment not finished', 'receipt' => 'Payment receipt', 'refund_requested' => 'Refund request received', 'refund_done' => 'Refund done', 'rsvp_digest' => 'New RSVPs', 'payment' => 'To you: new payment', 'refund' => 'To you: refund request'];
+  foreach ($rows as $row): ?>
+    <tr><td><?= e(date('j M, g:i a', strtotime($row['created_at']))) ?></td><td><?= e($names[$row['kind']] ?? $row['kind']) ?></td><td><?= e($row['to_addr']) ?></td><td><?= e($row['subject']) ?></td><td><?= $row['ok'] ? '✅' : '<span style="color:#C62828">Failed</span>' ?></td></tr>
   <?php endforeach; ?></tbody></table></div><?php endif; ?>
 
 <?php elseif ($view === 'refs'):
@@ -587,7 +631,8 @@ site_head('Admin | ' . setting('brand'));
         <div class="field"><label for="b7">Demo video (YouTube, Vimeo or Drive link)</label><input id="b7" name="demo_video" value="<?= e(setting('demo_video')) ?>" placeholder="https://youtu.be/…"><small>Plays in the design previews on the home and Designs pages.</small></div>
         <div class="field"><label for="b2">Legal business name (exactly as registered with your payment gateway)</label><input id="b2" name="business_name" value="<?= e(setting('business_name')) ?>"></div>
         <div class="field"><label for="b3">Support WhatsApp number</label><input id="b3" name="support_phone" inputmode="tel" value="<?= e(setting('support_phone')) ?>"></div>
-        <div class="field"><label for="b4">Support email</label><input id="b4" name="support_email" type="email" value="<?= e(setting('support_email')) ?>"></div>
+        <div class="field"><label for="b4">Support email</label><input id="b4" name="support_email" type="email" value="<?= e(setting('support_email')) ?>"><small>Couples' replies to our emails go here.</small></div>
+        <div class="field"><label for="b4n">Notify me at (new payments, refund requests)</label><input id="b4n" name="notify_email" type="email" value="<?= e(setting('notify_email')) ?>"><small>Leave empty to use the support email.</small></div>
       </div>
       <div class="field"><label for="b5">Address</label><input id="b5" name="address" value="<?= e(setting('address')) ?>"></div>
       <h3 style="margin-top:18px">Test login for payment gateway review</h3>

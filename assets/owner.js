@@ -95,7 +95,7 @@
     go.disabled = true; go.textContent = 'Getting your link…';
     // open the WhatsApp window now, inside the tap, so in-app browsers don't block it
     var names = (C.data.p1 || '') + ' & ' + (C.data.p2 || '');
-    post('/api.php?a=preview_link', Object.assign({ t: C.t, phone: phone }, src())).then(function (r) {
+    post('/api.php?a=preview_link', Object.assign({ t: C.t, phone: phone, email: (document.getElementById('fam-email') || {}).value || '' }, src())).then(function (r) {
       if (!r.ok) { go.disabled = false; go.innerHTML = label; ferr.textContent = r.error || 'Could not get your link. Try again.'; return; }
       if (r.eid) try { fbq('track', 'StartTrial', { value: C.prices.premium, currency: 'INR', predicted_ltv: C.prices.premium }, { eventID: r.eid }); } catch (x) {}
       var msg = 'Our wedding invitation (' + names + ')\nLink to share with guests: ' + r.link + '\nMy private edit page, keep it safe: ' + r.owner;
@@ -296,6 +296,21 @@
 
   document.querySelectorAll('.js-up').forEach(function (b) {
     b.addEventListener('click', function () { startPay(b, b.dataset.plan); });
+  });
+
+  // money-back request
+  var rf = document.getElementById('rf-form');
+  if (rf) rf.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var er = document.getElementById('rf-err'), b = rf.querySelector('button'), em = document.getElementById('rf-email');
+    var reason = document.getElementById('rf-reason').value;
+    if (!reason) { er.textContent = 'Please pick a reason.'; return; }
+    if (!confirm('Request a full refund? Your link will go back to being a preview once it is refunded.')) return;
+    b.disabled = true; er.textContent = '';
+    post('/api.php?a=refund_request', { t: C.t, reason: reason, note: document.getElementById('rf-note').value, email: em ? em.value : '' }).then(function (r) {
+      if (!r.ok) { b.disabled = false; er.textContent = r.error || 'Could not send. Try again.'; return; }
+      location.href = location.pathname + '#refund'; location.reload();
+    }).catch(function () { b.disabled = false; er.textContent = 'No connection. Try again.'; });
   });
 
   // "Add another celebration" chips

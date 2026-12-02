@@ -428,6 +428,25 @@ try {
         json_out(['ok' => true]);
     }
 
+    case 'refund_request': {
+        // 7-day money-back promise: the couple asks from their private page; the owner approves in admin
+        $j = body_json();
+        $inv = find_invite('token', (string)($j['t'] ?? ''));
+        if (!$inv) json_out(['ok' => false, 'error' => 'This invite was not found.'], 404);
+        if (!refund_eligible($inv)) json_out(['ok' => false, 'error' => 'Refunds can be requested within ' . REFUND_DAYS . ' days of payment. Message us on WhatsApp and we will help.'], 422);
+        $reason = clip($j['reason'] ?? '', 80); $note = clip($j['note'] ?? '', 500);
+        if ($reason === '') json_out(['ok' => false, 'error' => 'Pick a reason, so we can do better.'], 422);
+        $em = strtolower(clip($j['email'] ?? '', 120));
+        if ($em !== '' && filter_var($em, FILTER_VALIDATE_EMAIL) && empty($inv['email'])) db()->prepare('UPDATE invites SET email = ? WHERE id = ?')->execute([$em, $inv['id']]);
+        db()->prepare('INSERT INTO refunds (invite_id, amount, reason, note, created_at) VALUES (?,?,?,?,?)')->execute([$inv['id'], (int)$inv['amount'], $reason, $note, now()]);
+        $now = find_invite('id', (string)$inv['id']) ?: $inv;
+        couple_mail($now, 'refund_requested');
+        notify_owner('Refund request ₹' . number_format($inv['amount'] / 100) . ': ' . invite_title(invite_data($inv)), [
+            'A couple has asked for a refund.', 'Couple: ' . invite_title(invite_data($inv)) . "\nPhone: " . ($inv['phone'] ?: '-') . "\nReason: $reason\nNote: " . ($note ?: '-'),
+            ['Review in admin', base_url() . '/admin/?v=refunds']], 'refund', (int)$inv['id']);
+        json_out(['ok' => true]);
+    }
+
     case 'quick_event': {
         // "Add another celebration" from the couple's page
         $j = body_json();
@@ -454,6 +473,9 @@ try {
         if (!$inv) json_out(['ok' => false, 'error' => 'This invite was not found.'], 404);
         $phone = normalize_phone((string)($j['phone'] ?? ''));
         if (strlen($phone) !== 10) json_out(['ok' => false, 'field' => 'phone', 'error' => 'Enter your 10-digit WhatsApp number.'], 422);
+        $em = strtolower(clip($j['email'] ?? '', 120));
+        if ($em !== '' && !filter_var($em, FILTER_VALIDATE_EMAIL)) json_out(['ok' => false, 'field' => 'email', 'error' => 'That email looks incomplete. Fix it, or leave it empty.'], 422);
+        if ($em !== '') db()->prepare('UPDATE invites SET email = ? WHERE id = ?')->execute([$em, $inv['id']]);
         $st = db()->prepare('SELECT COUNT(*) FROM invites WHERE trial_ip = ? AND preview_at > ?');
         $st->execute([client_ip(), date('Y-m-d H:i:s', time() - 86400)]);
         if ((int)$st->fetchColumn() >= 12) json_out(['ok' => false, 'error' => 'Too many previews from this connection today. Try again tomorrow.'], 429);
@@ -473,7 +495,8 @@ try {
         }
         attach_to_user('invites', (int)$inv['id']);
         $now = find_invite('id', (string)$inv['id']) ?: $inv;
-        if ($trial && !empty($now['email'])) send_trial_mail($now['email'], $now, 'start');
+        if ($trial) couple_mail($now, 'trial_start');
+        elseif (!empty($now['email'])) couple_mail($now, 'draft_saved');
         $eid = 'trial_' . $inv['id'];
         if ($first) capi_send($now, 'StartTrial', ['currency' => 'INR', 'value' => price('premium'), 'predicted_ltv' => price('premium')], $eid);
         json_out(['ok' => true, 'trial' => $trial, 'days' => TRIAL_DAYS, 'eid' => $first ? $eid : '', 'link' => base_url() . '/i/' . $inv['slug'], 'owner' => base_url() . '/p/' . $inv['token'], 'phone' => $phone]);
@@ -502,7 +525,7 @@ try {
         if ($u) attach_to_user('invites', (int)$inv['id']);
         start_trial(find_invite('id', (string)$inv['id']) ?: $inv);
         $now = find_invite('id', (string)$inv['id']);
-        if ($now && $email !== '') send_trial_mail($email, $now, 'start');
+        if ($now) couple_mail($now, 'trial_start');
         $trialId = 'trial_' . $inv['id'];
         if ($now) capi_send($now, 'StartTrial', ['currency' => 'INR', 'value' => price('premium'), 'predicted_ltv' => price('premium')], $trialId);
         json_out(['ok' => true, 'days' => TRIAL_DAYS, 'eid' => $trialId]);

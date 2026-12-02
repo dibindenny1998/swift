@@ -87,6 +87,7 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
     <form class="fam-form" id="fam-form" novalidate>
       <label class="trial-lbl" for="fam-phone">Your WhatsApp number</label>
       <div class="trial-ph"><span>+91</span><input id="fam-phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="10-digit mobile number" value="<?= e($inv['phone'] ?? '') ?>"></div>
+      <?php if (empty($inv['email'])): ?><input id="fam-email" class="fam-email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="Email for reminders and receipt (optional)"><?php endif; ?>
       <button class="btn" id="fam-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z" fill="currentColor"/></svg>Get my link on WhatsApp</button>
       <p class="err" id="fam-err" role="alert"></p>
       <p class="trial-note">No payment. We only message you about your invite, never your guests.</p>
@@ -217,6 +218,27 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
       <button class="btn">Add to my website</button>
       <p class="keep-msg" id="ev-msg" role="status"></p>
     </form>
+  </section>
+  <?php endif; ?>
+  <?php $rfLast = refund_latest((int)$inv['id']); if ($paid && (refund_eligible($inv) || $rfLast)): ?>
+  <section class="card refund-card" id="refund">
+    <?php if ($rfLast && $rfLast['status'] === 'refunded'): ?>
+      <h2>Refund done</h2><p class="lead">We refunded ₹<?= number_format($rfLast['amount'] / 100) ?> on <?= date('j F', strtotime($rfLast['done_at'])) ?>. It reaches your account in 5 to 7 working days.</p>
+    <?php elseif ($rfLast): ?>
+      <h2>Refund requested</h2><p class="lead">We got your request on <?= date('j F, g:i a', strtotime($rfLast['created_at'])) ?>. We'll process it within 1 working day and let you know.</p>
+    <?php else: ?>
+      <details><summary>Not happy? Request a refund</summary>
+      <p class="lead">Our promise: love it, or your money back within <?= REFUND_DAYS ?> days of payment (until <?= date('j F', strtotime($inv['paid_at']) + REFUND_DAYS * 86400) ?>). Tell us what went wrong. Often we can fix it the same day.</p>
+      <form id="rf-form" class="rf-form" novalidate>
+        <label>Reason<select id="rf-reason"><option value="">Choose</option><option>Something isn't working</option><option>Didn't like how it looks</option><option>Our plans changed</option><option>Paid by mistake</option><option>Other</option></select></label>
+        <label>Anything else? <small>(optional)</small><textarea id="rf-note" rows="2" maxlength="500"></textarea></label>
+        <?php if (!invite_mail_to($inv)): ?><label>Email for the confirmation <small>(optional)</small><input id="rf-email" type="email" maxlength="120"></label><?php endif; ?>
+        <button class="btn alt">Request refund of ₹<?= number_format($inv['amount'] / 100) ?></button>
+        <p class="err" id="rf-err" role="alert"></p>
+      </form>
+      <?= wa_help('Hi! I have a problem with our wedding invitation (' . invite_title($d) . ') and would like help before asking for a refund.', 'Or chat with us on WhatsApp first') ?>
+      </details>
+    <?php endif; ?>
   </section>
   <?php endif; ?>
   <?php if (!current_user()): ?><section class="card acct-nudge"><h2>Keep it safe in your account</h2><p class="lead">Sign in once and find this invite on any phone, any time, without this link.</p><a class="btn small" href="/account">Sign in or create an account</a></section><?php endif; ?>

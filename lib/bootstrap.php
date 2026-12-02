@@ -267,6 +267,7 @@ function db(): PDO
     )");
     $pdo->exec('CREATE INDEX IF NOT EXISTS idx_inv_ref ON invites(referred_by)');
     accounts_schema($pdo);
+    mail_schema($pdo);
     // v4: brand renamed to TheWedLink (only if the old default was saved in admin)
     if (!$pdo->query("SELECT 1 FROM settings WHERE k = 'mig_brand_v4'")->fetchColumn()) {
         $pdo->exec("UPDATE settings SET v = 'TheWedLink' WHERE k IN ('brand', 'business_name') AND v = 'WedLink'");
@@ -316,6 +317,7 @@ const SETTING_DEFAULTS = [
     'demo_video'      => 'https://youtu.be/Kni0Nd76X5A',
     'support_phone'   => '',
     'support_email'   => '',
+    'notify_email'    => '',
     'test_email'      => '',
     'launch_total'    => '25',
     'launch_from'     => '2026-11-21 00:00:00',
@@ -564,7 +566,7 @@ function mark_paid(array $inv, string $plan, int $amountPaise, ?string $paymentI
     if ($inv['status'] === 'paid') return;
     $st = db()->prepare("UPDATE invites SET status='paid', plan=?, amount=?, rzp_payment_id=?, is_demo=?, paid_at=?, expires_at=?, updated_at=? WHERE id=? AND status!='paid'");
     $st->execute([$plan, $amountPaise, $paymentId, $demo ? 1 : 0, now(), new_expiry($plan), now(), $inv['id']]);
-    if ($st->rowCount() > 0 && !$demo) capi_purchase($inv, $amountPaise);
+    if ($st->rowCount() > 0 && !$demo) on_paid($inv, $amountPaise);
 }
 
 /** Applies a confirmed payment: publishes a draft, or moves a published invite up to a higher plan. */
@@ -583,13 +585,13 @@ function apply_payment_inner(array $inv, string $target, int $amountPaise, ?stri
     if (!empty($inv['trial'])) {  // free trial -> paid: the year starts today
         $st = db()->prepare("UPDATE invites SET plan = ?, amount = ?, rzp_payment_id = ?, is_demo = ?, trial = 0, paid_at = ?, expires_at = ?, updated_at = ? WHERE id = ? AND trial = 1");
         $st->execute([$target, $amountPaise, $paymentId, $demo ? 1 : 0, now(), new_expiry($target), now(), $inv['id']]);
-        if ($st->rowCount() > 0 && !$demo) capi_purchase($inv, $amountPaise);
+        if ($st->rowCount() > 0 && !$demo) on_paid($inv, $amountPaise);
         return;
     }
     if (PLAN_RANK[$target] > (PLAN_RANK[$inv['plan']] ?? 2) && ($paymentId === null || $paymentId !== $inv['rzp_payment_id'])) {
         $st = db()->prepare("UPDATE invites SET plan = ?, amount = amount + ?, rzp_payment_id = ?, is_demo = CASE WHEN amount = 0 THEN ? ELSE is_demo END, expires_at = ?, updated_at = ? WHERE id = ? AND plan = ?");
         $st->execute([$target, $amountPaise, $paymentId, $demo ? 1 : 0, new_expiry($target, invite_expiry($inv)), now(), $inv['id'], $inv['plan']]);
-        if ($st->rowCount() > 0 && !$demo && !$inv['is_demo']) capi_purchase($inv, $amountPaise);
+        if ($st->rowCount() > 0 && !$demo && !$inv['is_demo']) on_paid($inv, $amountPaise);
     }
 }
 
@@ -890,6 +892,7 @@ require __DIR__ . '/sections.php';
 require_once __DIR__ . '/accounts.php';
 require_once __DIR__ . '/payu.php';
 require_once __DIR__ . '/cashfree.php';
+require_once __DIR__ . '/mail.php';
 
 // signed-in customers: open their session before any page output
 if (PHP_SAPI !== 'cli' && !empty($_COOKIE['wluser'])) current_user();
@@ -940,7 +943,7 @@ function customer_rows(): array
 if (PHP_SAPI !== 'cli' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
     register_shutdown_function(function () {
         if (function_exists('fastcgi_finish_request')) @fastcgi_finish_request();
-        try { run_trial_reminders(); } catch (Throwable $t) {}
+        try { run_mail_jobs(); } catch (Throwable $t) {}
     });
 }
 

@@ -502,3 +502,8 @@ body.quick-start .steps-nav { display: none; }
 .pv-meter.full .pv-bar i { background: #C62828; }
 .pv-meter.full strong { color: #C62828; }
 .pay-list b { color: var(--ink); }
+.fam-email { width: 100%; margin: 0 0 10px; padding: 12px 14px; border: 1px solid var(--hair); border-radius: 14px; background: #fff; font: 400 1rem var(--body); }
+.refund-card details summary { cursor: pointer; color: var(--ink-2); font-weight: 600; }
+.rf-form { display: grid; gap: 10px; margin-top: 12px; }
+.rf-form label { display: grid; gap: 4px; font-weight: 600; font-size: .9rem; }
+.rf-form select, .rf-form textarea, .rf-form input { padding: 11px 12px; border: 1px solid var(--hair); border-radius: 12px; background: #fff; font: 400 1rem var(--body); }
