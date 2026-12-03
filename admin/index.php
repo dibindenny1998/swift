@@ -248,6 +248,7 @@ site_head('Admin | ' . setting('brand'));
     <a href="/admin/?v=custom" class="<?= $view === 'custom' ? 'on' : '' ?>">Custom</a>
     <a href="/admin/?v=images" class="<?= $view === 'images' ? 'on' : '' ?>">Images</a>
     <a href="/admin/?v=settings" class="<?= $view === 'settings' ? 'on' : '' ?>">Settings</a>
+    <a href="/admin/partners.php">Partners</a>
     <a href="/admin/m.php">Phone view</a>
     <a href="/admin/?logout=1">Log out</a>
   </nav>

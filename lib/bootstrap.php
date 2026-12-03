@@ -273,6 +273,7 @@ function db(): PDO
     $pdo->exec('CREATE INDEX IF NOT EXISTS idx_inv_ref ON invites(referred_by)');
     accounts_schema($pdo);
     mail_schema($pdo);
+    partner_schema($pdo);
     // v4: brand renamed to TheWedLink (only if the old default was saved in admin)
     if (!$pdo->query("SELECT 1 FROM settings WHERE k = 'mig_brand_v4'")->fetchColumn()) {
         $pdo->exec("UPDATE settings SET v = 'TheWedLink' WHERE k IN ('brand', 'business_name') AND v = 'WedLink'");
@@ -405,7 +406,12 @@ function premium_price_html(?int $amount = null): string
 /** The slim bar at the top of every page with a live countdown */
 function offer_bar(): string
 {
-    if (!offer_active()) return '';
+    $pb = function_exists('partner_bar') ? partner_bar() : '';
+    if (!offer_active()) return $pb;
+    return $pb . offer_bar_inner();
+}
+function offer_bar_inner(): string
+{
     $end = offer_end();
     return '<div class="offer-bar" id="offer-bar"><a href="/pricing"><b>Early couple offer</b><span class="ob-price">Premium <s>₹' . regular_price('premium') . '</s> ₹' . offer_price() . '</span>'
         . '<span class="ob-left">ends in <span class="ob-cd" data-end="' . ($end * 1000) . '">' . max(0, (int)ceil(($end - time()) / 86400)) . ' days</span></span><span class="ob-go">Grab it →</span></a></div>'
@@ -422,9 +428,12 @@ function price_breakdown(array $inv, string $target): array
     $base = $from === null ? price($target) : max(0, price($target) - price($from));
     // a couple who came from a friend's link gets money off their first payment
     $friend = (!empty($inv['referred_by']) && (int)$inv['amount'] === 0) ? min($base, max(0, (int)setting('ref_friend_off'))) : 0;
+    // a couple sent by a partner gets the partner discount instead (never both)
+    $partner = function_exists('partner_discount') ? partner_discount($inv, $base) : 0;
+    if ($partner > 0) $friend = 0;
     // reward credit this couple earned by sending friends who paid
-    $credit = min($base - $friend, ref_stats($inv)['available']);
-    return ['base' => $base, 'friend' => $friend, 'credit' => max(0, $credit), 'total' => max(0, $base - $friend - $credit)];
+    $credit = min($base - $friend - $partner, ref_stats($inv)['available']);
+    return ['base' => $base, 'friend' => $friend, 'partner' => $partner, 'credit' => max(0, $credit), 'total' => max(0, $base - $friend - $partner - $credit)];
 }
 function upgrade_price(array $inv, string $target): int { return price_breakdown($inv, $target)['total']; }
 
@@ -885,7 +894,7 @@ function site_footer(): void
         . '<nav class="ft-col" aria-label="Help"><h3>Help</h3><a href="/legal.php?p=contact">Contact</a>'
         . ($wa ? '<a href="https://wa.me/91' . e($wa) . '" rel="noopener">WhatsApp us</a><a href="tel:+91' . e($wa) . '">+91 ' . e($wa) . '</a>' : '')
         . ($mail ? '<a href="mailto:' . $mail . '">' . $mail . '</a>' : '')
-        . '<a href="/legal.php?p=terms">Terms</a><a href="/legal.php?p=privacy">Privacy</a><a href="/legal.php?p=refund">Refunds</a><a href="/legal.php?p=delivery">Service delivery</a></nav>'
+        . '<a href="/partner">Become a partner</a><a href="/legal.php?p=terms">Terms</a><a href="/legal.php?p=privacy">Privacy</a><a href="/legal.php?p=refund">Refunds</a><a href="/legal.php?p=delivery">Service delivery</a></nav>'
         . '</div>'
         . '<div class="ft-bottom"><p>&copy; ' . date('Y') . ' ' . $brand . ($biz !== '' && strcasecmp($biz, $brand) !== 0 ? ', owned and operated by ' . $biz : '') . ' · ' . e(setting('address')) . '</p><p>Payments secured by Cashfree</p></div>'
         . '</div></footer>'
@@ -904,6 +913,7 @@ require_once __DIR__ . '/accounts.php';
 require_once __DIR__ . '/payu.php';
 require_once __DIR__ . '/cashfree.php';
 require_once __DIR__ . '/mail.php';
+require_once __DIR__ . '/partners.php';
 
 // signed-in customers: open their session before any page output
 if (PHP_SAPI !== 'cli' && !empty($_COOKIE['wluser'])) current_user();

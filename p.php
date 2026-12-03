@@ -8,6 +8,8 @@ $inv = preg_match('/^[a-f0-9]{32}$/', $token) ? find_invite('token', $token) : n
 if (!$inv) { http_response_code(404); header('Location: /'); exit; }
 
 attach_to_user('invites', (int)$inv['id']);
+// came back through a partner's link before paying: that partner gets the couple (last link wins)
+if (($pcx = partner_from_cookie()) && (int)$inv['amount'] === 0 && (int)($inv['partner_id'] ?? 0) !== (int)$pcx['id'] && partner_attach($inv, $pcx)) $inv = find_invite('id', (string)$inv['id']) ?: $inv;
 $brand = setting('brand');
 $d = public_payload($inv);
 $d['brand'] = $brand;
@@ -17,7 +19,8 @@ $live = base_url() . '/i/' . $inv['slug'];
 $ownerUrl = base_url() . '/p/' . $inv['token'];
 $bdS = price_breakdown($inv, 'standard'); $bdP = price_breakdown($inv, 'premium');
 $ps = $paid ? price('standard') : $bdS['total']; $pp = $paid ? price('premium') : $bdP['total'];
-$offFriend = $bdP['friend']; $offCredit = $bdP['credit'];
+$offFriend = $bdP['friend']; $offCredit = $bdP['credit']; $offPartner = $bdP['partner'] ?? 0;
+$ptn = !empty($inv['partner_id']) ? partner_find('id', (string)$inv['partner_id']) : null;
 $refs = ref_stats($inv);
 $refLink = base_url() . '/?ref=' . $inv['slug'];
 $refOff = (int)setting('ref_friend_off'); $refReward = (int)setting('ref_reward');
@@ -179,7 +182,14 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
       <li><?= $tick ?><span>RSVP and headcount for each function, if you want it</span></li>
     </ul>
     <input type="radio" name="plan" value="premium" checked hidden>
-    <?php if ($offFriend || $offCredit): ?><p class="ref-applied">🎁 <?= $offFriend ? '₹' . $offFriend . ' friend discount' : '' ?><?= $offFriend && $offCredit ? ' + ' : '' ?><?= $offCredit ? '₹' . $offCredit . ' referral credit' : '' ?> applied</p><?php endif; ?>
+    <?php if ($offPartner && $ptn): ?><p class="ref-applied">🎁 ₹<?= $offPartner ?> off (<?= partner_off_pct() ?>%) with <?= e(partner_first($ptn)) ?>'s code <b><?= e($ptn['code']) ?></b><?= $offCredit ? ' + ₹' . $offCredit . ' referral credit' : '' ?></p>
+    <?php elseif ($offFriend || $offCredit): ?><p class="ref-applied">🎁 <?= $offFriend ? '₹' . $offFriend . ' friend discount' : '' ?><?= $offFriend && $offCredit ? ' + ' : '' ?><?= $offCredit ? '₹' . $offCredit . ' referral credit' : '' ?> applied</p><?php endif; ?>
+    <?php if (!$offPartner && (int)$inv['amount'] === 0): ?>
+    <details class="pcode"><summary>Have a partner code?</summary>
+      <form class="pcode-f" id="pcode-f" novalidate><input name="code" maxlength="20" autocapitalize="characters" autocomplete="off" placeholder="e.g. ANU10" aria-label="Partner code"><button class="btn alt" type="submit">Apply</button></form>
+      <p class="err" id="pcode-err" role="alert"></p>
+    </details>
+    <?php endif; ?>
     <button type="button" class="btn pay-btn" id="pay">Pay ₹<?= $pp ?> and send to guests</button>
     <p class="value-line">Less than printing 50 cards, and it reaches every guest with maps and RSVP.</p>
     <p class="guar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l6 3v5c0 4-3 7-6 8-3-1-6-4-6-8V5l6-3z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 10l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span><b>Love it, or your money back</b> within 7 days. No questions.</span></p>

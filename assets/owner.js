@@ -145,6 +145,22 @@
     }, 25000);
   }
 
+  // a partner's code, typed before paying
+  var pcf = document.getElementById('pcode-f');
+  if (pcf) pcf.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var inp = pcf.querySelector('input'), err = document.getElementById('pcode-err'), btn = pcf.querySelector('button');
+    var code = inp.value.replace(/[^A-Za-z0-9]/g, '');
+    err.textContent = '';
+    if (code.length < 3) { err.textContent = 'Enter the code you were given'; inp.focus(); return; }
+    btn.disabled = true; btn.textContent = '…';
+    post('/api.php?a=partner_code', { t: C.t, code: code }).then(function (r) {
+      if (!r.ok) { btn.disabled = false; btn.textContent = 'Apply'; err.textContent = r.error || 'Could not apply the code.'; return; }
+      location.href = location.pathname + '#pay';
+      location.reload();
+    }).catch(function () { btn.disabled = false; btn.textContent = 'Apply'; err.textContent = 'No connection. Try again.'; });
+  });
+
   // after unlocking: offer to save the links in their own WhatsApp chat
   if (/[?&]fam=1/.test(location.search)) {
     var waSelf = null; try { waSelf = sessionStorage.getItem('wl_fam_wa'); sessionStorage.removeItem('wl_fam_wa'); } catch (x) {}

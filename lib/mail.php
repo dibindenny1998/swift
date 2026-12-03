@@ -262,6 +262,7 @@ function on_paid(array $inv, int $amountPaise): void
     capi_purchase($inv, $amountPaise);
     $now = find_invite('id', (string)$inv['id']) ?: $inv;
     if ((int)$now['amount'] <= 100 || !empty($now['is_demo'])) return;
+    try { partner_on_paid($inv, $amountPaise); } catch (Throwable $t) {}
     $later = function () use ($now, $amountPaise) {
         couple_mail($now, 'receipt', true);
         $d = invite_data($now); $c = customer_get('invite', (int)$now['id']);

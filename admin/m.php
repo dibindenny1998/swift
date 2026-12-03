@@ -94,6 +94,14 @@ $designs = $all("SELECT theme, COUNT(*) n, SUM(CASE WHEN " . TRIAL_AT . " IS NOT
 $opens = $all("SELECT i.*, $rsvpSub AS rsvps FROM invites i WHERE i.is_demo = 0 AND i.status = 'paid' AND i.views > 0 ORDER BY i.views DESC LIMIT 8");
 $opensTotal = (int)$one("SELECT COALESCE(SUM(views),0) FROM invites WHERE is_demo = 0 AND status = 'paid'");
 
+/* ---------- partners ---------- */
+$ptApps = (int)$one("SELECT COUNT(*) FROM partners WHERE status = 'pending'");
+$ptNew = (int)$one("SELECT COUNT(*) FROM partners WHERE created_at >= ? AND created_at < ?", [$F, $T]);
+$ptLive = (int)$one("SELECT COUNT(*) FROM partners WHERE status = 'approved'");
+$ptStarted = (int)$one("SELECT COUNT(*) FROM invites WHERE partner_id IS NOT NULL AND is_demo = 0 AND created_at >= ? AND created_at < ?", [$F, $T]);
+$ptSales = $all("SELECT i.*, p.name AS pname, p.code AS pcode FROM invites i JOIN partners p ON p.id = i.partner_id WHERE i.partner_comm > 0 AND i.partner_at >= ? AND i.partner_at < ? ORDER BY i.partner_at DESC", [$F, $T]);
+$ptOwed = 0; foreach ($all("SELECT * FROM partners WHERE status = 'approved'") as $pp) $ptOwed += partner_money($pp)['ready'];
+
 /* ---------- helpers ---------- */
 function rs(int $p): string { return '₹' . number_format($p / 100, 0, '.', ','); }
 function pc(int $a, int $b): string { return $b > 0 ? round($a * 100 / $b) . '%' : '–'; }
@@ -281,6 +289,17 @@ $link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
       <div class="row"><div class="who"><b><?= e(title_of($row)) ?></b><small><?= e(design($row['theme'])) ?> · <?= e(date('j M, g:i a', strtotime((string)$row['paid_at']))) ?> · <?= e($src) ?></small></div><span class="amt"><?= rs((int)$row['amount']) ?></span></div>
     <?php endforeach; ?>
     <?php if ($bioN): ?><div class="row"><div class="who"><b>Biodata</b><small><?= $bioN ?> paid</small></div><span class="amt"><?= rs($bioRev) ?></span></div><?php endif; ?>
+  </div>
+
+  <h2>Partners <em><?= e($rLabel) ?></em></h2>
+  <section class="grid" aria-label="Partners">
+    <div class="tile"><span>Applications</span><b><?= $ptApps ?></b><small><?= $ptApps ? 'waiting for you' : 'none waiting' ?><?= $ptNew ? ' · ' . $ptNew . ' new' : '' ?></small></div>
+    <div class="tile"><span>Partner couples</span><b><?= $ptStarted ?></b><small><?= count($ptSales) ?> paid · <?= $ptLive ?> partners live</small></div>
+  </section>
+  <div class="card" style="margin-top:10px">
+    <?php foreach ($ptSales as $row): ?><div class="row"><div class="who"><b><?= e(title_of($row)) ?></b><small>via <?= e($row['pname']) ?> · <?= e($row['pcode']) ?> · partner earns <?= rs((int)$row['partner_comm']) ?></small></div><span class="amt"><?= rs((int)$row['amount']) ?></span></div><?php endforeach; ?>
+    <div class="row"><div class="who"><b>Ready to pay partners</b><small>across all partners, all time</small></div><span class="amt" style="color:var(--ink)"><?= rs($ptOwed) ?></span></div>
+    <?php if ($isAdmin): ?><div class="row"><a class="btn ghost" href="/admin/partners.php">Open partners</a></div><?php endif; ?>
   </div>
 
   <h2>Where couples came from <em><?= e($rLabel) ?></em></h2>

@@ -158,6 +158,8 @@ try {
                 $pdo->prepare('UPDATE invites SET referred_by = ? WHERE id = ?')->execute([$by['id'], $inv['id']]);
                 $inv['referred_by'] = $by['id'];
             }
+            // or the partner whose link they came from
+            if (($pp = partner_from_cookie()) && partner_attach($inv, $pp)) $inv['partner_id'] = $pp['id'];
         }
         if ($inv['status'] === 'paid' && !theme_allowed($theme, $inv['plan'])) json_out(['ok' => false, 'error' => design_error($theme)], 422);
         $prev = invite_data($inv);
@@ -472,6 +474,20 @@ try {
         usort($evs, fn($a, $b) => strcmp($a['date'] . ($a['time'] ?? ''), $b['date'] . ($b['time'] ?? '')));
         $d['events'] = $evs;
         db()->prepare('UPDATE invites SET data = ?, updated_at = ? WHERE id = ?')->execute([json_encode($d, JSON_UNESCAPED_UNICODE), now(), $inv['id']]);
+        json_out(['ok' => true]);
+    }
+
+    case 'partner_code': {
+        // a couple types a partner's code before paying (they saw a status, but didn't tap the link)
+        $j = body_json();
+        $inv = find_invite('token', (string)($j['t'] ?? ''));
+        if (!$inv) json_out(['ok' => false, 'error' => 'This invite was not found. Refresh the page and try again.'], 404);
+        if ((int)$inv['amount'] > 0) json_out(['ok' => false, 'error' => 'Codes work only on the first payment.'], 422);
+        $code = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string)($j['code'] ?? '')));
+        $p = $code !== '' ? partner_find('code', $code) : null;
+        if (!partner_active($p)) json_out(['ok' => false, 'error' => 'That code is not valid. Check the spelling and try again.'], 422);
+        if (partner_is_self($p, $inv)) json_out(['ok' => false, 'error' => 'You can\'t use your own partner code.'], 422);
+        partner_attach($inv, $p);
         json_out(['ok' => true]);
     }
 

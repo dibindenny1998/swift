@@ -536,3 +536,11 @@ body.quick-start .steps-nav { display: none; }
 .later-sheet h3 { margin: 0 34px 6px 0; font-size: 1.3rem; }
 .later-sheet .later-h { margin-bottom: 12px; }
 .later-x { position: absolute; right: 12px; top: 10px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #F4ECE8; font-size: 1.3rem; line-height: 1; cursor: pointer; color: var(--ink-2); }
+
+/* partner code at checkout */
+.pcode { margin: 0 0 12px; font-size: .92rem; }
+.pcode summary { cursor: pointer; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; width: max-content; }
+.pcode-f { display: flex; gap: 8px; margin-top: 10px; }
+.pcode-f input { flex: 1; min-width: 0; font: inherit; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line, #E6D9D3); text-transform: uppercase; }
+.pcode-f .btn { width: auto; padding: 0 18px; }
+.pcode .err:empty { display: none; }
