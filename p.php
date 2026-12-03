@@ -57,7 +57,7 @@ $cfg = [
     't' => $inv['token'], 'paid' => $paid, 'plan' => $inv['plan'], 'data' => $d,
     'prices' => ['free' => 0, 'standard' => $ps, 'premium' => $pp], 'upgrade' => $upgradeDiff, 'upgrades' => $upgrades, 'defaultPlan' => $defaultPlan,
     'rank' => PLAN_RANK, 'tierNames' => TIER_NAMES, 'live' => payments_live(),
-    'signedIn' => (bool)current_user(), 'hasEmail' => !empty($inv['email']), 'hasPhone' => !empty($inv['phone']), 'hasDetails' => (bool)$cust, 'prefill' => ['phone' => $inv['phone'] ?: '', 'email' => $inv['email'] ?: '', 'name' => ''], 'states' => INDIAN_STATES,
+    'signedIn' => (bool)current_user(), 'hasEmail' => !empty($inv['email']), 'hasPhone' => !empty($inv['phone']), 'trialDays' => TRIAL_DAYS, 'hasDetails' => (bool)$cust, 'prefill' => ['phone' => $inv['phone'] ?: '', 'email' => $inv['email'] ?: '', 'name' => ''], 'states' => INDIAN_STATES,
     'refLink' => $refLink, 'showUpsell' => $justPublished && $paid && $inv['plan'] !== 'premium', 'purchase' => $trackPurchase ? ['value' => $inv['amount'] / 100, 'id' => 'inv_' . $inv['id']] : null,
 ];
 site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $brand);
@@ -78,6 +78,20 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
     <h1>Here is your invite, <?= e($names) ?>.</h1>
     <p class="lead">This is exactly how your guests will open it on WhatsApp.</p>
     <a class="btn open-full" href="<?= e($ownView) ?>" target="_blank" rel="noopener"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg>Open it full screen</a>
+    <?php if (!$hasPreview): ?>
+    <div class="later<?= !empty($inv['saved_at']) ? ' saved' : '' ?>" id="later">
+      <?php if (empty($inv['saved_at'])): ?>
+      <p class="later-h"><b>Wedding still a few months away?</b> Save this design to your WhatsApp and come back any time. Your <?= TRIAL_DAYS ?> free days start only when you're ready.</p>
+      <form class="later-form" novalidate>
+        <div class="trial-ph"><span>+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="Your WhatsApp number" aria-label="Your WhatsApp number" value="<?= e($inv['phone'] ?? '') ?>"></div>
+        <button class="btn alt" type="submit">Save it for later</button>
+        <p class="err" role="alert"></p>
+      </form>
+      <?php else: ?>
+      <p class="later-h"><b>Saved.</b> Your design is safe, and so is the link to this page. Your <?= TRIAL_DAYS ?> free days start whenever you go live.</p>
+      <?php endif; ?>
+    </div>
+    <?php endif; ?>
   </section>
 
   <section class="card fam-card" id="fam">

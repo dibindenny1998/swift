@@ -260,6 +260,8 @@ function db(): PDO
     if (!in_array('trial_ip', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN trial_ip TEXT');
     if (!in_array('trial_started_at', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN trial_started_at TEXT');
     if (!in_array('trial_reminded', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN trial_reminded INTEGER NOT NULL DEFAULT 0');
+    // a couple not ready to go live yet can save their design to WhatsApp; the free days start only when they choose
+    if (!in_array('saved_at', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN saved_at TEXT');
     $pdo->exec("CREATE TABLE IF NOT EXISTS customers (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         kind TEXT NOT NULL, ref_id INTEGER NOT NULL,

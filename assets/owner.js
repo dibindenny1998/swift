@@ -103,6 +103,48 @@
       location.href = location.pathname + (r.trial ? '?published=1&fam=1' : '?fam=1#fam');
     }).catch(function () { go.disabled = false; go.innerHTML = label; ferr.textContent = 'No connection. Try again.'; });
   });
+  // not ready yet: save the design to WhatsApp without starting the free days (inline card and a gentle sheet)
+  var famTouched = false;
+  if (famF) famF.addEventListener('input', function () { famTouched = true; });
+  function wireLater(form, box) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var inp = form.querySelector('input[name=phone]'), err = form.querySelector('.err'), btn = form.querySelector('button[type=submit]'), label = btn.innerHTML;
+      var phone = inp.value.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+      err.textContent = ''; inp.classList.remove('bad');
+      if (phone.length !== 10) { err.textContent = 'Please enter your 10-digit WhatsApp number'; inp.classList.add('bad'); inp.focus(); return; }
+      btn.disabled = true; btn.textContent = 'Saving…';
+      post('/api.php?a=save_later', Object.assign({ t: C.t, phone: phone }, src())).then(function (r) {
+        if (!r.ok) { btn.disabled = false; btn.innerHTML = label; err.textContent = r.error || 'Could not save. Try again.'; return; }
+        if (r.eid) try { fbq('track', 'Contact', { content_name: 'Saved for later' }, { eventID: r.eid }); } catch (x) {}
+        try { localStorage.setItem('wl_later_' + C.t, '1'); } catch (x) {}
+        var names = (C.data.p1 || '') + ' & ' + (C.data.p2 || '');
+        var msg = 'Our wedding invitation design (' + names + '), saved for later.\nOpen it any time to finish and share: ' + r.owner;
+        var wa = 'https://wa.me/91' + r.phone + '?text=' + encodeURIComponent(msg);
+        box.innerHTML = '<div class="later-ok"><p><b>Saved.</b> Your ' + (C.trialDays || 3) + ' free days start only when you go live.</p><a class="btn" style="background:#25D366" href="' + wa + '" target="_blank" rel="noopener">Send the link to my WhatsApp</a></div>';
+        var inline = document.getElementById('later'); if (inline && inline !== box && !inline.contains(box)) inline.classList.add('saved'), inline.innerHTML = '<p class="later-h"><b>Saved.</b> Your design is safe. Your free days start whenever you go live.</p>';
+      }).catch(function () { btn.disabled = false; btn.innerHTML = label; err.textContent = 'No connection. Try again.'; });
+    });
+  }
+  var laterBox = document.getElementById('later');
+  if (laterBox) { var lf = laterBox.querySelector('.later-form'); if (lf) wireLater(lf, laterBox); }
+  // a gentle sheet after ~25 seconds, once per invite, only for drafts with no number yet
+  if (laterBox && laterBox.querySelector('.later-form') && !/[?&](fam|published)=1/.test(location.search)) {
+    var seen = false; try { seen = !!localStorage.getItem('wl_later_' + C.t); } catch (x) {}
+    if (!seen) setTimeout(function () {
+      if (famTouched || !laterBox.querySelector('.later-form') || document.querySelector('.later-sheet')) return;
+      var ae = document.activeElement; if (ae && /INPUT|TEXTAREA/.test(ae.tagName)) return;
+      try { localStorage.setItem('wl_later_' + C.t, '1'); } catch (x) {}
+      var sh = document.createElement('div'); sh.className = 'later-sheet'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', 'Save your design for later');
+      sh.innerHTML = '<button class="later-x" type="button" aria-label="Close">×</button><h3>Not ready to share yet?</h3><div class="later-body"><p class="later-h">Save this design to your WhatsApp and finish it whenever you like. Nothing to pay, and your free days don\'t start.</p>' +
+        '<form class="later-form" novalidate><div class="trial-ph"><span>+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="Your WhatsApp number" aria-label="Your WhatsApp number"></div><button class="btn" type="submit">Save it for later</button><p class="err" role="alert"></p></form></div>';
+      document.body.appendChild(sh);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { sh.classList.add('on'); }); });
+      sh.querySelector('.later-x').addEventListener('click', function () { sh.classList.remove('on'); setTimeout(function () { sh.remove(); }, 500); });
+      wireLater(sh.querySelector('.later-form'), sh.querySelector('.later-body'));
+    }, 25000);
+  }
+
   // after unlocking: offer to save the links in their own WhatsApp chat
   if (/[?&]fam=1/.test(location.search)) {
     var waSelf = null; try { waSelf = sessionStorage.getItem('wl_fam_wa'); sessionStorage.removeItem('wl_fam_wa'); } catch (x) {}

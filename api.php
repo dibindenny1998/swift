@@ -475,6 +475,26 @@ try {
         json_out(['ok' => true]);
     }
 
+    case 'save_later': {
+        // "not ready yet": keep the design and the WhatsApp number, without starting the free days
+        $j = body_json();
+        $inv = find_invite('token', (string)($j['t'] ?? ''));
+        if (!$inv) json_out(['ok' => false, 'error' => 'This invite was not found. Refresh the page and try again.'], 404);
+        $phone = normalize_phone((string)($j['phone'] ?? ''));
+        if (strlen($phone) !== 10) json_out(['ok' => false, 'field' => 'phone', 'error' => 'Enter your 10-digit WhatsApp number.'], 422);
+        $st = db()->prepare('SELECT COUNT(*) FROM invites WHERE ip = ? AND saved_at > ?');
+        $st->execute([client_ip(), date('Y-m-d H:i:s', time() - 86400)]);
+        if ((int)$st->fetchColumn() >= 20) json_out(['ok' => false, 'error' => 'Too many saves from this connection today. Try again tomorrow.'], 429);
+        note_last_touch($inv, $j);
+        db()->prepare('UPDATE invites SET phone = ?, saved_at = COALESCE(saved_at, ?), updated_at = ? WHERE id = ?')->execute([$phone, now(), now(), $inv['id']]);
+        attach_to_user('invites', (int)$inv['id']);
+        $first = empty($inv['saved_at']);
+        $now = find_invite('id', (string)$inv['id']) ?: $inv;
+        $eid = 'save_' . $inv['id'];
+        if ($first) capi_send($now, 'Contact', ['content_name' => 'Saved for later'], $eid);
+        json_out(['ok' => true, 'eid' => $first ? $eid : '', 'owner' => base_url() . '/p/' . $inv['token'], 'phone' => $phone]);
+    }
+
     case 'preview_link': {
         // free family preview: a private link with a "Preview" ribbon, no deadline. We ask for WhatsApp so the couple can always come back.
         $j = body_json();

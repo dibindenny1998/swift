@@ -260,6 +260,21 @@ site_head('Admin | ' . setting('brand'));
     $m = metrics($ranges[$r][0]);
     $roas = $m['spend'] > 0 ? round($m['rev'] / $m['spend'], 2) . 'x' : '–';
 ?>
+  <?php $sv = $pdo->query("SELECT * FROM invites WHERE saved_at IS NOT NULL AND preview_at IS NULL AND status != 'paid' AND is_demo = 0 AND phone IS NOT NULL AND phone != '' ORDER BY saved_at DESC LIMIT 40")->fetchAll(); if ($sv): ?>
+  <div class="card" style="margin-bottom:18px">
+    <h2>Saved for later: follow up</h2>
+    <p class="lead" style="font-size:.92rem">These couples liked a design but weren't ready. Their free days haven't started. A friendly, helpful message works best.</p>
+    <div class="scroll" style="margin-top:10px"><table class="tbl"><thead><tr><th>Couple</th><th>Saved</th><th>Wedding</th><th>Phone</th><th></th></tr></thead><tbody>
+    <?php foreach ($sv as $row): $dd = invite_data($row); $wd = ''; foreach (($dd['events'] ?? []) as $ev) { if (!empty($ev['date'])) { $wd = (string)$ev['date']; break; } }
+        $msg = "Hi! This is TheWedLink. You saved your wedding invitation for " . invite_title($dd) . ". Whenever you're ready, here's your page to finish it: " . base_url() . '/p/' . $row['token'] . "\n\nWant help adding the venue or photos? Just reply here and we'll set it up for you."; ?>
+      <tr><td><b><?= e(invite_title($dd)) ?></b><br><a href="/p/<?= e($row['token']) ?>" target="_blank" rel="noopener">Open</a> · <?= e(THEMES[$row['theme']]['name'] ?? $row['theme']) ?></td>
+      <td><?= e(date('j M, g:i a', strtotime((string)$row['saved_at']))) ?></td>
+      <td><?= $wd !== '' && strtotime($wd) ? e(date('j M Y', strtotime($wd))) : '–' ?></td>
+      <td><?= e($row['phone']) ?></td>
+      <td><a class="btn small" style="width:auto;background:#25D366" href="https://wa.me/91<?= e($row['phone']) ?>?text=<?= rawurlencode($msg) ?>" target="_blank" rel="noopener">WhatsApp</a></td></tr>
+    <?php endforeach; ?></tbody></table></div>
+  </div>
+  <?php endif; ?>
   <?php $tr = $pdo->query("SELECT i.*, u.email AS acct_email FROM invites i LEFT JOIN users u ON u.id = i.user_id WHERE ((i.trial = 1 AND i.expires_at > datetime('now', '-2 days')) OR (i.preview_at IS NOT NULL AND i.status != 'paid' AND i.is_demo = 0)) ORDER BY COALESCE(i.preview_at, i.trial_started_at) DESC")->fetchAll(); ?>
   <?php if ($tr): ?>
   <div class="card" style="margin-bottom:18px">
