@@ -3,7 +3,7 @@
 require __DIR__ . '/lib/bootstrap.php';
 $brand = setting('brand');
 $tick = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-site_head('Make Your Free Wedding Link in 5 Minutes | ' . $brand, 'One link for every guest: maps to every venue, countdown and your details, shared on WhatsApp. Free to make.', '/assets/og/home.jpg', '<meta name="robots" content="noindex">', ['path' => '/free']);
+site_head('Make Your Free Wedding Link in 5 Minutes | ' . $brand, 'One link for every guest: maps to every venue, countdown and your details, shared on WhatsApp. Free to make.', '/assets/og/home-v2.jpg', '<meta name="robots" content="noindex">', ['path' => '/free']);
 ?>
 <body class="lp">
 <?php site_header(); ?>

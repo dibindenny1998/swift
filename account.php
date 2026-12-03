@@ -15,7 +15,7 @@ if ($step === 'home') {
     $st->execute([$u['id']]); $bios = $st->fetchAll();
 }
 $head = $step === 'signin' && $gid ? '<script src="https://accounts.google.com/gsi/client" async></script>' : '';
-site_head(($step === 'home' ? 'My account' : 'Sign in') . ' | ' . $brand, 'Sign in to see all your wedding websites and biodatas in one place.', '/assets/og/home.jpg', $head);
+site_head(($step === 'home' ? 'My account' : 'Sign in') . ' | ' . $brand, 'Sign in to see all your wedding websites and biodatas in one place.', '/assets/og/home-v2.jpg', $head);
 ?>
 <body>
 <?php site_header('account'); ?>

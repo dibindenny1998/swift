@@ -11,10 +11,10 @@ if ($post) {
     $path = '/blog/' . $slug;
     $ld = ['@context' => 'https://schema.org', '@type' => 'BlogPosting', 'headline' => $post['title'], 'description' => $post['desc'],
         'datePublished' => $post['date'], 'dateModified' => $post['date'], 'mainEntityOfPage' => base_url() . $path, 'inLanguage' => 'en-IN',
-        'author' => ['@type' => 'Organization', 'name' => $brand], 'publisher' => ['@type' => 'Organization', 'name' => $brand], 'image' => base_url() . (blog_cover($slug) ?: '/assets/og/home.jpg')];
-    site_head($post['title'] . ' | ' . $brand, $post['desc'], blog_cover($slug) ?: '/assets/og/home.jpg', '', ['path' => $path, 'jsonld' => [$ld, ld_breadcrumb([['Home', '/'], ['Blog', '/blog'], [$post['short'], $path]])]]);
+        'author' => ['@type' => 'Organization', 'name' => $brand], 'publisher' => ['@type' => 'Organization', 'name' => $brand], 'image' => base_url() . (blog_cover($slug) ?: '/assets/og/home-v2.jpg')];
+    site_head($post['title'] . ' | ' . $brand, $post['desc'], blog_cover($slug) ?: '/assets/og/home-v2.jpg', '', ['path' => $path, 'jsonld' => [$ld, ld_breadcrumb([['Home', '/'], ['Blog', '/blog'], [$post['short'], $path]])]]);
 } else {
-    site_head('Wedding Invitation Ideas, Wording and Tips | ' . $brand . ' Blog', 'Wedding invitation wording for Hindu, Christian, Muslim and Kerala weddings, WhatsApp invitation tips and planning guides.', '/assets/og/home.jpg', '',
+    site_head('Wedding Invitation Ideas, Wording and Tips | ' . $brand . ' Blog', 'Wedding invitation wording for Hindu, Christian, Muslim and Kerala weddings, WhatsApp invitation tips and planning guides.', '/assets/og/home-v2.jpg', '',
         ['path' => '/blog', 'jsonld' => [ld_breadcrumb([['Home', '/'], ['Blog', '/blog']])]]);
 }
 ?>

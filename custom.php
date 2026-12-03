@@ -5,7 +5,7 @@ $wa = normalize_phone(setting('support_phone'));
 $price = (int)setting('price_built'); $fo = founding(); $isF = !empty($_GET['founding']) && $fo['on'];
 $tick = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 $wants = ['Founding couple spot (₹' . number_format($fo['price']) . ')', 'Photos and story', 'Video', 'RSVP and headcount', 'Gift list', 'A specific design'];
-site_head('Built for You: We Make Your Wedding Website | ' . $brand, 'Send us your details on WhatsApp and we set up your whole wedding website for a fixed ₹' . number_format($price) . ': every function, maps, RSVP, photos and video.', '/assets/og/home.jpg', '', ['path' => '/custom', 'jsonld' => [ld_breadcrumb([['Home', '/'], ['Built for you', '/custom']])]]);
+site_head('Built for You: We Make Your Wedding Website | ' . $brand, 'Send us your details on WhatsApp and we set up your whole wedding website for a fixed ₹' . number_format($price) . ': every function, maps, RSVP, photos and video.', '/assets/og/home-v2.jpg', '', ['path' => '/custom', 'jsonld' => [ld_breadcrumb([['Home', '/'], ['Built for you', '/custom']])]]);
 ?>
 <body>
 <?php site_header('custom'); ?>
