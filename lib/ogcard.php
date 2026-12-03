@@ -4,7 +4,8 @@
  * their photo, their names, the date and venue, drawn in their design's colours. 1200x630 JPEG, cached per content.
  */
 
-const OG_CARD_VERSION = 2;
+const OG_CARD_VERSION = 3;
+const OG_ML = '/[\x{0D00}-\x{0D7F}]/u'; // Malayalam letters
 
 /** Page colour per design (also the browser bar colour on the invite). */
 function theme_bg_color(string $theme): string
@@ -41,11 +42,30 @@ function og_card_parts(array $inv, array $d): array
 
 function og_card_key(array $inv, array $d): string { return substr(md5(json_encode(og_card_parts($inv, $d))), 0, 10); }
 
-/** The font only covers Latin; names in another script fall back to the plain photo preview. */
+/** Text the card can draw: Latin, plus Malayalam where the server can join its letters. */
+function og_supported(string $t): bool
+{
+    $other = preg_replace('/[\x{20}-\x{24F}\x{2000}-\x{20CF}\x{0D00}-\x{0D7F}\x{200C}\x{200D}]/u', '', $t);
+    if ($other !== '') return false;
+    return !preg_match(OG_ML, $t) || og_can_shape();
+}
+
+/** Malayalam needs shaping (joined letters and vowel signs): ImageMagick with raqm does it, GD alone does not. */
+function og_can_shape(): bool
+{
+    static $ok = null;
+    if ($ok === null) {
+        $ok = false;
+        try { $ok = class_exists('Imagick') && str_contains((string)(Imagick::getConfigureOptions()['DELEGATES'] ?? ''), 'raqm'); } catch (Throwable $e) {}
+    }
+    return $ok;
+}
+
+/** Names in a script the card can't draw fall back to the plain photo preview. */
 function og_card_drawable(array $d): bool
 {
     $txt = ($d['p1'] ?? '') . ($d['p2'] ?? '');
-    return trim($txt) !== '' && !preg_match('/[^\x{20}-\x{24F}\x{2000}-\x{20CF}]/u', $txt);
+    return trim($txt) !== '' && og_supported($txt);
 }
 
 function og_hex(GdImage $im, string $hex, int $alpha = 0): int
@@ -60,15 +80,55 @@ function og_lum(string $hex): float
     return (0.299 * hexdec(substr($h, 0, 2)) + 0.587 * hexdec(substr($h, 2, 2)) + 0.114 * hexdec(substr($h, 4, 2))) / 255;
 }
 
+/** Malayalam text drawn by ImageMagick: [GD image with alpha, ink width, baseline from the top]. Cached per call. */
+function og_shaped(string $text, float $size, string $hex): ?array
+{
+    static $cache = [];
+    $k = $text . '|' . $size . '|' . $hex;
+    if (isset($cache[$k])) return $cache[$k];
+    try {
+        $dr = new ImagickDraw();
+        $dr->setFont(dirname(__DIR__) . '/assets/fonts/malayalam-semibold.ttf');
+        $dr->setFontSize($size * 96 / 72); // GD sizes are points at 96 dpi
+        $dr->setFillColor('#' . ltrim($hex, '#'));
+        $dr->setTextAntialias(true);
+        $m = new Imagick();
+        $fm = $m->queryFontMetrics($dr, $text);
+        $pad = (int)ceil($size);
+        $w = (int)ceil($fm['textWidth'] * 1.25) + 2 * $pad; $h = (int)ceil($fm['ascender'] - $fm['descender']) + 2 * $pad;
+        $m->newImage($w, $h, new ImagickPixel('transparent'));
+        $m->setImageFormat('png');
+        $base = $pad + $fm['ascender'];
+        $m->annotateImage($dr, $pad, $base, 0, $text);
+        $m->trimImage(0);
+        $pg = $m->getImagePage();
+        $img = imagecreatefromstring($m->getImageBlob());
+        if (!$img) return $cache[$k] = null;
+        imagesavealpha($img, true);
+        return $cache[$k] = [$img, imagesx($img), $base - $pg['y']];
+    } catch (Throwable $e) {
+        return $cache[$k] = null;
+    }
+}
+
 function og_width(float $size, string $font, string $text, float $track = 0): float
 {
+    if (preg_match(OG_ML, $text) && ($r = og_shaped($text, $size, '#000000'))) return $r[1];
     $b = imagettfbbox($size, 0, $font, $text);
     return ($b[2] - $b[0]) + $track * max(0, mb_strlen($text) - 1);
 }
 
-/** Text centred on $cx; $track adds letter spacing (for small caps lines). */
-function og_text(GdImage $im, float $size, string $font, int $color, float $cx, float $y, string $text, float $track = 0): void
+/** Text centred on $cx at baseline $y; $track adds letter spacing (for small caps lines). Malayalam goes through og_shaped. */
+function og_text(GdImage $im, float $size, string $font, string $hex, float $cx, float $y, string $text, float $track = 0): void
 {
+    if (preg_match(OG_ML, $text)) {
+        if ($r = og_shaped($text, $size, $hex)) {
+            imagealphablending($im, true);
+            imagecopy($im, $r[0], (int)round($cx - $r[1] / 2), (int)round($y - $r[2]), 0, 0, $r[1], imagesy($r[0]));
+        }
+        return;
+    }
+    $color = og_hex($im, $hex);
     if ($track <= 0) {
         imagettftext($im, $size, 0, (int)round($cx - og_width($size, $font, $text) / 2), (int)$y, $color, $font, $text);
         return;
@@ -106,9 +166,10 @@ function og_card_render(array $inv, array $d, string $out): bool
     $dark = og_lum($bgHex) < 0.45;
     $im = imagecreatetruecolor($W, $H);
     imagefilledrectangle($im, 0, 0, $W, $H, og_hex($im, $bgHex));
-    $ink = og_hex($im, $dark ? '#FBF3E4' : '#3A1E24');
-    $soft = og_hex($im, $dark ? '#E9DCC8' : '#6B4A4F');
-    $gold = og_hex($im, $dark ? '#E8C77A' : '#A87A2E');
+    $inkHex = $dark ? '#FBF3E4' : '#3A1E24';
+    $softHex = $dark ? '#E9DCC8' : '#6B4A4F';
+    $goldHex = $dark ? '#E8C77A' : '#A87A2E';
+    $gold = og_hex($im, $goldHex);
 
     // left: the couple's first photo, or the design itself
     $src = null;
@@ -143,18 +204,19 @@ function og_card_render(array $inv, array $d, string $out): bool
     // right: names, date, venue
     $cx = $PW + ($W - $PW) / 2;
     $max = $W - $PW - ($PW ? 120 : 220);
-    og_text($im, 17, $sans, $gold, $cx, 150, 'THE WEDDING OF', 6);
+    og_text($im, 17, $sans, $goldHex, $cx, 150, 'THE WEDDING OF', 6);
 
     $one = $p['p1'] && $p['p2'] ? $p['p1'] . ' & ' . $p['p2'] : ($p['p1'] ?: $p['p2']);
-    $s1 = og_fit($one, $serif, $max, 84, 30);
-    if ($s1 >= 60 || !($p['p1'] && $p['p2'])) {
-        og_text($im, $s1, $serif, $ink, $cx, 290, $one);
+    $big = preg_match(OG_ML, $one) ? 0.72 : 1; // Malayalam letters stand taller than Cormorant's
+    $s1 = og_fit($one, $serif, $max, 84 * $big, 30 * $big);
+    if ($s1 >= 60 * $big || !($p['p1'] && $p['p2'])) {
+        og_text($im, $s1, $serif, $inkHex, $cx, 290, $one);
         $y = 290;
     } else {
-        $s2 = min(og_fit($p['p1'], $serif, $max, 76, 30), og_fit($p['p2'], $serif, $max, 76, 30));
-        og_text($im, $s2, $serif, $ink, $cx, 235, $p['p1']);
-        og_text($im, $s2 * 0.6, $serif, $gold, $cx, 290, '&');
-        og_text($im, $s2, $serif, $ink, $cx, 360, $p['p2']);
+        $s2 = min(og_fit($p['p1'], $serif, $max, 76 * $big, 30 * $big), og_fit($p['p2'], $serif, $max, 76 * $big, 30 * $big));
+        og_text($im, $s2, $serif, $inkHex, $cx, 235, $p['p1']);
+        og_text($im, 44, $serif, $goldHex, $cx, 290, '&');
+        og_text($im, $s2, $serif, $inkHex, $cx, 360, $p['p2']);
         $y = 360;
     }
 
@@ -165,8 +227,8 @@ function og_card_render(array $inv, array $d, string $out): bool
     imageline($im, (int)($cx + 14), $oy, (int)($cx + 90), $oy, $gold);
     imagefilledpolygon($im, [(int)$cx, $oy - 7, (int)$cx + 7, $oy, (int)$cx, $oy + 7, (int)$cx - 7, $oy], $gold);
 
-    if ($p['date']) og_text($im, 27, $sans, $ink, $cx, $oy + 62, $p['date']);
-    if ($p['venue']) og_text($im, 22, $sans, $soft, $cx, $oy + 104, og_clip($p['venue'], $sans, 22, $max));
+    if ($p['date']) og_text($im, 27, $sans, $inkHex, $cx, $oy + 62, $p['date']);
+    if ($p['venue'] && og_supported($p['venue'])) og_text($im, preg_match(OG_ML, $p['venue']) ? 20 : 22, $sans, $softHex, $cx, $oy + 104, og_clip($p['venue'], $sans, preg_match(OG_ML, $p['venue']) ? 20 : 22, $max));
 
     // the nudge to open it
     $label = 'Tap to open the invitation';
@@ -175,7 +237,7 @@ function og_card_render(array $inv, array $d, string $out): bool
     imagefilledrectangle($im, $bx + 24, $by, $bx + $bw - 24, $by + 50, $gold);
     imagefilledellipse($im, $bx + 25, $by + 25, 50, 51, $gold);
     imagefilledellipse($im, $bx + $bw - 25, $by + 25, 50, 51, $gold);
-    og_text($im, 19, $sans, og_hex($im, $dark ? '#1C1410' : '#FFFFFF'), $cx, $by + 33, $label, 1.5);
+    og_text($im, 19, $sans, $dark ? '#1C1410' : '#FFFFFF', $cx, $by + 33, $label, 1.5);
 
     $dir = dirname($out);
     if (!is_dir($dir)) @mkdir($dir, 0750, true);
