@@ -29,9 +29,13 @@ $ogSlot = slot_url('og');
 $nThemes = count(THEMES);
 $pb = price('biodata');
 $customFrom = trim(setting('custom_from'));
-site_head('Create Your Wedding Website: One Link for Every Guest | ' . $brand,
-    "Create your own wedding website in 5 minutes. Pick a design, add your details and share one link with every guest on WhatsApp. Free to start.",
-    '/assets/og/home.jpg', '', ['path' => '/', 'jsonld' => [ld_org(), ld_website(), ld_faq(site_faq()),
+// a partner's link (/r/code) gets its own preview: who sent it and the discount waiting
+$viaP = isset($_GET['via']) && is_string($_GET['via']) && preg_match('/^[A-Za-z0-9]{3,20}$/', $_GET['via']) ? partner_find('code', $_GET['via']) : null;
+$viaP = partner_active($viaP) ? $viaP : null;
+site_head($viaP ? partner_first($viaP) . ' sent you ' . partner_off_pct() . '% off your wedding website 🎁 | ' . $brand : 'Create Your Wedding Website: One Link for Every Guest | ' . $brand,
+    $viaP ? 'Make your wedding invitation a beautiful website in 5 minutes: photos, venue maps, RSVP and countdown, shared as one link on WhatsApp. Your ' . partner_off_pct() . '% off is applied automatically.'
+          : "Create your own wedding website in 5 minutes. Pick a design, add your details and share one link with every guest on WhatsApp. Free to start.",
+    $viaP ? '/assets/og/invite-gift.jpg' : '/assets/og/home.jpg', '', ['path' => '/', 'jsonld' => [ld_org(), ld_website(), ld_faq(site_faq()),
         ld_app($brand . ' wedding website maker', 'Make a free wedding invitation website to share on WhatsApp, with events, maps, countdown, RSVP, gift list and photos.', '/',
             ['Free wedding website', 'Wedding invitation for WhatsApp', 'Google Maps directions for every event', 'Countdown', 'RSVP and guest list', 'Gift list', 'Photo gallery and music', 'Hindu, Christian, Muslim, Sikh and Kerala designs'],
             [['Free', 0], ['Premium', $pp], ['Built for you', (int)setting('price_built')]])]]);

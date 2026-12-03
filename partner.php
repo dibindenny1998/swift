@@ -83,7 +83,7 @@ function fe(array $err, string $k): string { return isset($err[$k]) ? '<p class=
 function fv(array $v, string $k): string { return e(is_string($v[$k] ?? null) ? $v[$k] : ''); }
 
 $title = $me ? 'Your partner page | ' . $brand : 'Become a partner: earn ' . $rate . '% on every couple | ' . $brand;
-site_head($title, 'Share ' . $brand . ' with couples. They get ' . $off . '% off their wedding website, you earn ' . $rate . '% of what they pay.', '/assets/og/site.jpg', '<meta name="robots" content="' . ($me ? 'noindex,nofollow' : 'index,follow') . '">', ['path' => '/partner']);
+site_head($title, 'Share ' . $brand . ' with couples. They get ' . $off . '% off their wedding website, you earn ' . $rate . '% of what they pay.', '/assets/og/partner.jpg', '<meta name="robots" content="' . ($me ? 'noindex,nofollow' : 'index,follow') . '">', ['path' => '/partner']);
 ?>
 <body class="pt">
 <?php site_header(); ?>

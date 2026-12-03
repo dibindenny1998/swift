@@ -174,7 +174,9 @@ function partner_files_dir(): string { return dirname(__DIR__) . '/pm'; }
 if (PHP_SAPI !== 'cli' && isset($_GET['via']) && is_string($_GET['via']) && preg_match('/^[A-Za-z0-9]{3,20}$/', $_GET['via']) && !headers_sent()) {
     $code = strtoupper($_GET['via']);
     if (($p = partner_find('code', $code)) && partner_active($p)) {
-        if (strtoupper((string)($_COOKIE['wl_partner'] ?? '')) !== $code) {
+        // link previews (WhatsApp, Facebook, Telegram…) fetch the page too: don't count those as taps
+        $bot = preg_match('/bot|crawl|spider|facebookexternalhit|whatsapp|telegram|slack|preview|curl/i', (string)($_SERVER['HTTP_USER_AGENT'] ?? ''));
+        if (!$bot && strtoupper((string)($_COOKIE['wl_partner'] ?? '')) !== $code) {
             db()->prepare('INSERT INTO partner_visits (partner_id, day, n) VALUES (?, ?, 1) ON CONFLICT(partner_id, day) DO UPDATE SET n = n + 1')->execute([$p['id'], date('Y-m-d')]);
         }
         setcookie('wl_partner', $code, ['expires' => time() + 86400 * 60, 'path' => '/', 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', 'httponly' => true]);
