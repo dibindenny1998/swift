@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/lib/bootstrap.php';
+require __DIR__ . '/lib/ogcard.php';
 header('X-Robots-Tag: noindex');
 
 $slug = (string)($_GET['s'] ?? '');
@@ -58,14 +59,12 @@ $d['domain'] = setting('site_domain');
 $d['makeYours'] = $family || !empty($inv['trial']) || !empty($inv['show_ref']);
 
 $title = invite_title($d) . ' are getting married';
-$main = null;
-foreach (sorted_events($d) as $ev) { if (preg_match('/wedding|marriage|muhurt|kalyan|vivah|nikah|thali|minnu|matrimony|shaadi/i', $ev['name'])) { $main = $ev; break; } }
-$main = $main ?? (sorted_events($d)[0] ?? null);
+$main = invite_main_event($d);
 $desc = $main ? date('l, j F Y', strtotime($main['date'])) . ($main['venue'] ? ', ' . $main['venue'] : '') . '. Tap to open the invitation.' : 'Tap to open the invitation.';
-$og = $d['photos'] ? base_url() . $d['photos'][0] : base_url() . asset('assets/og/' . $d['theme'] . '.jpg');
-$colors = ['satin' => '#F4E2D6', 'kayal' => '#F4F8FC', 'rosewood' => '#2A0A12', 'terra' => '#F6EEE3', 'olive' => '#F4F5EC', 'indigo' => '#F7F8FC', 'lavender' => '#F1EBF9', 'mehndi' => '#1E4A35', 'mughal' => '#F6EDD8', 'bloom' => '#FBE4E7', 'lumiere' => '#FBF8F3', 'journal' => '#FBF6EE', 'vogue' => '#F7F5F1', 'sage' => '#F6F3EA', 'seal' => '#EFE6D7', 'ink' => '#F7F2EA', 'toile' => '#F8F6F0', 'classic' => '#FBF8F2', 'blush' => '#FBE4E7', 'kasavu' => '#FBF7EC', 'sindoor' => '#6E0B1D', 'marigold' => '#FFF1C9', 'nilavu' => '#0B1533', 'mullappoo' => '#F2F8F3', 'thamara' => '#FADDE3',
-    'champagne' => '#FFF8F3', 'noor' => '#0E3B2E', 'chapel' => '#FDFBF6', 'kesar' => '#172C6E', 'gopuram' => '#5E1020', 'velvet' => '#4A0A22',
-    'qamar' => '#120E2E', 'grace' => '#DCE6EE', 'mayil' => '#0D4651', 'jaipur' => '#EFB9A8', 'gulmohar' => '#FFF4E6', 'mono' => '#FAFAF7', 'reel' => '#0F0D0C'];
+// preview card with their photo, names and date (falls back to the photo for names the card font can't draw)
+$og = og_card_drawable($d) ? base_url() . '/og/' . $inv['slug'] . '.jpg?v=' . og_card_key($inv, $d)
+    : ($d['photos'] ? base_url() . $d['photos'][0] : base_url() . asset('assets/og/' . $d['theme'] . '.jpg'));
+
 ?>
 <!doctype html>
 <html lang="en">
@@ -81,7 +80,7 @@ $colors = ['satin' => '#F4E2D6', 'kayal' => '#F4F8FC', 'rosewood' => '#2A0A12', 
 <meta property="og:image" content="<?= e($og) ?>">
 <meta property="og:url" content="<?= e(base_url() . '/i/' . $inv['slug']) ?>">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="<?= $colors[$inv['theme']] ?? '#ffffff' ?>">
+<meta name="theme-color" content="<?= e(theme_bg_color((string)$inv['theme'])) ?>">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="<?= asset('assets/invite.css') ?>">
