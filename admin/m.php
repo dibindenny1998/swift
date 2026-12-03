@@ -64,7 +64,9 @@ foreach ($started as $row) {
     if (!empty($row['checkout_at'])) $checkout++;
     if (!empty($row['saved_at'])) $saved++;
 }
-$trialsN = (int)$one("SELECT COUNT(*) FROM invites WHERE is_demo = 0 AND trial_started_at >= ? AND trial_started_at < ?", [$F, $T]);
+// older trials have no start time saved: their publish time is the start
+const TRIAL_AT = "COALESCE(trial_started_at, CASE WHEN trial = 1 THEN paid_at END)";
+$trialsN = (int)$one("SELECT COUNT(*) FROM invites WHERE is_demo = 0 AND " . TRIAL_AT . " >= ? AND " . TRIAL_AT . " < ?", [$F, $T]);
 $paidRows = $all("SELECT * FROM invites WHERE " . REAL_PAID . " AND paid_at >= ? AND paid_at < ? ORDER BY paid_at DESC", [$F, $T]);
 $bioRev = (int)$one("SELECT COALESCE(SUM(amount),0) FROM biodata WHERE paid = 1 AND is_demo = 0 AND paid_at >= ? AND paid_at < ?", [$F, $T]);
 $bioN = (int)$one("SELECT COUNT(*) FROM biodata WHERE paid = 1 AND is_demo = 0 AND amount > 0 AND paid_at >= ? AND paid_at < ?", [$F, $T]);
@@ -85,9 +87,9 @@ $checkoutLeft = $all("SELECT * FROM invites WHERE checkout_at IS NOT NULL AND is
 
 /* ---------- where they came from, and which designs ---------- */
 $srcExpr = "CASE WHEN COALESCE(utm_source,'') != '' THEN lower(utm_source) WHEN COALESCE(fbclid,'') != '' THEN 'meta ad' ELSE 'direct' END";
-$sources = $all("SELECT $srcExpr AS s, COUNT(*) n, SUM(CASE WHEN trial_started_at IS NOT NULL THEN 1 ELSE 0 END) t, SUM(CASE WHEN " . REAL_PAID . " THEN 1 ELSE 0 END) p
+$sources = $all("SELECT $srcExpr AS s, COUNT(*) n, SUM(CASE WHEN " . TRIAL_AT . " IS NOT NULL THEN 1 ELSE 0 END) t, SUM(CASE WHEN " . REAL_PAID . " THEN 1 ELSE 0 END) p
     FROM invites WHERE is_demo = 0 AND created_at >= ? AND created_at < ? GROUP BY s ORDER BY n DESC LIMIT 8", [$F, $T]);
-$designs = $all("SELECT theme, COUNT(*) n, SUM(CASE WHEN trial_started_at IS NOT NULL THEN 1 ELSE 0 END) t, SUM(CASE WHEN " . REAL_PAID . " THEN 1 ELSE 0 END) p
+$designs = $all("SELECT theme, COUNT(*) n, SUM(CASE WHEN " . TRIAL_AT . " IS NOT NULL THEN 1 ELSE 0 END) t, SUM(CASE WHEN " . REAL_PAID . " THEN 1 ELSE 0 END) p
     FROM invites WHERE is_demo = 0 AND created_at >= ? AND created_at < ? GROUP BY theme ORDER BY n DESC, p DESC LIMIT 8", [$F, $T]);
 $opens = $all("SELECT i.*, $rsvpSub AS rsvps FROM invites i WHERE i.is_demo = 0 AND i.status = 'paid' AND i.views > 0 ORDER BY i.views DESC LIMIT 8");
 $opensTotal = (int)$one("SELECT COALESCE(SUM(views),0) FROM invites WHERE is_demo = 0 AND status = 'paid'");
