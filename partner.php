@@ -82,7 +82,7 @@ function client_ip_any(): string { return substr((string)($_SERVER['REMOTE_ADDR'
 function fe(array $err, string $k): string { return isset($err[$k]) ? '<p class="pt-err">' . e($err[$k]) . '</p>' : ''; }
 function fv(array $v, string $k): string { return e(is_string($v[$k] ?? null) ? $v[$k] : ''); }
 
-$title = $me ? 'Your partner page | ' . $brand : 'Become a partner: earn ₹' . $earn . ' per couple | ' . $brand;
+$title = $me ? 'Your partner page | ' . $brand : 'Become a partner: earn ' . $rate . '% on every couple | ' . $brand;
 site_head($title, 'Share ' . $brand . ' with couples. They get ' . $off . '% off their wedding website, you earn ' . $rate . '% of what they pay.', '/assets/og/site.jpg', '<meta name="robots" content="' . ($me ? 'noindex,nofollow' : 'index,follow') . '">', ['path' => '/partner']);
 ?>
 <body class="pt">
@@ -313,7 +313,7 @@ site_head($title, 'Share ' . $brand . ' with couples. They get ' . $off . '% off
     <div class="wrap px-hero-in">
       <div class="px-copy">
         <span class="px-pill"><b>New</b> Partner programme</span>
-        <h1>Earn <span class="px-gold">₹<span data-count="<?= $earn ?>"><?= $earn ?></span></span><br>for every couple you send.</h1>
+        <h1>Earn <span class="px-gold"><span data-count="<?= $rate ?>"><?= $rate ?></span>%</span><br>on every couple you send.</h1>
         <p class="px-lead">Share beautiful wedding websites on your status. Couples save <b><?= $off ?>%</b>, you earn <b><?= $rate ?>%</b>, paid to your bank every month.</p>
         <div class="px-cta"><a class="px-btn" href="#apply">Apply in 3 minutes <span aria-hidden="true">→</span></a><a class="px-ghost" href="#calc">See what you could earn</a></div>
         <ul class="px-trust"><li>Free to join</li><li>No targets</li><li>Your own QR posters</li></ul>
@@ -321,7 +321,7 @@ site_head($title, 'Share ' . $brand . ' with couples. They get ' . $off . '% off
       <div class="px-visual<?= $hero ? ' has-photo' : '' ?>" aria-hidden="true">
         <?php if ($hero): ?><img class="px-photo" src="<?= e($hero) ?>" alt="" width="1400" height="933" fetchpriority="high"><?php endif; ?>
         <div class="px-phone<?= $hero ? ' small' : '' ?>"><div class="px-notch"></div><div class="px-screen"><?php foreach ($shots as $k => $s): ?><img src="<?= e($s) ?>" alt="" style="--i:<?= $k ?>" loading="<?= $k ? 'lazy' : 'eager' ?>"><?php endforeach; ?></div></div>
-        <div class="px-toast t1"><span class="px-ic">🎉</span><div><b>You earned ₹<?= $earn ?></b><small>Riya &amp; Arjun just paid</small></div></div>
+        <div class="px-toast t1"><span class="px-ic">🎉</span><div><b>You earned <?= $rate ?>%</b><small>Riya &amp; Arjun just paid</small></div></div>
         <div class="px-toast t2"><span class="px-ic">👀</span><div><b>12 people tapped your link</b><small>from your WhatsApp status</small></div></div>
         <div class="px-toast t3"><span class="px-ic">💸</span><div><b>₹2,264 sent to your UPI</b><small>monthly payout</small></div></div>
       </div>
@@ -352,7 +352,7 @@ site_head($title, 'Share ' . $brand . ' with couples. They get ' . $off . '% off
           <div><span>Every month</span><b>₹<span id="px-m"><?= number_format($earn * 5) ?></span></b></div>
           <div><span>Every year</span><b>₹<span id="px-y"><?= number_format($earn * 60) ?></span></b></div>
         </div>
-        <p class="px-fine">₹<?= $earn ?> per couple at today's Premium price of ₹<?= $price ?>, after their <?= $off ?>% off.</p>
+        <p class="px-fine">Based on <?= $rate ?>% of what each couple pays, after their <?= $off ?>% off.</p>
       </div>
     </div>
   </section>
