@@ -181,7 +181,13 @@ site_head($title, 'Share ' . $brand . ' with couples. They get ' . $off . '% off
   .px-trust { list-style: none; padding: 0; margin: 0; display: flex; gap: 8px 18px; flex-wrap: wrap; font-size: .9rem; color: #EBCFD5; }
   .px-trust li::before { content: '✓ '; color: #E6C38A; font-weight: 700; }
   .px-visual { position: relative; height: 520px; }
-  .px-photo { position: absolute; inset: 0 10% 0 0; border-radius: 28px; background: center/cover; box-shadow: 0 30px 60px -20px rgba(0,0,0,.6); }
+  .px-photo { display: block; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; border-radius: 26px; box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 34px 70px -24px rgba(0,0,0,.7); animation: pxZoom 14s ease-in-out infinite alternate; }
+  @keyframes pxZoom { to { transform: scale(1.03); } }
+  .px-visual.has-photo { height: auto; padding: 20px 0 150px; }
+  .px-visual.has-photo .px-phone.small { width: 150px; height: 310px; right: -6px; bottom: 0; border-radius: 30px; padding: 8px; }
+  .px-visual.has-photo .px-phone.small .px-notch { top: 13px; width: 54px; height: 14px; margin-left: -27px; }
+  .px-visual.has-photo .px-phone.small .px-screen { border-radius: 23px; }
+  .px-visual.has-photo .px-toast.t1 { left: -18px; top: 0; } .px-visual.has-photo .px-toast.t2 { right: auto; left: 8%; top: auto; bottom: 70px; } .px-visual.has-photo .px-toast.t3 { left: -10px; bottom: 6px; }
   .px-phone { position: absolute; left: 50%; top: 50%; width: 240px; height: 496px; margin: -248px 0 0 -120px; border-radius: 40px; background: #120A0D; padding: 10px; box-shadow: 0 0 0 2px #5A3640, 0 40px 80px -20px rgba(0,0,0,.7), 0 0 60px rgba(231,163,172,.35); animation: pxFloat 6s ease-in-out infinite; }
   .px-phone.small { width: 180px; height: 372px; margin: 0; left: auto; right: 0; top: auto; bottom: -10px; border-radius: 32px; }
   @keyframes pxFloat { 50% { transform: translateY(-14px) rotate(-1.5deg); } }
@@ -227,7 +233,7 @@ site_head($title, 'Share ' . $brand . ' with couples. They get ' . $off . '% off
   .px-who { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
   .px-who-c { position: relative; min-height: 250px; border-radius: 22px; padding: 18px; display: flex; flex-direction: column; justify-content: flex-end; color: #fff; overflow: hidden; background: linear-gradient(160deg, #C9727F, #6E3A47); isolation: isolate; }
   .px-who-c:nth-child(2) { background: linear-gradient(160deg, #D9A066, #8C5A3A); } .px-who-c:nth-child(3) { background: linear-gradient(160deg, #6B7B54, #3D4A2E); } .px-who-c:nth-child(4) { background: linear-gradient(160deg, #7E6AA8, #3E2F60); }
-  .px-who-c.has::before { content: ''; position: absolute; inset: 0; background: var(--bg) center/cover; z-index: -2; transition: transform .6s; }
+  .px-who-c.has::before { content: ''; position: absolute; inset: 0; background: var(--bg) center top/cover; z-index: -2; transition: transform .6s; }
   .px-who-c.has::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, rgba(30,12,18,.85)); z-index: -1; }
   .px-who-c:hover::before { transform: scale(1.06); }
   .px-who-c i { font-style: normal; font-size: 2rem; margin-bottom: auto; }
@@ -273,6 +279,9 @@ site_head($title, 'Share ' . $brand . ' with couples. They get ' . $off . '% off
     .px-trust { font-size: .82rem; gap: 4px 12px; }
     .px-visual { height: 400px; margin: 0 -6px; }
     .px-phone { width: 180px; height: 372px; margin: -186px 0 0 -90px; border-radius: 34px; }
+    .px-visual.has-photo { margin: 6px 0 0; padding: 26px 0 120px; }
+    .px-visual.has-photo .px-phone.small { width: 124px; height: 256px; right: 4px; border-radius: 26px; padding: 7px; }
+    .px-visual.has-photo .px-toast.t1 { left: 0; top: 0; } .px-visual.has-photo .px-toast.t2 { left: 0; bottom: 64px; } .px-visual.has-photo .px-toast.t3 { left: 0; bottom: 4px; }
     .px-screen { border-radius: 26px; }
     .px-toast { min-width: 0; font-size: .8rem; padding: 8px 12px 8px 8px; }
     .px-toast.t1 { left: 0; top: 8%; } .px-toast.t2 { right: 0; top: 48%; } .px-toast.t3 { left: 2%; bottom: 6%; }
@@ -280,6 +289,8 @@ site_head($title, 'Share ' . $brand . ' with couples. They get ' . $off . '% off
     .px-steps { grid-template-columns: 1fr 1fr; }
     .px-who { grid-template-columns: 1fr 1fr; }
     .px-who-c { min-height: 200px; }
+    .px-who-c.has { min-height: 290px; }
+    .px-who-c.has::after { background: linear-gradient(180deg, transparent 38%, rgba(30,12,18,.9) 72%); }
     .px-kit-art { height: 400px; order: 2; }
     .px-sec { padding: 48px 0; }
     .px-sticky.on { display: flex; }
@@ -307,8 +318,8 @@ site_head($title, 'Share ' . $brand . ' with couples. They get ' . $off . '% off
         <div class="px-cta"><a class="px-btn" href="#apply">Apply in 3 minutes <span aria-hidden="true">→</span></a><a class="px-ghost" href="#calc">See what you could earn</a></div>
         <ul class="px-trust"><li>Free to join</li><li>No targets</li><li>Your own QR posters</li></ul>
       </div>
-      <div class="px-visual" aria-hidden="true">
-        <?php if ($hero): ?><div class="px-photo" style="background-image:url('<?= e($hero) ?>')"></div><?php endif; ?>
+      <div class="px-visual<?= $hero ? ' has-photo' : '' ?>" aria-hidden="true">
+        <?php if ($hero): ?><img class="px-photo" src="<?= e($hero) ?>" alt="" width="1400" height="933" fetchpriority="high"><?php endif; ?>
         <div class="px-phone<?= $hero ? ' small' : '' ?>"><div class="px-notch"></div><div class="px-screen"><?php foreach ($shots as $k => $s): ?><img src="<?= e($s) ?>" alt="" style="--i:<?= $k ?>" loading="<?= $k ? 'lazy' : 'eager' ?>"><?php endforeach; ?></div></div>
         <div class="px-toast t1"><span class="px-ic">🎉</span><div><b>You earned ₹<?= $earn ?></b><small>Riya &amp; Arjun just paid</small></div></div>
         <div class="px-toast t2"><span class="px-ic">👀</span><div><b>12 people tapped your link</b><small>from your WhatsApp status</small></div></div>
