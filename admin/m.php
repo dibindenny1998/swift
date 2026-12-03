@@ -1,0 +1,334 @@
+<?php
+/* Pulse: the phone dashboard. Opens with the admin login, or with the private link made on this page. */
+require dirname(__DIR__) . '/lib/bootstrap.php';
+header('X-Robots-Tag: noindex, nofollow');
+header('Cache-Control: no-store');
+header('Referrer-Policy: no-referrer');
+
+$secure = str_starts_with(base_url(), 'https');
+session_name('wladmin');
+session_set_cookie_params(['lifetime' => 0, 'path' => '/admin', 'secure' => $secure, 'httponly' => true, 'samesite' => 'Lax']);
+session_start();
+if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = rand_hex(16);
+
+$key = (string)setting('pulse_key');
+$given = (string)($_GET['k'] ?? ($_COOKIE['wlpulse'] ?? ''));
+$byKey = $key !== '' && strlen($given) === strlen($key) && hash_equals($key, $given);
+$isAdmin = !empty($_SESSION['admin']);
+if (!$isAdmin && !$byKey) {
+    if ($given !== '') sleep(1);
+    http_response_code(403);
+    echo '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pulse</title><body style="font:16px system-ui;padding:40px 20px;text-align:center;color:#3a2a30;background:#FBF6F3">'
+        . '<h2>This link has expired</h2><p>Open <a href="/admin/">Admin</a>, log in, then come back to <b>/admin/m.php</b> for a new link.</p></body>';
+    exit;
+}
+// remember the private link on this phone for a year, so the home-screen icon keeps working
+if ($byKey && isset($_GET['k'])) setcookie('wlpulse', $key, ['expires' => time() + 365 * 86400, 'path' => '/admin/m.php', 'secure' => $secure, 'httponly' => true, 'samesite' => 'Lax']);
+
+// make or reset the private link (admin only)
+if ($isAdmin && $_SERVER['REQUEST_METHOD'] === 'POST' && hash_equals($_SESSION['csrf'], (string)($_POST['csrf'] ?? ''))) {
+    if (($_POST['do'] ?? '') === 'newkey') set_setting('pulse_key', rand_hex(24));
+    if (($_POST['do'] ?? '') === 'offkey') set_setting('pulse_key', '');
+    header('Location: /admin/m.php?r=' . rawurlencode($_GET['r'] ?? 'today') . '#link'); exit;
+}
+
+$pdo = db();
+$today = date('Y-m-d');
+$tomorrow = date('Y-m-d', strtotime('+1 day'));
+$ranges = [
+    'today' => ['Today', $today, $tomorrow],
+    'yday'  => ['Yesterday', date('Y-m-d', strtotime('-1 day')), $today],
+    '3'     => ['3 days', date('Y-m-d', strtotime('-2 days')), $tomorrow],
+    '7'     => ['7 days', date('Y-m-d', strtotime('-6 days')), $tomorrow],
+    'max'   => ['Max', '2000-01-01', $tomorrow],
+];
+$r = isset($ranges[$_GET['r'] ?? '']) ? $_GET['r'] : 'today';
+[$rLabel, $from, $to] = $ranges[$r];
+$F = $from . ' 00:00:00'; $T = $to . ' 00:00:00';
+
+$one = function (string $sql, array $p = []) use ($pdo) { $s = $pdo->prepare($sql); $s->execute($p); return $s->fetchColumn(); };
+$all = function (string $sql, array $p = []) use ($pdo) { $s = $pdo->prepare($sql); $s->execute($p); return $s->fetchAll(); };
+const REAL_PAID = "status = 'paid' AND is_demo = 0 AND amount > 100";
+
+/* ---------- headline numbers ---------- */
+$started = $all("SELECT * FROM invites WHERE is_demo = 0 AND created_at >= ? AND created_at < ?", [$F, $T]);
+$customers = count($started);
+$contacts = $quick = $venue = $photo = $published = $checkout = $saved = 0;
+foreach ($started as $row) {
+    $d = json_decode((string)$row['data'], true) ?: [];
+    if (!empty($row['phone']) || !empty($row['email'])) $contacts++;
+    if (strtotime((string)$row['updated_at']) - strtotime((string)$row['created_at']) < 60) $quick++;
+    foreach (($d['events'] ?? []) as $ev) if (is_array($ev) && trim((string)($ev['venue'] ?? '')) !== '') { $venue++; break; }
+    if (!empty($d['photos'])) $photo++;
+    if ($row['status'] === 'paid') $published++;
+    if (!empty($row['checkout_at'])) $checkout++;
+    if (!empty($row['saved_at'])) $saved++;
+}
+$trialsN = (int)$one("SELECT COUNT(*) FROM invites WHERE is_demo = 0 AND trial_started_at >= ? AND trial_started_at < ?", [$F, $T]);
+$paidRows = $all("SELECT * FROM invites WHERE " . REAL_PAID . " AND paid_at >= ? AND paid_at < ? ORDER BY paid_at DESC", [$F, $T]);
+$bioRev = (int)$one("SELECT COALESCE(SUM(amount),0) FROM biodata WHERE paid = 1 AND is_demo = 0 AND paid_at >= ? AND paid_at < ?", [$F, $T]);
+$bioN = (int)$one("SELECT COUNT(*) FROM biodata WHERE paid = 1 AND is_demo = 0 AND amount > 0 AND paid_at >= ? AND paid_at < ?", [$F, $T]);
+$paidN = count($paidRows);
+$rev = array_sum(array_map(fn($x) => (int)$x['amount'], $paidRows)) + $bioRev;
+$freeN = (int)$one("SELECT COUNT(*) FROM invites WHERE status = 'paid' AND plan = 'free' AND is_demo = 0 AND paid_at >= ? AND paid_at < ?", [$F, $T]);
+$v = $pdo->prepare("SELECT COALESCE(SUM(landing),0), COALESCE(SUM(create_views),0) FROM visits WHERE day >= ? AND day < ?"); $v->execute([$from, $to]); [$visits, $createViews] = array_map('intval', $v->fetch(PDO::FETCH_NUM));
+$spend = (int)$one("SELECT COALESCE(SUM(amount),0) FROM adspend WHERE day >= ? AND day < ?", [$from, $to]) * 100;
+$rsvpN = (int)$one("SELECT COUNT(*) FROM rsvps r JOIN invites i ON i.id = r.invite_id WHERE i.is_demo = 0 AND r.created_at >= ? AND r.created_at < ?", [$F, $T]);
+$enqN = (int)$one("SELECT COUNT(*) FROM enquiries WHERE created_at >= ? AND created_at < ?", [$F, $T]);
+$fees = (int)round($rev * 0.0236);
+
+/* ---------- people to message now (not filtered by date: these are live) ---------- */
+$rsvpSub = "(SELECT COUNT(*) FROM rsvps r WHERE r.invite_id = i.id)";
+$trialsLive = $all("SELECT i.*, $rsvpSub AS rsvps FROM invites i WHERE i.trial = 1 AND i.is_demo = 0 AND i.expires_at > ? ORDER BY i.expires_at ASC LIMIT 30", [date('Y-m-d H:i:s', strtotime('-3 days'))]);
+$savedLater = $all("SELECT * FROM invites WHERE saved_at IS NOT NULL AND preview_at IS NULL AND status != 'paid' AND is_demo = 0 AND COALESCE(phone,'') != '' ORDER BY saved_at DESC LIMIT 20");
+$checkoutLeft = $all("SELECT * FROM invites WHERE checkout_at IS NOT NULL AND is_demo = 0 AND NOT (" . REAL_PAID . ") AND (COALESCE(phone,'') != '' OR COALESCE(email,'') != '') AND checkout_at > ? ORDER BY checkout_at DESC LIMIT 15", [date('Y-m-d H:i:s', strtotime('-10 days'))]);
+
+/* ---------- where they came from, and which designs ---------- */
+$srcExpr = "CASE WHEN COALESCE(utm_source,'') != '' THEN lower(utm_source) WHEN COALESCE(fbclid,'') != '' THEN 'meta ad' ELSE 'direct' END";
+$sources = $all("SELECT $srcExpr AS s, COUNT(*) n, SUM(CASE WHEN trial_started_at IS NOT NULL THEN 1 ELSE 0 END) t, SUM(CASE WHEN " . REAL_PAID . " THEN 1 ELSE 0 END) p
+    FROM invites WHERE is_demo = 0 AND created_at >= ? AND created_at < ? GROUP BY s ORDER BY n DESC LIMIT 8", [$F, $T]);
+$designs = $all("SELECT theme, COUNT(*) n, SUM(CASE WHEN trial_started_at IS NOT NULL THEN 1 ELSE 0 END) t, SUM(CASE WHEN " . REAL_PAID . " THEN 1 ELSE 0 END) p
+    FROM invites WHERE is_demo = 0 AND created_at >= ? AND created_at < ? GROUP BY theme ORDER BY n DESC, p DESC LIMIT 8", [$F, $T]);
+$opens = $all("SELECT i.*, $rsvpSub AS rsvps FROM invites i WHERE i.is_demo = 0 AND i.status = 'paid' AND i.views > 0 ORDER BY i.views DESC LIMIT 8");
+$opensTotal = (int)$one("SELECT COALESCE(SUM(views),0) FROM invites WHERE is_demo = 0 AND status = 'paid'");
+
+/* ---------- helpers ---------- */
+function rs(int $p): string { return '₹' . number_format($p / 100, 0, '.', ','); }
+function pc(int $a, int $b): string { return $b > 0 ? round($a * 100 / $b) . '%' : '–'; }
+function title_of(array $row): string { return invite_title(json_decode((string)$row['data'], true) ?: []); }
+function design(string $t): string { return THEMES[$t]['name'] ?? ucfirst($t); }
+function ago(?string $ts): string
+{
+    if (!$ts) return '';
+    $s = time() - strtotime($ts);
+    if ($s < 0) { $s = -$s; $h = (int)floor($s / 3600); return $h >= 24 ? 'in ' . floor($h / 24) . 'd ' . ($h % 24) . 'h' : 'in ' . $h . 'h ' . floor(($s % 3600) / 60) . 'm'; }
+    if ($s < 3600) return max(1, (int)floor($s / 60)) . 'm ago';
+    if ($s < 86400) return floor($s / 3600) . 'h ago';
+    return floor($s / 86400) . 'd ago';
+}
+function wa(?string $phone, string $msg): string
+{
+    $p = preg_replace('/\D/', '', (string)$phone);
+    if (strlen($p) < 10) return '';
+    return 'https://wa.me/91' . substr($p, -10) . '?text=' . rawurlencode($msg);
+}
+$base = base_url();
+$link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
+?><!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2A1A21">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pulse">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<title>Pulse · TheWedLink</title>
+<style>
+  :root { --bg: #FBF6F3; --card: #fff; --ink: #2A1A21; --ink2: #6E5A62; --line: #EFE4DF; --plum: #8C2346; --gold: #B98A3E; --green: #1F7A4D; --greenbg: #E8F5EE; --red: #B3392F; --wa: #25D366; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+  .top { background: var(--ink); color: #fff; padding: calc(14px + env(safe-area-inset-top)) 16px 0; position: sticky; top: 0; z-index: 5; }
+  .top h1 { margin: 0; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; letter-spacing: .01em; }
+  .top h1 i { width: 9px; height: 9px; border-radius: 50%; background: #4ADE80; box-shadow: 0 0 0 4px rgba(74,222,128,.18); }
+  .top small { display: block; color: #CDBCC3; font-size: .8rem; margin-top: 2px; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding: 12px 0; scrollbar-width: none; margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chips a { flex: none; padding: 8px 14px; border-radius: 99px; color: #EBDDE2; background: rgba(255,255,255,.08); text-decoration: none; font-weight: 600; font-size: .9rem; }
+  .chips a.on { background: #fff; color: var(--ink); }
+  main { padding: 14px 16px 0; max-width: 640px; margin: 0 auto; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile { background: var(--card); border-radius: 16px; padding: 14px; box-shadow: 0 0 0 1px var(--line); min-width: 0; }
+  .tile span { display: block; color: var(--ink2); font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .tile b { display: block; font-size: 1.9rem; line-height: 1.15; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .tile small { display: block; color: var(--ink2); font-size: .8rem; margin-top: 2px; }
+  .tile.hero { background: var(--plum); color: #fff; box-shadow: none; }
+  .tile.hero span, .tile.hero small { color: #F3D9E1; }
+  .tile.good b { color: var(--green); }
+  h2 { font-size: 1rem; margin: 26px 2px 10px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  h2 em { font-style: normal; font-weight: 500; color: var(--ink2); font-size: .82rem; }
+  .card { background: var(--card); border-radius: 16px; box-shadow: 0 0 0 1px var(--line); overflow: hidden; }
+  .funnel { padding: 6px 14px 12px; }
+  .fr { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .fr:last-child { border-bottom: 0; }
+  .fr p { margin: 0; font-size: .92rem; }
+  .fr b { font-variant-numeric: tabular-nums; }
+  .fr b small { color: var(--ink2); font-weight: 500; margin-left: 6px; }
+  .bar { grid-column: 1 / -1; height: 6px; background: #F4ECE8; border-radius: 9px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--plum); border-radius: 9px; }
+  .fr.warn .bar i { background: #D9A3A0; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .row:last-child { border-bottom: 0; }
+  .row .who { flex: 1; min-width: 0; }
+  .row .who b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .who small { display: block; color: var(--ink2); font-size: .82rem; }
+  .row .amt { font-weight: 700; color: var(--green); white-space: nowrap; }
+  .tag { display: inline-block; font-size: .72rem; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: #F4ECE8; color: var(--ink2); vertical-align: 1px; }
+  .tag.live { background: var(--greenbg); color: var(--green); }
+  .tag.end { background: #FBE7E4; color: var(--red); }
+  .wa { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--wa); color: #fff; text-decoration: none; }
+  .wa svg { width: 22px; height: 22px; }
+  .empty { padding: 16px 14px; color: var(--ink2); margin: 0; font-size: .92rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--line); }
+  th { color: var(--ink2); font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  tr:last-child td { border-bottom: 0; }
+  .note { color: var(--ink2); font-size: .82rem; margin: 8px 4px 0; }
+  .linkbox { padding: 14px; }
+  .linkbox input { width: 100%; font: inherit; font-size: .85rem; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #FBF6F3; color: var(--ink); }
+  .btns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .btn { flex: 1; min-height: 44px; border: 0; border-radius: 12px; background: var(--ink); color: #fff; font: inherit; font-weight: 700; cursor: pointer; padding: 0 14px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+  .btn.ghost { background: #F4ECE8; color: var(--ink); }
+  .foot { text-align: center; color: var(--ink2); font-size: .8rem; margin: 26px 0 0; }
+  .foot a { color: var(--plum); }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1><i aria-hidden="true"></i>TheWedLink Pulse</h1>
+  <small><?= e($rLabel) ?><?= $r === 'max' ? '' : ' · ' . e(date('j M', strtotime($from))) . ($to !== date('Y-m-d', strtotime($from . ' +1 day')) ? ' – ' . e(date('j M', strtotime($to . ' -1 day'))) : '') ?> · updated <?= e(date('g:i a')) ?></small>
+  <nav class="chips" aria-label="Date range">
+    <?php foreach ($ranges as $k => $x): ?><a class="<?= $k === $r ? 'on' : '' ?>" href="?r=<?= $k ?>"><?= e($x[0]) ?></a><?php endforeach; ?>
+  </nav>
+</header>
+<main>
+  <section class="grid" aria-label="Summary">
+    <div class="tile hero"><span>Paid</span><b><?= $paidN + $bioN ?></b><small><?= rs($rev) ?> revenue</small></div>
+    <div class="tile"><span>Trials</span><b><?= $trialsN ?></b><small>free 3 days started</small></div>
+    <div class="tile"><span>Customers</span><b><?= $customers ?></b><small>couples started a design</small></div>
+    <div class="tile"><span>Gave a number</span><b><?= $contacts ?></b><small><?= pc($contacts, $customers) ?> of couples</small></div>
+  </section>
+
+  <h2>From visit to paid <em><?= e($rLabel) ?></em></h2>
+  <div class="card funnel">
+    <?php $top = max(1, $visits, $customers);
+    $steps = [
+        ['Visited the home page', $visits, null],
+        ['Opened Create', $createViews, $visits],
+        ['Started a design', $customers, $createViews ?: $visits],
+        ['Left within 1 minute', $quick, $customers, 'warn'],
+        ['Added a venue', $venue, $customers],
+        ['Added a photo', $photo, $customers],
+        ['Gave WhatsApp or email', $contacts, $customers],
+        ['Saved for later', $saved, $customers],
+        ['Went live (trial or free)', $published, $customers],
+        ['Opened payment', $checkout, $customers],
+        ['Paid', $paidN, $customers],
+    ];
+    foreach ($steps as $s): $w = $top > 0 ? max(1.5, min(100, $s[1] * 100 / $top)) : 0; ?>
+      <div class="fr<?= isset($s[3]) ? ' ' . $s[3] : '' ?>"><p><?= e($s[0]) ?></p><b><?= (int)$s[1] ?><?php if ($s[2] !== null): ?><small><?= pc((int)$s[1], (int)$s[2]) ?></small><?php endif; ?></b><div class="bar"><i style="width:<?= $s[1] ? $w : 0 ?>%"></i></div></div>
+    <?php endforeach; ?>
+  </div>
+  <p class="note">Percentages compare with the step above, or with couples who started. "Paid" here counts couples who started in this period; the Paid tile counts every payment in it.</p>
+
+  <section class="grid" style="margin-top:12px" aria-label="Money and guests">
+    <div class="tile"><span>Ad spend</span><b><?= $spend ? rs($spend) : '–' ?></b><small><?= $spend ? ($customers ? rs((int)round($spend / $customers)) . ' per couple' : 'no couples yet') : 'add it in Admin' ?></small></div>
+    <div class="tile <?= $spend && $rev >= $spend ? 'good' : '' ?>"><span>Profit</span><b><?= $spend || $rev ? rs($rev - $fees - $spend) : '–' ?></b><small><?= $spend ? ($paidN ? rs((int)round($spend / max(1, $paidN))) . ' per sale' : 'no sale yet') : 'after fees' ?></small></div>
+    <div class="tile"><span>RSVPs</span><b><?= $rsvpN ?></b><small>from guests</small></div>
+    <div class="tile"><span>Free plan</span><b><?= $freeN ?></b><small><?= $enqN ? $enqN . ' enquiries' : 'went live free' ?></small></div>
+  </section>
+
+  <?php $waIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>'; ?>
+
+  <h2>Trials: message these <em>live now</em></h2>
+  <div class="card">
+    <?php if (!$trialsLive): ?><p class="empty">No trials running right now.</p><?php endif; ?>
+    <?php foreach ($trialsLive as $row): $t = title_of($row); $ended = strtotime((string)$row['expires_at']) < time();
+        $msg = $ended
+            ? "Hi! This is TheWedLink. Your free days for " . $t . "'s wedding website have ended" . ((int)$row['views'] ? ", and " . (int)$row['views'] . " guests had already opened it" : '') . ". Keep it live till your wedding for " . rs(price('premium')) . ", once: " . $base . '/p/' . $row['token'] . "\n\nAnything you'd like changed? Just reply."
+            : "Hi! Hope your family loved your wedding website for " . $t . "." . ((int)$row['views'] ? ' ' . (int)$row['views'] . ' guests have already opened it.' : '') . " Your free trial ends on " . date('j M', strtotime((string)$row['expires_at'])) . ". Keep it live till your wedding for " . rs(price('premium')) . ", once: " . $base . '/p/' . $row['token'] . "\n\nNeed help adding venues or photos? Just reply.";
+        $w = wa($row['phone'], $msg); ?>
+      <div class="row"><div class="who"><b><?= e($t) ?></b><small><?= $ended ? '<span class="tag end">Ended ' . e(ago($row['expires_at'])) . '</span>' : '<span class="tag live">Ends ' . e(ago($row['expires_at'])) . '</span>' ?> · <?= e(design($row['theme'])) ?> · <?= (int)$row['views'] ?> opens<?= (int)$row['rsvps'] ? ' · ' . (int)$row['rsvps'] . ' RSVP' : '' ?></small></div>
+        <?php if ($w): ?><a class="wa" href="<?= e($w) ?>" target="_blank" rel="noopener" aria-label="WhatsApp <?= e($t) ?>"><?= $waIcon ?></a><?php elseif (!empty($row['email'])): ?><a class="wa" style="background:var(--ink)" href="mailto:<?= e($row['email']) ?>?subject=<?= rawurlencode('Your wedding website') ?>&amp;body=<?= rawurlencode($msg) ?>" aria-label="Email">@</a><?php endif; ?></div>
+    <?php endforeach; ?>
+  </div>
+
+  <?php if ($checkoutLeft): ?>
+  <h2>Opened payment, didn't pay <em>last 10 days</em></h2>
+  <div class="card">
+    <?php foreach ($checkoutLeft as $row): $t = title_of($row);
+        $msg = "Hi! This is TheWedLink. I saw you were about to keep the wedding website for " . $t . " live. Did the payment go through all right? If UPI gave any trouble, I can help, or you can try again here: " . $base . '/p/' . $row['token'];
+        $w = wa($row['phone'], $msg); ?>
+      <div class="row"><div class="who"><b><?= e($t) ?></b><small><?= e(design($row['theme'])) ?> · <?= e(ago($row['checkout_at'])) ?></small></div>
+        <?php if ($w): ?><a class="wa" href="<?= e($w) ?>" target="_blank" rel="noopener" aria-label="WhatsApp <?= e($t) ?>"><?= $waIcon ?></a><?php elseif (!empty($row['email'])): ?><a class="wa" style="background:var(--ink)" href="mailto:<?= e($row['email']) ?>?subject=<?= rawurlencode('Your wedding website') ?>&amp;body=<?= rawurlencode($msg) ?>" aria-label="Email">@</a><?php endif; ?></div>
+    <?php endforeach; ?>
+  </div>
+  <?php endif; ?>
+
+  <h2>Saved for later <em>not live yet</em></h2>
+  <div class="card">
+    <?php if (!$savedLater): ?><p class="empty">Nobody yet. Couples who tap "Save it for later" show up here.</p><?php endif; ?>
+    <?php foreach ($savedLater as $row): $t = title_of($row); $dd = json_decode((string)$row['data'], true) ?: []; $wd = '';
+        foreach (($dd['events'] ?? []) as $ev) if (is_array($ev) && !empty($ev['date'])) { $wd = (string)$ev['date']; break; }
+        $msg = "Hi! This is TheWedLink. You saved your wedding invitation for " . $t . ". Whenever you're ready, here's your page to finish it: " . $base . '/p/' . $row['token'] . "\n\nWant help adding the venue or photos? Just reply here and we'll set it up for you."; ?>
+      <div class="row"><div class="who"><b><?= e($t) ?></b><small><?= e(design($row['theme'])) ?> · saved <?= e(ago($row['saved_at'])) ?><?= $wd && strtotime($wd) ? ' · wedding ' . e(date('j M Y', strtotime($wd))) : '' ?></small></div>
+        <a class="wa" href="<?= e(wa($row['phone'], $msg)) ?>" target="_blank" rel="noopener" aria-label="WhatsApp <?= e($t) ?>"><?= $waIcon ?></a></div>
+    <?php endforeach; ?>
+  </div>
+
+  <h2>Paid <em><?= e($rLabel) ?></em></h2>
+  <div class="card">
+    <?php if (!$paidRows && !$bioN): ?><p class="empty">No payments in this period yet.</p><?php endif; ?>
+    <?php foreach ($paidRows as $row): $src = $row['utm_source'] ?: ($row['fbclid'] ? 'meta ad' : 'direct'); ?>
+      <div class="row"><div class="who"><b><?= e(title_of($row)) ?></b><small><?= e(design($row['theme'])) ?> · <?= e(date('j M, g:i a', strtotime((string)$row['paid_at']))) ?> · <?= e($src) ?></small></div><span class="amt"><?= rs((int)$row['amount']) ?></span></div>
+    <?php endforeach; ?>
+    <?php if ($bioN): ?><div class="row"><div class="who"><b>Biodata</b><small><?= $bioN ?> paid</small></div><span class="amt"><?= rs($bioRev) ?></span></div><?php endif; ?>
+  </div>
+
+  <h2>Where couples came from <em><?= e($rLabel) ?></em></h2>
+  <div class="card"><?php if (!$sources): ?><p class="empty">No couples in this period yet.</p><?php else: ?>
+    <table><thead><tr><th>Source</th><th class="n">Started</th><th class="n">Trials</th><th class="n">Paid</th></tr></thead><tbody>
+    <?php foreach ($sources as $s): ?><tr><td><?= e($s['s']) ?></td><td class="n"><?= (int)$s['n'] ?></td><td class="n"><?= (int)$s['t'] ?></td><td class="n"><?= (int)$s['p'] ?></td></tr><?php endforeach; ?>
+    </tbody></table><?php endif; ?></div>
+
+  <h2>Designs couples picked <em><?= e($rLabel) ?></em></h2>
+  <div class="card"><?php if (!$designs): ?><p class="empty">No couples in this period yet.</p><?php else: ?>
+    <table><thead><tr><th>Design</th><th class="n">Started</th><th class="n">Trials</th><th class="n">Paid</th></tr></thead><tbody>
+    <?php foreach ($designs as $s): ?><tr><td><?= e(design($s['theme'])) ?></td><td class="n"><?= (int)$s['n'] ?></td><td class="n"><?= (int)$s['t'] ?></td><td class="n"><?= (int)$s['p'] ?></td></tr><?php endforeach; ?>
+    </tbody></table><?php endif; ?></div>
+
+  <h2>Guests opening invites <em><?= number_format($opensTotal) ?> opens in all</em></h2>
+  <div class="card"><?php if (!$opens): ?><p class="empty">No guest opens yet.</p><?php else: ?>
+    <?php foreach ($opens as $row): ?>
+      <div class="row"><div class="who"><b><?= e(title_of($row)) ?></b><small><?= e(design($row['theme'])) ?> · <?= (int)$row['trial'] ? 'trial' : ($row['plan'] === 'free' ? 'free' : 'paid') ?><?= (int)$row['rsvps'] ? ' · ' . (int)$row['rsvps'] . ' RSVP' : '' ?></small></div><b><?= (int)$row['views'] ?></b></div>
+    <?php endforeach; ?><?php endif; ?></div>
+  <p class="note">Opens count guests only (not the couple's own phone, not link-preview bots). This list is all time.</p>
+
+  <?php if ($isAdmin): ?>
+  <h2 id="link">Your private phone link</h2>
+  <div class="card linkbox">
+    <?php if ($link): ?>
+      <input type="text" readonly value="<?= e($link) ?>" id="pl" aria-label="Private link" onclick="this.select()">
+      <div class="btns"><button class="btn" type="button" id="cp">Copy link</button>
+        <form method="post" style="flex:1;display:flex"><input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>"><input type="hidden" name="do" value="newkey"><button class="btn ghost" style="width:100%" onclick="return confirm('Make a new link? The old one stops working.')">New link</button></form></div>
+      <p class="note">Anyone with this link sees your numbers and couples' phone numbers. Keep it to yourself. Tap "New link" if it ever leaks. On iPhone: open it in Safari, Share, Add to Home Screen.</p>
+    <?php else: ?>
+      <p style="margin:0 0 10px">Make a private link that opens this page on your phone without the Admin password.</p>
+      <form method="post"><input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>"><input type="hidden" name="do" value="newkey"><button class="btn" style="width:100%">Make my private link</button></form>
+    <?php endif; ?>
+  </div>
+  <?php endif; ?>
+
+  <p class="foot"><a href="/admin/">Full Admin</a> · Pull down or come back to refresh</p>
+</main>
+<script>
+  (function () {
+    var cp = document.getElementById('cp');
+    if (cp) cp.addEventListener('click', function () {
+      var i = document.getElementById('pl');
+      (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).catch(function () { i.select(); document.execCommand('copy'); }).then(function () { cp.textContent = 'Copied'; setTimeout(function () { cp.textContent = 'Copy link'; }, 1600); });
+    });
+    // fresh numbers whenever you come back to the app after a minute
+    var t = Date.now();
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && Date.now() - t > 60000) location.reload(); });
+    setInterval(function () { if (document.visibilityState === 'visible' && window.scrollY < 40) location.reload(); }, 180000);
+  })();
+</script>
+</body>
+</html>
