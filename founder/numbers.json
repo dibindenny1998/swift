@@ -1,0 +1,17 @@
+{
+  "business": "TheWedLink: wedding invitation websites, Premium plan",
+  "unit": "paid Premium invite",
+  "price": 699,
+  "variable": [
+    {"label": "Payment gateway (~2%)", "cost": 14},
+    {"label": "Partner commission, blended (assume 20% of sales via partners: 45% of the discounted price)", "cost": 57}
+  ],
+  "fixed_monthly": [
+    {"label": "Hosting + domain (ASSUMPTION, replace with real bill)", "cost": 400},
+    {"label": "Instagram ads (ASSUMPTION: about Rs 200/day, replace with real spend)", "cost": 6000}
+  ],
+  "startup": [],
+  "days_per_month": 30,
+  "plan_per_day": 1,
+  "ramp_per_day": [0.15, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1, 1, 1]
+}
