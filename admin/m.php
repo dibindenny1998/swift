@@ -68,6 +68,7 @@ foreach ($started as $row) {
 // older trials have no start time saved: their publish time is the start
 const TRIAL_AT = "COALESCE(trial_started_at, CASE WHEN trial = 1 THEN paid_at END)";
 $trialsN = (int)$one("SELECT COUNT(*) FROM invites WHERE is_demo = 0 AND " . TRIAL_AT . " >= ? AND " . TRIAL_AT . " < ?", [$F, $T]);
+$trialRows = $all("SELECT * FROM invites WHERE is_demo = 0 AND " . TRIAL_AT . " >= ? AND " . TRIAL_AT . " < ? ORDER BY " . TRIAL_AT . " DESC", [$F, $T]);
 $paidRows = $all("SELECT * FROM invites WHERE " . REAL_PAID . " AND paid_at >= ? AND paid_at < ? ORDER BY paid_at DESC", [$F, $T]);
 $bioRev = (int)$one("SELECT COALESCE(SUM(amount),0) FROM biodata WHERE paid = 1 AND is_demo = 0 AND paid_at >= ? AND paid_at < ?", [$F, $T]);
 $bioN = (int)$one("SELECT COUNT(*) FROM biodata WHERE paid = 1 AND is_demo = 0 AND amount > 0 AND paid_at >= ? AND paid_at < ?", [$F, $T]);
@@ -124,6 +125,41 @@ function wa(?string $phone, string $msg): string
     return 'https://wa.me/91' . substr($p, -10) . '?text=' . rawurlencode($msg);
 }
 $base = base_url();
+$waIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>';
+/** One couple as a row: status, design, wedding date, details, phone, their page and a WhatsApp button. */
+function person_row(array $row): string
+{
+    global $base, $waIcon;
+    $t = title_of($row); $dd = json_decode((string)$row['data'], true) ?: [];
+    $wd = ''; $hasVenue = false;
+    foreach (($dd['events'] ?? []) as $ev) { if (!is_array($ev)) continue; if (!$wd && !empty($ev['date'])) $wd = (string)$ev['date']; if (trim((string)($ev['venue'] ?? '')) !== '') $hasVenue = true; }
+    $isPaid = $row['status'] === 'paid' && (int)$row['amount'] > 100;
+    if ($isPaid) $st = '<span class="tag live">Paid ' . e(rs((int)$row['amount'])) . '</span>';
+    elseif ((int)$row['trial'] === 1) $st = strtotime((string)$row['expires_at']) > time() ? '<span class="tag live">Trial · ends ' . e(ago($row['expires_at'])) . '</span>' : '<span class="tag end">Trial ended</span>';
+    elseif ($row['status'] === 'paid') $st = '<span class="tag">Live free</span>';
+    elseif (!empty($row['checkout_at'])) $st = '<span class="tag end">Opened payment</span>';
+    elseif (!empty($row['saved_at'])) $st = '<span class="tag">Saved for later</span>';
+    else $st = '<span class="tag">Not live yet</span>';
+    $msg = $isPaid
+        ? "Hi! This is TheWedLink. Thank you for making your wedding website for " . $t . " with us. Is everything looking right? If you'd like any change, just reply here.\n\nYour page: " . $base . '/p/' . $row['token']
+        : "Hi! This is TheWedLink. I saw you made a wedding website for " . $t . ". How did it look? If you'd like help adding the venue, photos or anything else, just reply here and I'll set it up for you.\n\nYour page: " . $base . '/p/' . $row['token'];
+    $w = wa($row['phone'], $msg);
+    $ph = preg_replace('/\D/', '', (string)$row['phone']);
+    $n = count((array)($dd['photos'] ?? []));
+    $h = '<div class="row"><div class="who"><b>' . e($t) . '</b>'
+        . '<small>' . $st . ' · ' . e(design($row['theme'])) . ' · made ' . e(ago($row['created_at'])) . '</small>'
+        . '<small>' . ($wd && strtotime($wd) ? 'Wedding ' . e(date('j M Y', strtotime($wd))) : 'No date') . ' · ' . ($hasVenue ? 'venue ✓' : 'no venue') . ' · ' . ($n ? $n . ' photo' . ($n > 1 ? 's' : '') : 'no photo') . ((int)$row['views'] ? ' · ' . (int)$row['views'] . ' opens' : '') . '</small>'
+        . '<small class="contact">';
+    $bits = [];
+    if (strlen($ph) >= 10) $bits[] = '<a href="tel:+91' . e(substr($ph, -10)) . '">' . e(substr($ph, -10)) . '</a>';
+    if (!empty($row['email'])) $bits[] = '<a href="mailto:' . e($row['email']) . '">' . e($row['email']) . '</a>';
+    if (!$bits) $bits[] = 'No number';
+    $bits[] = '<a href="' . e($base . '/p/' . $row['token']) . '" target="_blank" rel="noopener">Open their page</a>';
+    $h .= implode(' · ', $bits) . '</small></div>';
+    if ($w) $h .= '<a class="wa" href="' . e($w) . '" target="_blank" rel="noopener" aria-label="WhatsApp ' . e($t) . '">' . $waIcon . '</a>';
+    elseif (!empty($row['email'])) $h .= '<a class="wa" style="background:var(--ink)" href="mailto:' . e($row['email']) . '?subject=' . rawurlencode('Your wedding website') . '&amp;body=' . rawurlencode($msg) . '" aria-label="Email">@</a>';
+    return $h . '</div>';
+}
 $link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
 ?><!doctype html>
 <html lang="en">
@@ -165,7 +201,10 @@ $link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
   a.tile small { color: var(--plum); }
   a.fr { color: inherit; text-decoration: none; }
   .fr p small { color: var(--plum); font-weight: 600; }
-  #numbers { scroll-margin-top: 130px; }
+  .drill { display: none; scroll-margin-top: 130px; }
+  .drill:target { display: block; }
+  .drill h2 em a { color: var(--plum); margin-left: 6px; }
+  a.tile.hero small { color: #F3D9E1; }
   .contact a { color: var(--plum); }
   h2 { font-size: 1rem; margin: 26px 2px 10px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
   h2 em { font-style: normal; font-weight: 500; color: var(--ink2); font-size: .82rem; }
@@ -216,11 +255,29 @@ $link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
 </header>
 <main>
   <section class="grid" aria-label="Summary">
-    <div class="tile hero"><span>Paid</span><b><?= $paidN + $bioN ?></b><small><?= rs($rev) ?> revenue</small></div>
-    <div class="tile"><span>Trials</span><b><?= $trialsN ?></b><small>free 3 days started</small></div>
-    <div class="tile"><span>Customers</span><b><?= $customers ?></b><small>couples started a design</small></div>
-    <a class="tile link" href="#numbers"><span>Gave a number</span><b><?= $contacts ?></b><small><?= pc($contacts, $customers) ?> of couples<?= $contacts ? ' · see them ↓' : '' ?></small></a>
+    <a class="tile hero link" href="#d-paid"><span>Paid</span><b><?= $paidN + $bioN ?></b><small><?= rs($rev) ?> revenue</small></a>
+    <a class="tile link" href="#d-trials"><span>Trials</span><b><?= $trialsN ?></b><small>free 3 days started</small></a>
+    <a class="tile link" href="#d-couples"><span>Customers</span><b><?= $customers ?></b><small>couples started a design</small></a>
+    <a class="tile link" href="#d-numbers"><span>Gave a number</span><b><?= $contacts ?></b><small><?= pc($contacts, $customers) ?> of couples</small></a>
   </section>
+
+  <?php $drills = [
+      'd-paid' => ['Paid', $paidRows, 'No payments in this period yet.'],
+      'd-trials' => ['Trials started', $trialRows, 'No trials started in this period.'],
+      'd-couples' => ['Couples who started', array_slice(array_reverse($started), 0, 100), 'No couples in this period yet.'],
+      'd-numbers' => ['Gave a number', array_reverse($contactRows), 'Nobody gave a WhatsApp number or email in this period.'],
+  ];
+  foreach ($drills as $id => [$label, $rows, $none]): ?>
+  <section class="drill" id="<?= $id ?>">
+    <h2><?= e($label) ?> <em><?= e($rLabel) ?> · <a href="#">Close ✕</a></em></h2>
+    <div class="card">
+      <?php if (!$rows): ?><p class="empty"><?= e($none) ?></p><?php endif; ?>
+      <?php foreach ($rows as $row) echo person_row($row); ?>
+      <?php if ($id === 'd-paid' && $bioN): ?><div class="row"><div class="who"><b>Biodata</b><small><?= $bioN ?> paid</small></div><span class="amt"><?= rs($bioRev) ?></span></div><?php endif; ?>
+      <?php if ($id === 'd-couples' && count($started) > 100): ?><p class="empty">Showing the latest 100 of <?= count($started) ?>.</p><?php endif; ?>
+    </div>
+  </section>
+  <?php endforeach; ?>
 
   <h2>From visit to paid <em><?= e($rLabel) ?></em></h2>
   <div class="card funnel">
@@ -239,7 +296,7 @@ $link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
         ['Paid', $paidN, $customers],
     ];
     foreach ($steps as $s): $w = $top > 0 ? max(1.5, min(100, $s[1] * 100 / $top)) : 0; ?>
-      <<?= ($s[3] ?? '') === 'go' ? 'a href="#numbers"' : 'div' ?> class="fr<?= isset($s[3]) ? ' ' . $s[3] : '' ?>"><p><?= e($s[0]) ?><?= ($s[3] ?? '') === 'go' && $s[1] ? ' <small>see them ↓</small>' : '' ?></p><b><?= (int)$s[1] ?><?php if ($s[2] !== null): ?><small><?= pc((int)$s[1], (int)$s[2]) ?></small><?php endif; ?></b><div class="bar"><i style="width:<?= $s[1] ? $w : 0 ?>%"></i></div></<?= ($s[3] ?? '') === 'go' ? 'a' : 'div' ?>>
+      <<?= ($s[3] ?? '') === 'go' ? 'a href="#d-numbers"' : 'div' ?> class="fr<?= isset($s[3]) ? ' ' . $s[3] : '' ?>"><p><?= e($s[0]) ?><?= ($s[3] ?? '') === 'go' && $s[1] ? ' <small>see them ↓</small>' : '' ?></p><b><?= (int)$s[1] ?><?php if ($s[2] !== null): ?><small><?= pc((int)$s[1], (int)$s[2]) ?></small><?php endif; ?></b><div class="bar"><i style="width:<?= $s[1] ? $w : 0 ?>%"></i></div></<?= ($s[3] ?? '') === 'go' ? 'a' : 'div' ?>>
     <?php endforeach; ?>
   </div>
   <p class="note">Percentages compare with the step above, or with couples who started. "Paid" here counts couples who started in this period; the Paid tile counts every payment in it.</p>
@@ -251,31 +308,6 @@ $link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
     <div class="tile"><span>Free plan</span><b><?= $freeN ?></b><small><?= $enqN ? $enqN . ' enquiries' : 'went live free' ?></small></div>
   </section>
 
-  <?php $waIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>'; ?>
-
-  <h2 id="numbers">Gave a number <em><?= e($rLabel) ?></em></h2>
-  <div class="card">
-    <?php if (!$contactRows): ?><p class="empty">Nobody gave a WhatsApp number or email in this period.</p><?php endif; ?>
-    <?php foreach (array_reverse($contactRows) as $row): $t = title_of($row); $dd = json_decode((string)$row['data'], true) ?: [];
-        $wd = ''; $hasVenue = false;
-        foreach (($dd['events'] ?? []) as $ev) { if (!is_array($ev)) continue; if (!$wd && !empty($ev['date'])) $wd = (string)$ev['date']; if (trim((string)($ev['venue'] ?? '')) !== '') $hasVenue = true; }
-        $isPaid = $row['status'] === 'paid' && (int)$row['amount'] > 100;
-        if ($isPaid) $st = '<span class="tag live">Paid ' . e(rs((int)$row['amount'])) . '</span>';
-        elseif ((int)$row['trial'] === 1) $st = strtotime((string)$row['expires_at']) > time() ? '<span class="tag live">Trial · ends ' . e(ago($row['expires_at'])) . '</span>' : '<span class="tag end">Trial ended</span>';
-        elseif ($row['status'] === 'paid') $st = '<span class="tag">Live free</span>';
-        elseif (!empty($row['checkout_at'])) $st = '<span class="tag end">Opened payment</span>';
-        elseif (!empty($row['saved_at'])) $st = '<span class="tag">Saved for later</span>';
-        else $st = '<span class="tag">Not live yet</span>';
-        $msg = "Hi! This is TheWedLink. I saw you made a wedding website for " . $t . ". How did it look? If you'd like help adding the venue, photos or anything else, just reply here and I'll set it up for you.\n\nYour page: " . $base . '/p/' . $row['token'];
-        $w = wa($row['phone'], $msg);
-        $ph = preg_replace('/\D/', '', (string)$row['phone']); ?>
-      <div class="row"><div class="who"><b><?= e($t) ?></b>
-        <small><?= $st ?> · <?= e(design($row['theme'])) ?> · made <?= e(ago($row['created_at'])) ?></small>
-        <small><?= $wd && strtotime($wd) ? 'Wedding ' . e(date('j M Y', strtotime($wd))) : 'No date' ?> · <?= $hasVenue ? 'venue ✓' : 'no venue' ?> · <?= !empty($dd['photos']) ? count((array)$dd['photos']) . ' photo' . (count((array)$dd['photos']) > 1 ? 's' : '') : 'no photo' ?><?= (int)$row['views'] ? ' · ' . (int)$row['views'] . ' opens' : '' ?></small>
-        <small class="contact"><?php if (strlen($ph) >= 10): ?><a href="tel:+91<?= e(substr($ph, -10)) ?>"><?= e(substr($ph, -10)) ?></a><?php endif; ?><?php if (!empty($row['email'])): ?><?= strlen($ph) >= 10 ? ' · ' : '' ?><a href="mailto:<?= e($row['email']) ?>"><?= e($row['email']) ?></a><?php endif; ?> · <a href="<?= e($base . '/p/' . $row['token']) ?>" target="_blank" rel="noopener">Open their page</a></small></div>
-        <?php if ($w): ?><a class="wa" href="<?= e($w) ?>" target="_blank" rel="noopener" aria-label="WhatsApp <?= e($t) ?>"><?= $waIcon ?></a><?php elseif (!empty($row['email'])): ?><a class="wa" style="background:var(--ink)" href="mailto:<?= e($row['email']) ?>?subject=<?= rawurlencode('Your wedding website') ?>&amp;body=<?= rawurlencode($msg) ?>" aria-label="Email">@</a><?php endif; ?></div>
-    <?php endforeach; ?>
-  </div>
 
   <h2>Trials: message these <em>live now</em></h2>
   <div class="card">
