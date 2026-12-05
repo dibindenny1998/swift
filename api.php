@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/lib/bootstrap.php';
+require __DIR__ . '/lib/cardread.php';
 
 $a = $_GET['a'] ?? '';
 if ($a === 'health') {
@@ -398,6 +399,24 @@ try {
         $local = in_array(parse_url(base_url(), PHP_URL_HOST), ['127.0.0.1', 'localhost'], true);
         if (!$sent && !$local) json_out(['ok' => false, 'error' => 'We could not send the email just now. Your website is still saved on this page.'], 502);
         json_out(['ok' => true]);
+    }
+
+    case 'read_card': {
+        // "Upload your wedding card": fill the form from a photo or PDF of the printed card
+        if (!card_read_on()) json_out(['ok' => false, 'error' => 'This is not available right now. Please type your details.'], 503);
+        $pdo = db(); card_schema_db($pdo);
+        $ip = client_ip();
+        $st = $pdo->prepare('SELECT COUNT(*) FROM card_reads WHERE ip = ? AND created_at > ?'); $st->execute([$ip, date('Y-m-d H:i:s', time() - 3600)]);
+        if ((int)$st->fetchColumn() >= 8) json_out(['ok' => false, 'error' => 'Too many cards from this connection. Try again in an hour, or type your details.'], 429);
+        $st = $pdo->prepare('SELECT COUNT(*) FROM card_reads WHERE created_at > ?'); $st->execute([date('Y-m-d H:i:s', time() - 86400)]);
+        if ((int)$st->fetchColumn() >= max(1, (int)(setting('card_daily_cap') ?: 300))) json_out(['ok' => false, 'error' => 'This is busy right now. Please type your details.'], 429);
+        $block = isset($_FILES['card']) ? card_block($_FILES['card']) : null;
+        if (!$block) json_out(['ok' => false, 'error' => 'Use a photo (JPG or PNG) or a PDF of the card, under 10 MB.'], 422);
+        $res = card_read($block);
+        $pdo->prepare('INSERT INTO card_reads (ip, kind, ok, tokens_in, tokens_out, error, created_at) VALUES (?,?,?,?,?,?,?)')
+            ->execute([$ip, $block['type'], $res['ok'] ? 1 : 0, $res['use']['in'], $res['use']['out'], $res['ok'] ? null : ($res['why'] ?? ''), now()]);
+        if (!$res['ok']) json_out(['ok' => false, 'error' => $res['error']], 422);
+        json_out(['ok' => true, 'data' => $res['data']]);
     }
 
     case 'quick_photo': {

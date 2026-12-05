@@ -112,11 +112,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         set_setting('mail_from', mb_substr(trim((string)($_POST['mail_from'] ?? '')), 0, 120));
         foreach (['ref_friend_off', 'ref_reward'] as $k) if (isset($_POST[$k])) set_setting($k, (string)max(0, min(1000, (int)$_POST[$k])));
         foreach (['cf_app_id', 'cf_secret'] as $k) { $v = trim((string)($_POST[$k] ?? '')); if ($v !== '') set_setting($k, $v); }
+        if (isset($_POST['card_daily_cap'])) set_setting('card_daily_cap', (string)max(1, min(5000, (int)$_POST['card_daily_cap'])));
+        if (!empty($_POST['anthropic_key_off'])) set_setting('anthropic_key', '');
         if (isset($_POST['cf_mode'])) set_setting('cf_mode', $_POST['cf_mode'] === 'test' ? 'test' : 'live');
         $pk = trim((string)($_POST['payu_key'] ?? ''));
         if ($pk !== '') set_setting('payu_key', $pk);
         set_setting('payu_mode', ($_POST['payu_mode'] ?? '') === 'live' ? 'live' : 'test');
-        foreach (['payu_salt', 'capi_token'] as $k) { $v = trim((string)($_POST[$k] ?? '')); if ($v !== '') set_setting($k, $v); }
+        foreach (['payu_salt', 'capi_token', 'anthropic_key'] as $k) { $v = trim((string)($_POST[$k] ?? '')); if ($v !== '') set_setting($k, $v); }
         header('Location: /admin/?v=settings&saved=1'); exit;
     }
     if ($act === 'slot_upload' || $act === 'slot_remove') {
@@ -656,6 +658,14 @@ site_head('Admin | ' . setting('brand'));
         <div class="field"><label for="px">Pixel ID</label><input id="px" name="pixel_id" inputmode="numeric" value="<?= e(setting('pixel_id')) ?>"><small>Sends PageView, ViewContent, Lead, InitiateCheckout and Purchase with the amount.</small></div>
         <div class="field"><label for="cl">Microsoft Clarity project ID</label><input id="cl" name="clarity_id" maxlength="20" value="<?= e(setting('clarity_id')) ?>" placeholder="e.g. abcd1234ef"><small>Free recordings of real visits and heatmaps, so you can see where people get stuck. Create a project at clarity.microsoft.com, then copy the ID from Settings → Overview.</small></div>
         <div class="field"><label for="capi">Conversions API token (optional)</label><input id="capi" name="capi_token" type="password" placeholder="<?= setting('capi_token') ? 'Saved. Type to replace' : '' ?>" autocomplete="new-password"><small>Also reports purchases from the server, which survives ad blockers and iPhone tracking limits.</small></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h2>Read wedding cards</h2>
+      <p style="margin:0 0 12px;color:#6b5a60;font-size:.92rem">Couples can upload a photo or PDF of their printed card on the Create page, and Claude fills in names, families and events. The box shows only when a key is saved. Each card costs about ₹2 to ₹4 on your Anthropic bill. The file is read, never stored.</p>
+      <div class="grid2">
+        <div class="field"><label for="ak">Anthropic API key</label><input id="ak" name="anthropic_key" type="password" placeholder="<?= setting('anthropic_key') ? 'Saved. Type to replace' : 'sk-ant-…' ?>" autocomplete="new-password"><small>Create one at console.anthropic.com → API keys. Paste it here only, never in chat.<?php if (setting('anthropic_key')): ?> <label style="display:inline"><input type="checkbox" name="anthropic_key_off" value="1"> Remove the saved key</label><?php endif; ?></small></div>
+        <div class="field"><label for="cdc">Most cards per day</label><input id="cdc" name="card_daily_cap" type="number" min="1" max="5000" value="<?= e(setting('card_daily_cap') ?: '300') ?>"><small>A safety limit for your bill. Each connection can also read at most 8 cards an hour.</small></div>
       </div>
     </div>
     <div class="card" style="margin-top:18px">

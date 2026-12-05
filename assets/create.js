@@ -337,6 +337,44 @@
       evWrap.addEventListener('input', function () { qvenue.value = (data.events[wi()] || {}).venue || ''; });
     }
   }
+  // ---------- upload the printed card: Claude reads it and fills the form ----------
+  var cardIn = document.getElementById('card-in');
+  if (cardIn) {
+    var cardBox = document.getElementById('card-up'), cardMsg = document.getElementById('card-msg');
+    var cardSay = function (t, cls) { cardMsg.hidden = false; cardMsg.className = 'card-up-msg' + (cls ? ' ' + cls : ''); cardMsg.textContent = t; };
+    cardIn.addEventListener('change', function () {
+      var f = cardIn.files[0]; cardIn.value = '';
+      if (!f) return;
+      if (f.size > 10 * 1024 * 1024) { cardSay('That file is over 10 MB. Try a smaller photo.', 'bad'); return; }
+      cardBox.classList.add('busy'); cardSay('Reading your card… this takes about 20 seconds.');
+      var fd = new FormData(); fd.append('card', f, f.name || 'card');
+      fetch('/api.php?a=read_card', { method: 'POST', body: fd })
+        .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+        .then(function (j) {
+          cardBox.classList.remove('busy');
+          if (!j.ok) { cardSay(j.error || "We couldn't read your card. Please type your details.", 'bad'); return; }
+          var c = j.data, n = 0;
+          ['p1', 'p2', 'p1_family', 'p2_family', 'about_p1', 'about_p2', 'intro', 'line', 'closing', 'contact_name', 'contact_phone'].forEach(function (k) {
+            if (!c[k]) return;
+            data[k] = c[k]; n++;
+            var el = form.elements[k]; if (el) el.value = c[k];
+          });
+          var evs = (c.events || []).filter(function (e) { return e.date || e.venue; });
+          if (evs.length) { data.events = evs; drawEvents(); evWrap.dispatchEvent(new Event('input')); }
+          if (c.lang && c.lang !== 'en') { data.lang = c.lang; var lg = form.querySelector('input[name=lang][value="' + c.lang + '"]'); if (lg) lg.checked = true; }
+          var more = form.querySelector('details.more-opt'); if (more && (c.p1_family || c.p2_family || c.intro || c.line)) more.open = true;
+          changed('hero'); changed('events');
+          var bits = [];
+          if (c.p1 || c.p2) bits.push('names');
+          if (c.p1_family || c.p2_family) bits.push('families');
+          if (evs.length) bits.push(evs.length === 1 ? '1 event' : evs.length + ' events (' + evs.map(function (e) { return e.name; }).join(', ') + ')');
+          cardSay(bits.length ? 'Done! We filled in your ' + bits.join(', ') + '. Please check everything below before you continue.' : 'We read your card. Please check the details below.', 'ok');
+          try { fbq('trackCustom', 'CardRead', { fields: n, events: evs.length }); } catch (x) {}
+          var p1 = form.elements.p1; if (p1) p1.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        })
+        .catch(function () { cardBox.classList.remove('busy'); cardSay("We couldn't reach the server. Check your internet, or type your details.", 'bad'); });
+    });
+  }
   function THEMES_OK() { var i = form.querySelector('input[name=theme]:checked'); return i && !i.disabled; }
   function go(n) {
     if (n > cur) { for (var s = cur; s < n; s++) { if (!validate(s)) { show(s); return; } } }

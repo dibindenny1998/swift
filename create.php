@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/lib/bootstrap.php';
+require __DIR__ . '/lib/cardread.php';
 $brand = setting('brand');
 $token = preg_match('/^[a-f0-9]{32}$/', $_GET['t'] ?? '') ? $_GET['t'] : '';
 $editing = null;
@@ -72,6 +73,13 @@ site_head(($editing ? 'Edit your invite' : 'Make your wedding website free') . '
       <?php if (!$editing): ?><ol class="journey" aria-label="Your progress"><li class="on"><b>1</b>Your details</li><li class=""><b>2</b>Free 3 days</li><li class=""><b>3</b>Keep it live</li></ol><?php endif; ?>
       <h1>Who is getting married?</h1>
       <p class="lead"><?= $editing ? 'Names appear in the order you type them. Write in any language.' : 'Just your names and the date. Your website is ready in seconds, and you can add the rest later.' ?></p>
+      <?php if (!$editing && card_read_on()): ?>
+      <div class="card-up" id="card-up">
+        <label class="card-up-btn"><input type="file" id="card-in" accept="image/*,application/pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span><b>Have your wedding card? Upload it</b><small>A photo or PDF. We fill in the names, families and events for you.</small></span></label>
+        <p class="card-up-msg" id="card-msg" role="status" hidden></p>
+      </div>
+      <p class="card-or" id="card-or"><span>or type them</span></p>
+      <?php endif; ?>
       <div class="row2">
         <div class="field"><label for="p1">First name</label><input id="p1" name="p1" maxlength="40" required placeholder="Arjun" autocomplete="off"></div>
         <div class="field"><label for="p2">Second name</label><input id="p2" name="p2" maxlength="40" required placeholder="Meera" autocomplete="off"></div>

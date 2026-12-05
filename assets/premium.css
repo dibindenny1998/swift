@@ -388,6 +388,22 @@ body.on-quick .prev-fab { display: none !important; }
 .q-photo-btn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .q-photo-btn svg { width: 22px; height: 22px; }
 .q-photo-btn small { font-weight: 400; color: var(--ink-2); }
+/* upload the printed card to fill the form */
+.card-up { margin: 4px 0 6px; }
+.card-up-btn { position: relative; display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 16px; background: linear-gradient(135deg, #FFF4EC, #FBEAF0); box-shadow: inset 0 0 0 1.5px rgba(142,36,70,.28); color: var(--wine); cursor: pointer; }
+.card-up-btn:hover { box-shadow: inset 0 0 0 1.5px var(--wine); }
+.card-up-btn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.card-up-btn svg { flex: none; width: 30px; height: 30px; }
+.card-up-btn b { display: block; font-size: 1.02rem; }
+.card-up-btn small { display: block; color: var(--ink-2); font-size: .86rem; margin-top: 2px; }
+.card-up.busy .card-up-btn { pointer-events: none; opacity: .75; }
+.card-up.busy .card-up-btn svg { animation: cardPulse 1.2s ease-in-out infinite; }
+@keyframes cardPulse { 50% { opacity: .35; } }
+.card-up-msg { margin: 10px 2px 0; font-size: .92rem; color: var(--ink-2); }
+.card-up-msg.ok { color: #1F7A4D; }
+.card-up-msg.bad { color: #B3392F; }
+.card-or { display: flex; align-items: center; gap: 10px; margin: 14px 0 10px; color: var(--ink-3); font-size: .85rem; }
+.card-or::before, .card-or::after { content: ''; flex: 1; height: 1px; background: var(--hair-2, #e8dcd8); }
 
 /* batch 2 */
 .dz-hero p.dz-free, .dz-free { width: auto; max-width: 100%; margin-left: auto; margin-right: auto; font: 600 .88rem/1.3 var(--body); font-style: normal; letter-spacing: 0; text-align: left; display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 14px; border: 1px solid var(--gold); border-radius: 999px; background: #FFF8EE; color: var(--wine-d); font-size: .9rem; font-weight: 600; }
