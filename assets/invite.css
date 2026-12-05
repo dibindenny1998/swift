@@ -1902,6 +1902,11 @@ img.ky-corner.l { left: 0; } img.ky-corner.r { right: 0; transform: scaleX(-1); 
 .st-plaque-t small { font-family: 'Jost', sans-serif; font-size: .55rem; letter-spacing: .28em; text-transform: uppercase; color: #9B6A4A; }
 .st-plaque-t b { font-family: 'Pinyon Script', cursive; font-weight: 400; font-size: clamp(1.4rem, 7vw, 1.9rem); line-height: 1.1; color: #8E5560; white-space: nowrap; }
 .st-plaque-t b i { font-style: normal; font-size: .7em; color: #B8925A; }
+/* long names: one name per line so they stay inside the plaque */
+.st-plaque-t b.two { display: flex; flex-direction: column; align-items: center; white-space: normal; font-size: clamp(1.2rem, 6.2vw, 1.65rem); line-height: 1; }
+.st-plaque-t b.two span { display: block; max-width: 100%; }
+.st-plaque-t b.two i { line-height: .9; font-size: .95em; }
+.st-plaque-t:has(b.two) { top: 30%; bottom: 25%; gap: 1px; }
 .st-plaque-t em { font-family: 'Cormorant Garamond', serif; font-size: .82rem; color: #7A5A5E; }
 @keyframes stSwing { 0%, 100% { transform: translateX(-50%) rotate(-1.1deg); } 50% { transform: translateX(-50%) rotate(1.1deg); } }
 .st-tap { position: absolute; left: 0; right: 0; top: calc(52% + min(74vw, 310px) * .32); z-index: 4; margin: 0; font-family: 'Jost', sans-serif; font-size: .66rem; letter-spacing: .34em; text-transform: uppercase; color: #fff;

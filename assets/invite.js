@@ -1155,7 +1155,7 @@
       '<div class="st-drape r">' + stImg('panel-r', '', false) + '<span class="st-sheen"></span></div>' +
       stImg('cascade', 'st-c-cascade', false) + stImg('corner', 'st-c-corner l', false) + stImg('corner', 'st-c-corner r', false) +
       '<button type="button" class="wl-open st-plaque" aria-label="Open the invitation">' + stImg('plaque', 'st-plaque-img', false) +
-        '<span class="st-plaque-t"><small>' + TB('The wedding of') + '</small><b>' + esc(v.p1) + ' <i>&amp;</i> ' + esc(v.p2) + '</b>' + (first && first.date ? '<em>' + esc(longDate(first.date)) + '</em>' : '') + '</span></button>' +
+        '<span class="st-plaque-t"><small>' + TB('The wedding of') + '</small>' + ((v.p1 + v.p2).length > 15 ? '<b class="two"><span>' + esc(v.p1) + '</span><i>&amp;</i><span>' + esc(v.p2) + '</span></b>' : '<b>' + esc(v.p1) + ' <i>&amp;</i> ' + esc(v.p2) + '</b>') + (first && first.date ? '<em>' + esc(longDate(first.date)) + '</em>' : '') + '</span></button>' +
       '<p class="st-tap">' + TB('Tap to open') + '</p></div>';
   }
   function stHead(title, kick) {
