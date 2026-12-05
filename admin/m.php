@@ -55,15 +55,16 @@ $started = $all("SELECT * FROM invites WHERE is_demo = 0 AND created_at >= ? AND
 $customers = count($started);
 $contacts = $quick = $venue = $photo = $published = $checkout = $saved = 0;
 $contactRows = [];
+$fl = ['quick' => [], 'venue' => [], 'photo' => [], 'saved' => [], 'live' => [], 'checkout' => []]; // people behind each funnel step
 foreach ($started as $row) {
     $d = json_decode((string)$row['data'], true) ?: [];
     if (!empty($row['phone']) || !empty($row['email'])) { $contacts++; $contactRows[] = $row; }
-    if (strtotime((string)$row['updated_at']) - strtotime((string)$row['created_at']) < 60) $quick++;
-    foreach (($d['events'] ?? []) as $ev) if (is_array($ev) && trim((string)($ev['venue'] ?? '')) !== '') { $venue++; break; }
-    if (!empty($d['photos'])) $photo++;
-    if ($row['status'] === 'paid') $published++;
-    if (!empty($row['checkout_at'])) $checkout++;
-    if (!empty($row['saved_at'])) $saved++;
+    if (strtotime((string)$row['updated_at']) - strtotime((string)$row['created_at']) < 60) { $quick++; $fl['quick'][] = $row; }
+    foreach (($d['events'] ?? []) as $ev) if (is_array($ev) && trim((string)($ev['venue'] ?? '')) !== '') { $venue++; $fl['venue'][] = $row; break; }
+    if (!empty($d['photos'])) { $photo++; $fl['photo'][] = $row; }
+    if ($row['status'] === 'paid') { $published++; $fl['live'][] = $row; }
+    if (!empty($row['checkout_at'])) { $checkout++; $fl['checkout'][] = $row; }
+    if (!empty($row['saved_at'])) { $saved++; $fl['saved'][] = $row; }
 }
 // older trials have no start time saved: their publish time is the start
 const TRIAL_AT = "COALESCE(trial_started_at, CASE WHEN trial = 1 THEN paid_at END)";
@@ -200,6 +201,7 @@ $link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
   a.tile { color: inherit; text-decoration: none; display: block; }
   a.tile small { color: var(--plum); }
   a.fr { color: inherit; text-decoration: none; }
+  a.fr:active { background: #FBF6F3; }
   .fr p small { color: var(--plum); font-weight: 600; }
   .drill { display: none; scroll-margin-top: 130px; }
   .drill:target { display: block; }
@@ -285,21 +287,32 @@ $link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
     $steps = [
         ['Visited the home page', $visits, null],
         ['Opened Create', $createViews, $visits],
-        ['Started a design', $customers, $createViews ?: $visits],
-        ['Left within 1 minute', $quick, $customers, 'warn'],
-        ['Added a venue', $venue, $customers],
-        ['Added a photo', $photo, $customers],
-        ['Gave WhatsApp or email', $contacts, $customers, 'go'],
-        ['Saved for later', $saved, $customers],
-        ['Went live (trial or free)', $published, $customers],
-        ['Opened payment', $checkout, $customers],
-        ['Paid', $paidN, $customers],
+        ['Started a design', $customers, $createViews ?: $visits, '', 'd-couples'],
+        ['Left within 1 minute', $quick, $customers, 'warn', 'f-quick'],
+        ['Added a venue', $venue, $customers, '', 'f-venue'],
+        ['Added a photo', $photo, $customers, '', 'f-photo'],
+        ['Gave WhatsApp or email', $contacts, $customers, '', 'd-numbers'],
+        ['Saved for later', $saved, $customers, '', 'f-saved'],
+        ['Went live (trial or free)', $published, $customers, '', 'f-live'],
+        ['Opened payment', $checkout, $customers, '', 'f-checkout'],
+        ['Paid', $paidN, $customers, '', 'd-paid'],
     ];
     foreach ($steps as $s): $w = $top > 0 ? max(1.5, min(100, $s[1] * 100 / $top)) : 0; ?>
-      <<?= ($s[3] ?? '') === 'go' ? 'a href="#d-numbers"' : 'div' ?> class="fr<?= isset($s[3]) ? ' ' . $s[3] : '' ?>"><p><?= e($s[0]) ?><?= ($s[3] ?? '') === 'go' && $s[1] ? ' <small>see them ↓</small>' : '' ?></p><b><?= (int)$s[1] ?><?php if ($s[2] !== null): ?><small><?= pc((int)$s[1], (int)$s[2]) ?></small><?php endif; ?></b><div class="bar"><i style="width:<?= $s[1] ? $w : 0 ?>%"></i></div></<?= ($s[3] ?? '') === 'go' ? 'a' : 'div' ?>>
+      <?php $go = !empty($s[4]) && $s[1] > 0; $tag = $go ? 'a href="#' . $s[4] . '"' : 'div'; ?>
+      <<?= $tag ?> class="fr<?= !empty($s[3]) ? ' ' . $s[3] : '' ?><?= $go ? ' go' : '' ?>"><p><?= e($s[0]) ?><?= $go ? ' <small>›</small>' : '' ?></p><b><?= (int)$s[1] ?><?php if ($s[2] !== null): ?><small><?= pc((int)$s[1], (int)$s[2]) ?></small><?php endif; ?></b><div class="bar"><i style="width:<?= $s[1] ? $w : 0 ?>%"></i></div></<?= $go ? 'a' : 'div' ?>>
     <?php endforeach; ?>
   </div>
   <p class="note">Percentages compare with the step above, or with couples who started. "Paid" here counts couples who started in this period; the Paid tile counts every payment in it.</p>
+
+  <?php foreach ([
+      'f-quick' => ['Left within 1 minute', 'quick'], 'f-venue' => ['Added a venue', 'venue'], 'f-photo' => ['Added a photo', 'photo'],
+      'f-saved' => ['Saved for later', 'saved'], 'f-live' => ['Went live (trial or free)', 'live'], 'f-checkout' => ['Opened payment', 'checkout'],
+  ] as $id => [$label, $k]): $rows = array_slice(array_reverse($fl[$k]), 0, 100); if (!$rows) continue; ?>
+  <section class="drill" id="<?= $id ?>">
+    <h2><?= e($label) ?> <em><?= e($rLabel) ?> · <a href="#">Close ✕</a></em></h2>
+    <div class="card"><?php foreach ($rows as $row) echo person_row($row); ?></div>
+  </section>
+  <?php endforeach; ?>
 
   <section class="grid" style="margin-top:12px" aria-label="Money and guests">
     <div class="tile"><span>Ad spend</span><b><?= $spend ? rs($spend) : '–' ?></b><small><?= $spend ? ($customers ? rs((int)round($spend / $customers)) . ' per couple' : 'no couples yet') : 'add it in Admin' ?></small></div>
