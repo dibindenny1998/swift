@@ -103,6 +103,17 @@
       location.href = location.pathname + (r.trial ? '?published=1&fam=1' : '?fam=1#fam');
     }).catch(function () { go.disabled = false; go.innerHTML = label; ferr.textContent = 'No connection. Try again.'; });
   });
+  // show the family first, without a number: unlocks the Preview link only (no free days)
+  var peekGo = document.getElementById('peek-go');
+  if (peekGo) peekGo.addEventListener('click', function () {
+    var perr = document.getElementById('peek-err'), label = peekGo.innerHTML;
+    peekGo.disabled = true; peekGo.textContent = 'Getting your link…'; perr.textContent = '';
+    post('/api.php?a=peek_link', Object.assign({ t: C.t }, src())).then(function (r) {
+      if (!r.ok) { peekGo.disabled = false; peekGo.innerHTML = label; perr.textContent = r.error || 'Could not get your link. Try again.'; return; }
+      try { fbq('trackCustom', 'FamilyPeek'); } catch (x) {}
+      location.href = location.pathname + '?peek=1#peek';
+    }).catch(function () { peekGo.disabled = false; peekGo.innerHTML = label; perr.textContent = 'No connection. Try again.'; });
+  });
   // not ready yet: save the design to WhatsApp without starting the free days (inline card and a gentle sheet)
   var famTouched = false;
   if (famF) famF.addEventListener('input', function () { famTouched = true; });

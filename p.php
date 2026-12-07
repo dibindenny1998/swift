@@ -109,6 +109,20 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
       <p class="err" id="fam-err" role="alert"></p>
       <p class="trial-note">No payment. We only message you about your invite, never your guests.</p>
     </form>
+    <div class="peek" id="peek">
+      <?php if (empty($inv['peek_at'])): ?>
+      <p class="peek-or"><span>or</span></p>
+      <button type="button" class="btn alt peek-go" id="peek-go">Show my family first, no number needed</button>
+      <p class="trial-note">They see it with a "Preview" label, and up to <?= PREVIEW_OPENS ?> people can open it. Your <?= TRIAL_DAYS ?> free days start only when you give your number above.</p>
+      <p class="err" id="peek-err" role="alert"></p>
+      <?php else: $po = min(PREVIEW_OPENS, (int)$inv['preview_opens']); $full = $po >= PREVIEW_OPENS; ?>
+      <p class="peek-or"><span>or show your family first</span></p>
+      <div class="pv-meter<?= $full ? ' full' : '' ?>"><div class="pv-bar"><i style="width:<?= round($po / PREVIEW_OPENS * 100) ?>%"></i></div>
+        <p><b><?= $po ?> of <?= PREVIEW_OPENS ?></b> family opens used<?= $full ? '. <strong>Your preview is full.</strong> Give your number above to open it for everyone free for ' . TRIAL_DAYS . ' days.' : '' ?></p></div>
+      <div class="linkbox"><input id="link" value="<?= e($live) ?>" readonly aria-label="Your family preview link"><button type="button" class="btn small" id="copy">Copy</button></div>
+      <a class="btn wa-btn" href="https://wa.me/?text=<?= rawurlencode("Here is a first look at our wedding invitation. Tell us what you think!\n" . $live) ?>" target="_blank" rel="noopener">Share with family on WhatsApp</a>
+      <?php endif; ?>
+    </div>
     <?php else: ?>
     <h2>Your family preview link</h2>
     <?php $po = min(PREVIEW_OPENS, (int)$inv['preview_opens']); $full = $po >= PREVIEW_OPENS; ?>
@@ -219,6 +233,11 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
       <?php if (offer_active()): ?><p class="trial-offer">Early couple price until <?= date('j M', offer_end()) ?>: <s>₹<?= regular_price('premium') ?></s> ₹<?= offer_price() ?></p><?php endif; ?>
       <p class="guar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l6 3v5c0 4-3 7-6 8-3-1-6-4-6-8V5l6-3z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 10l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span><b>Love it, or your money back</b> within 7 days. No questions.</span></p>
       <p class="err" id="pay-err" role="alert"></p>
+      <?php if (!$isExp && strtotime($exp) - time() > 3 * 3600): [$remAt, $remT, $remB] = trial_reminder_parts($inv);
+        $gcal = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' . rawurlencode($remT) . '&dates=' . gmdate('Ymd\THis\Z', $remAt) . '/' . gmdate('Ymd\THis\Z', $remAt + 900) . '&details=' . rawurlencode($remB);
+        $isApple = (bool)preg_match('/iPhone|iPad|Macintosh/', $_SERVER['HTTP_USER_AGENT'] ?? ''); ?>
+      <a class="btn alt small remind-me" href="<?= e($isApple ? '/api.php?a=trial_ics&t=' . rawurlencode($inv['token']) : $gcal) ?>"<?= $isApple ? '' : ' target="_blank" rel="noopener"' ?>>🔔 Remind me a day before it ends</a>
+      <?php endif; ?>
       <?php if ($inv['phone'] && !$isExp): ?><a class="btn alt small wa-self" href="https://wa.me/91<?= e($inv['phone']) ?>?text=<?= rawurlencode("Our wedding website ($names)\nShare with guests: $live\nMy private edit page (keep safe): $ownerUrl") ?>" target="_blank" rel="noopener">Save my links in my WhatsApp</a><?php endif; ?>
     </div>
     <?php else: ?>

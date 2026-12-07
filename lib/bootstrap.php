@@ -262,6 +262,8 @@ function db(): PDO
     if (!in_array('trial_reminded', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN trial_reminded INTEGER NOT NULL DEFAULT 0');
     // a couple not ready to go live yet can save their design to WhatsApp; the free days start only when they choose
     if (!in_array('saved_at', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN saved_at TEXT');
+    // a couple can show the family preview before giving a number; the free days still start only with the number
+    if (!in_array('peek_at', $cols, true)) $pdo->exec('ALTER TABLE invites ADD COLUMN peek_at TEXT');
     $pdo->exec("CREATE TABLE IF NOT EXISTS customers (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         kind TEXT NOT NULL, ref_id INTEGER NOT NULL,
@@ -615,6 +617,18 @@ function apply_payment_inner(array $inv, string $target, int $amountPaise, ?stri
 const TRIAL_DAYS = 3;
 /** How many different people can open a free family preview link. After that, new visitors see "being updated". */
 const PREVIEW_OPENS = 10;
+/** The couple's own "free days end tomorrow" reminder: [unix time, title, text]. Morning of the day before the end. */
+function trial_reminder_parts(array $inv): array
+{
+    $end = strtotime((string)$inv['expires_at']);
+    // 10 am the day before it ends; if that has passed, 10 am on the last day; else in an hour
+    $at = strtotime(date('Y-m-d', $end - 86400) . ' 10:00');
+    if ($at < time() + 1800) { $at = strtotime(date('Y-m-d', $end) . ' 10:00'); if ($at < time() + 1800 || $at > $end - 3600) $at = time() + 3600; }
+    $title = 'Wedding invite: free days end ' . date('j M, g:i a', $end);
+    $body = 'Your wedding website for ' . invite_title(invite_data($inv)) . ' goes back to a ' . PREVIEW_OPENS . '-person preview on ' . date('j M, g:i a', $end)
+        . '. Keep it open to all your guests for a year, paid once: ' . base_url() . '/p/' . $inv['token'];
+    return [$at, $title, $body];
+}
 /** Publishes a draft on a free Premium trial for TRIAL_DAYS days. */
 function start_trial(array $inv): void
 {

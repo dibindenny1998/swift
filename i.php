@@ -10,7 +10,7 @@ $expired = $inv && invite_expired($inv);
 $own = $inv && isset($_GET['k']) && is_string($_GET['k']) && hash_equals((string)$inv['token'], $_GET['k']);
 // family preview: a draft the couple unlocked, or a link whose plan or trial has ended. It shows with a ribbon and closed RSVP, never a dead page.
 $family = $inv && ($inv['status'] !== 'paid' || $expired);
-$canShow = $inv && ($own || $inv['status'] === 'paid' || !empty($inv['preview_at']));
+$canShow = $inv && ($own || $inv['status'] === 'paid' || !empty($inv['preview_at']) || !empty($inv['peek_at']));
 
 if (!$canShow) {
     http_response_code($inv ? 200 : 404);

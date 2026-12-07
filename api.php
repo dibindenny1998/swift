@@ -10,6 +10,21 @@ if ($a === 'health') {
     $info['payments_live'] = payments_live();
     json_out(['ok' => $ok] + $info);
 }
+if ($a === 'trial_ics') {
+    // a calendar reminder the couple adds themselves: a day before their free days end, with the link to keep it live
+    $inv = find_invite('token', (string)($_GET['t'] ?? ''));
+    if (!$inv || empty($inv['trial']) || empty($inv['expires_at'])) { http_response_code(404); exit('Not found'); }
+    [$at, $title, $body] = trial_reminder_parts($inv);
+    header('Content-Type: text/calendar; charset=utf-8');
+    header('Content-Disposition: attachment; filename="wedding-invite-reminder.ics"');
+    $esc = fn($s) => str_replace(["\\", ';', ',', "\n"], ['\\\\', '\\;', '\\,', '\\n'], $s);
+    echo "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//TheWedLink//Reminder//EN\r\nBEGIN:VEVENT\r\n"
+        . 'UID:trial-' . (int)$inv['id'] . '@' . ($_SERVER['HTTP_HOST'] ?? 'thewedlink.in') . "\r\n"
+        . 'DTSTAMP:' . gmdate('Ymd\THis\Z') . "\r\nDTSTART:" . gmdate('Ymd\THis\Z', $at) . "\r\nDTEND:" . gmdate('Ymd\THis\Z', $at + 900) . "\r\n"
+        . 'SUMMARY:' . $esc($title) . "\r\nDESCRIPTION:" . $esc($body) . "\r\nURL:" . base_url() . '/p/' . $inv['token'] . "\r\n"
+        . "BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:" . $esc($title) . "\r\nTRIGGER:PT0M\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+    exit;
+}
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') json_out(['ok' => false, 'error' => 'Use POST.'], 405);
 
 function body_json(): array
@@ -528,6 +543,21 @@ try {
         $eid = 'save_' . $inv['id'];
         if ($first) capi_send($now, 'Contact', ['content_name' => 'Saved for later'], $eid);
         json_out(['ok' => true, 'eid' => $first ? $eid : '', 'owner' => base_url() . '/p/' . $inv['token'], 'phone' => $phone]);
+    }
+
+    case 'peek_link': {
+        // family preview without a number: the same Preview link (ribbon, closed RSVP, PREVIEW_OPENS people), no free days started
+        $j = body_json();
+        $inv = find_invite('token', (string)($j['t'] ?? ''));
+        if (!$inv) json_out(['ok' => false, 'error' => 'This invite was not found.'], 404);
+        if (empty($inv['peek_at'])) {
+            $st = db()->prepare('SELECT COUNT(*) FROM invites WHERE trial_ip = ? AND peek_at > ?');
+            $st->execute([client_ip(), date('Y-m-d H:i:s', time() - 86400)]);
+            if ((int)$st->fetchColumn() >= 12) json_out(['ok' => false, 'error' => 'Too many previews from this connection today. Try again tomorrow.'], 429);
+            note_last_touch($inv, $j);
+            db()->prepare('UPDATE invites SET peek_at = ?, trial_ip = COALESCE(trial_ip, ?), updated_at = ? WHERE id = ?')->execute([now(), client_ip(), now(), $inv['id']]);
+        }
+        json_out(['ok' => true, 'link' => base_url() . '/i/' . $inv['slug']]);
     }
 
     case 'preview_link': {

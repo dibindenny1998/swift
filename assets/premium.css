@@ -560,3 +560,12 @@ body.quick-start .steps-nav { display: none; }
 .pcode-f input { flex: 1; min-width: 0; font: inherit; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line, #E6D9D3); text-transform: uppercase; }
 .pcode-f .btn { width: auto; padding: 0 18px; }
 .pcode .err:empty { display: none; }
+
+/* family preview without a number */
+.peek { margin-top: 18px; }
+.peek-or { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; color: var(--ink-2); font-size: .85rem; }
+.peek-or::before, .peek-or::after { content: ""; flex: 1; height: 1px; background: rgba(90,20,40,.15); }
+.peek-go { width: 100%; }
+.peek .trial-note { margin-top: 8px; }
+.peek .wa-btn { width: 100%; margin-top: 10px; }
+.trial-box .remind-me { display: flex; width: 100%; justify-content: center; align-items: center; text-align: center; margin-top: 10px; }

@@ -55,7 +55,7 @@ $started = $all("SELECT * FROM invites WHERE is_demo = 0 AND created_at >= ? AND
 $customers = count($started);
 $contacts = $quick = $venue = $photo = $published = $checkout = $saved = 0;
 $contactRows = [];
-$fl = ['quick' => [], 'venue' => [], 'photo' => [], 'saved' => [], 'live' => [], 'checkout' => []]; // people behind each funnel step
+$fl = ['quick' => [], 'venue' => [], 'photo' => [], 'peek' => [], 'saved' => [], 'live' => [], 'checkout' => []]; $peek = 0; // people behind each funnel step
 foreach ($started as $row) {
     $d = json_decode((string)$row['data'], true) ?: [];
     if (!empty($row['phone']) || !empty($row['email'])) { $contacts++; $contactRows[] = $row; }
@@ -65,6 +65,7 @@ foreach ($started as $row) {
     if ($row['status'] === 'paid') { $published++; $fl['live'][] = $row; }
     if (!empty($row['checkout_at'])) { $checkout++; $fl['checkout'][] = $row; }
     if (!empty($row['saved_at'])) { $saved++; $fl['saved'][] = $row; }
+    if (!empty($row['peek_at'])) { $peek++; $fl['peek'][] = $row; }
 }
 // older trials have no start time saved: their publish time is the start
 const TRIAL_AT = "COALESCE(trial_started_at, CASE WHEN trial = 1 THEN paid_at END)";
@@ -140,6 +141,7 @@ function person_row(array $row): string
     elseif ($row['status'] === 'paid') $st = '<span class="tag">Live free</span>';
     elseif (!empty($row['checkout_at'])) $st = '<span class="tag end">Opened payment</span>';
     elseif (!empty($row['saved_at'])) $st = '<span class="tag">Saved for later</span>';
+    elseif (!empty($row['peek_at'])) $st = '<span class="tag">Showed family</span>';
     else $st = '<span class="tag">Not live yet</span>';
     $msg = $isPaid
         ? "Hi! This is TheWedLink. Thank you for making your wedding website for " . $t . " with us. Is everything looking right? If you'd like any change, just reply here.\n\nYour page: " . $base . '/p/' . $row['token']
@@ -291,6 +293,7 @@ $link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
         ['Left within 1 minute', $quick, $customers, 'warn', 'f-quick'],
         ['Added a venue', $venue, $customers, '', 'f-venue'],
         ['Added a photo', $photo, $customers, '', 'f-photo'],
+        ['Showed family, no number', $peek, $customers, '', 'f-peek'],
         ['Gave WhatsApp or email', $contacts, $customers, '', 'd-numbers'],
         ['Saved for later', $saved, $customers, '', 'f-saved'],
         ['Went live (trial or free)', $published, $customers, '', 'f-live'],
@@ -305,7 +308,7 @@ $link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
   <p class="note">Percentages compare with the step above, or with couples who started. "Paid" here counts couples who started in this period; the Paid tile counts every payment in it.</p>
 
   <?php foreach ([
-      'f-quick' => ['Left within 1 minute', 'quick'], 'f-venue' => ['Added a venue', 'venue'], 'f-photo' => ['Added a photo', 'photo'],
+      'f-quick' => ['Left within 1 minute', 'quick'], 'f-venue' => ['Added a venue', 'venue'], 'f-photo' => ['Added a photo', 'photo'], 'f-peek' => ['Showed family, no number', 'peek'],
       'f-saved' => ['Saved for later', 'saved'], 'f-live' => ['Went live (trial or free)', 'live'], 'f-checkout' => ['Opened payment', 'checkout'],
   ] as $id => [$label, $k]): $rows = array_slice(array_reverse($fl[$k]), 0, 100); if (!$rows) continue; ?>
   <section class="drill" id="<?= $id ?>">
