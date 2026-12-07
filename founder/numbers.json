@@ -3,15 +3,49 @@
   "unit": "paid Premium invite",
   "price": 699,
   "variable": [
-    {"label": "Payment gateway (~2%)", "cost": 14},
-    {"label": "Partner commission, blended (assume 20% of sales via partners: 45% of the discounted price)", "cost": 57}
+    {
+      "label": "Cashfree fee, about 2% + 18% GST (ESTIMATE, same 2.36% the Pulse page uses)",
+      "cost": 16.5
+    }
   ],
   "fixed_monthly": [
-    {"label": "Hosting + domain (ASSUMPTION, replace with real bill)", "cost": 400},
-    {"label": "Instagram ads (ASSUMPTION: about Rs 200/day, replace with real spend)", "cost": 6000}
+    {
+      "label": "Meta ads (REAL: about Rs 6,000 in 14 days)",
+      "cost": 13000
+    },
+    {
+      "label": "Hostinger Unlimited Web Hosting (REAL: Rs 7,788 a year)",
+      "cost": 649
+    },
+    {
+      "label": "Domains: two .in at Rs 899 + one .com at Rs 1,516 a year (REAL)",
+      "cost": 276
+    },
+    {
+      "label": "Business email x2 after the trial (REAL: Rs 468 a year each)",
+      "cost": 78
+    },
+    {
+      "label": "Card reading with Claude, about 200 cards at Rs 3 (ESTIMATE, only once the key is on)",
+      "cost": 600
+    }
   ],
   "startup": [],
-  "days_per_month": 30,
-  "plan_per_day": 1,
-  "ramp_per_day": [0.15, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1, 1, 1]
+  "days_per_month": 1,
+  "plan_per_day": 10,
+  "ramp_per_day": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    10,
+    10,
+    10
+  ],
+  "_note": "Volumes are paid invites a MONTH (days_per_month is 1 so the tool's 'a day' means 'a month'). Money is in rupees; the tool prints $."
 }
