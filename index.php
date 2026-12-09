@@ -64,7 +64,7 @@ site_head($viaP ? partner_first($viaP) . ' sent you ' . partner_off_pct() . '% o
       </div>
       <div class="x-stage" data-enter>
         <figure class="x-arch"><span class="x-petals" aria-hidden="true"><i style="--d:0s;--x:12%;--t:9s;--s:1"></i><i style="--d:1.8s;--x:34%;--t:11s;--s:0.8"></i><i style="--d:3.1s;--x:58%;--t:10s;--s:1.1"></i><i style="--d:4.6s;--x:78%;--t:12s;--s:0.9"></i><i style="--d:6.2s;--x:22%;--t:9.5s;--s:0.7"></i><i style="--d:7.4s;--x:66%;--t:11.5s;--s:1"></i><i style="--d:2.6s;--x:88%;--t:10.5s;--s:0.8"></i><i style="--d:5.3s;--x:46%;--t:12.5s;--s:0.9"></i></span><img src="<?= asset('assets/img/slots/demo-1.jpg') ?>" alt="" width="900" height="1125" fetchpriority="high"></figure>
-        <div class="x-phone"><iframe id="demo" src="/frame.php" title="Live invite preview" loading="eager" allow="autoplay; encrypted-media; picture-in-picture"></iframe></div>
+        <div class="x-phone"><iframe id="demo" data-src="/frame.php" title="Live invite preview" style="background:#fff url(<?= asset('assets/img/designs/champagne.jpg') ?>) center top/cover no-repeat" allow="autoplay; encrypted-media; picture-in-picture"></iframe></div>
         <?php $heroPick = ['champagne', 'mono', 'marigold', 'kasavu', 'noor', 'lumiere']; ?>
         <div class="x-pills" role="group" aria-label="Try a design">
           <?php foreach ($heroPick as $id): ?>

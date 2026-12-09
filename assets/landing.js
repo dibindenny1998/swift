@@ -42,7 +42,12 @@
       first = false; state.jump = false;
     } catch (e) {}
   }
-  frame.addEventListener('load', function () { ready = true; paint(); });
+  frame.addEventListener('load', function () { if (!frame.getAttribute('src')) return; ready = true; paint(); });
+  // the live preview is heavy (it draws a whole invite), so the page first shows a picture of it
+  // and starts the real one once the phone is idle, so early taps stay quick
+  function startDemo() { if (!frame.getAttribute('src') && frame.dataset.src) frame.setAttribute('src', frame.dataset.src); }
+  function idleStart() { (window.requestIdleCallback || function (f) { setTimeout(f, 300); })(startDemo, { timeout: 2500 }); }
+  if (document.readyState === 'complete') setTimeout(idleStart, 1200); else addEventListener('load', function () { setTimeout(idleStart, 1200); });
 
   var meas = document.createElement('span');
   meas.className = 'name-measure';
