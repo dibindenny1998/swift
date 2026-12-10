@@ -380,11 +380,18 @@ $link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
   <?php if ($checkoutLeft): ?>
   <h2>Opened payment, didn't pay <em>last 10 days</em></h2>
   <div class="card">
-    <?php foreach ($checkoutLeft as $row): $t = title_of($row);
-        $msg = "Hi! This is TheWedLink. I saw you were about to keep the wedding website for " . $t . " live. Did the payment go through all right? If UPI gave any trouble, I can help, or you can try again here: " . $base . '/p/' . $row['token'];
+    <?php foreach ($checkoutLeft as $row): $t = title_of($row); $d = json_decode((string)$row['data'], true) ?: [];
+        $first = function ($n) { $n = trim((string)$n); return $n === '' ? '' : ucfirst(strtolower(strtok($n, ' '))); };
+        $who = trim($first($d['p1'] ?? '') . ' & ' . $first($d['p2'] ?? ''), ' &') ?: 'there';
+        $msg = "Hi " . $who . "! This is TheWedLink. I saw you were about to keep your wedding invite live but the payment didn't go through. Did UPI give any trouble?"
+            . "\n\nIf you opened it from Instagram or Facebook, open the link below in Chrome and GPay or PhonePe will open in one tap. Price is " . rs(price('premium')) . " once" . (offer_active() ? ' (' . rs(regular_price('premium')) . ' after ' . date('j M', offer_end()) . ')' : '') . "."
+            . "\n\nPay here: " . $base . '/p/' . $row['token'] . "\n\nOr reply here and I'll help you finish it 🙏";
         $w = wa($row['phone'], $msg); ?>
-      <div class="row"><div class="who"><b><?= e($t) ?></b><small><?= e(design($row['theme'])) ?> · <?= e(ago($row['checkout_at'])) ?></small></div>
-        <?php if ($w): ?><a class="wa" href="<?= e($w) ?>" target="_blank" rel="noopener" aria-label="WhatsApp <?= e($t) ?>"><?= $waIcon ?></a><?php elseif (!empty($row['email'])): ?><a class="wa" style="background:var(--ink)" href="mailto:<?= e($row['email']) ?>?subject=<?= rawurlencode('Your wedding website') ?>&amp;body=<?= rawurlencode($msg) ?>" aria-label="Email">@</a><?php endif; ?></div>
+      <div class="trow" data-id="c<?= (int)$row['id'] ?>">
+      <div class="row"><div class="who"><b><?= e($t) ?> <span class="tag live sent-tag" hidden>Sent ✓</span></b><small><span class="tag end">Opened payment <?= e(ago($row['checkout_at'])) ?></span> · <?= e(design($row['theme'])) ?><?= (int)$row['views'] ? ' · ' . (int)$row['views'] . ' opens' : '' ?><?= $w ? '' : (!empty($row['email']) ? ' · email only' : ' · no number') ?></small></div>
+        <?php if ($w): ?><a class="wa js-send" href="<?= e($w) ?>" target="_blank" rel="noopener" aria-label="WhatsApp <?= e($t) ?>"><?= $waIcon ?></a><?php elseif (!empty($row['email'])): ?><a class="wa js-send" style="background:var(--ink)" href="mailto:<?= e($row['email']) ?>?subject=<?= rawurlencode('Your wedding invite') ?>&amp;body=<?= rawurlencode($msg) ?>" aria-label="Email">@</a><?php endif; ?></div>
+      <div class="msg"><p><?= nl2br(e($msg)) ?></p><div class="msg-b"><?php if ($w): ?><a class="btn-s js-send" href="<?= e($w) ?>" target="_blank" rel="noopener">Send on WhatsApp</a><?php elseif (!empty($row['email'])): ?><a class="btn-s js-send" href="mailto:<?= e($row['email']) ?>?subject=<?= rawurlencode('Your wedding invite') ?>&amp;body=<?= rawurlencode($msg) ?>">Send by email</a><?php endif; ?><button type="button" class="btn-s ghost js-copy" data-msg="<?= e($msg) ?>">Copy</button></div></div>
+      </div>
     <?php endforeach; ?>
   </div>
   <?php endif; ?>
