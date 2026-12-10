@@ -140,8 +140,8 @@ function trial_msg(array $row): string
     $wd = 0; foreach (($d['events'] ?? []) as $ev) { if (is_array($ev) && !empty($ev['date']) && ($t = strtotime((string)$ev['date']))) { $wd = $wd ? min($wd, $t) : $t; } }
     $exp = strtotime((string)$row['expires_at']); $ended = $exp < time();
     $v = (int)$row['views']; $r = (int)($row['rsvps'] ?? 0);
-    $price = rs(price('premium'));
-    $offer = offer_active() ? ' (' . rs(regular_price('premium')) . ' after ' . date('j M', offer_end()) . ')' : '';
+    $price = rs(100 * price('premium'));
+    $offer = offer_active() ? ' (' . rs(100 * regular_price('premium')) . ' after ' . date('j M', offer_end()) . ')' : '';
     $link = $base . '/p/' . $row['token'];
     $stats = $v ? ($v . ' guest' . ($v > 1 ? 's have' : ' has') . ' already opened it' . ($r ? ' and ' . $r . ' sent ' . ($r > 1 ? 'their RSVPs' : 'an RSVP') : '')) : '';
     $soon = $wd && $wd > time() && $wd - time() < 45 * 86400 ? ' Your wedding is on ' . date('j M', $wd) . ', so guests will keep opening it till then.' : '';
@@ -384,7 +384,7 @@ $link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
         $first = function ($n) { $n = trim((string)$n); return $n === '' ? '' : ucfirst(strtolower(strtok($n, ' '))); };
         $who = trim($first($d['p1'] ?? '') . ' & ' . $first($d['p2'] ?? ''), ' &') ?: 'there';
         $msg = "Hi " . $who . "! This is TheWedLink. I saw you were about to keep your wedding invite live but the payment didn't go through. Did UPI give any trouble?"
-            . "\n\nIf you opened it from Instagram or Facebook, open the link below in Chrome and GPay or PhonePe will open in one tap. Price is " . rs(price('premium')) . " once" . (offer_active() ? ' (' . rs(regular_price('premium')) . ' after ' . date('j M', offer_end()) . ')' : '') . "."
+            . "\n\nIf you opened it from Instagram or Facebook, open the link below in Chrome and GPay or PhonePe will open in one tap. Price is " . rs(100 * price('premium')) . " once" . (offer_active() ? ' (' . rs(100 * regular_price('premium')) . ' after ' . date('j M', offer_end()) . ')' : '') . "."
             . "\n\nPay here: " . $base . '/p/' . $row['token'] . "\n\nOr reply here and I'll help you finish it 🙏";
         $w = wa($row['phone'], $msg); ?>
       <div class="trow" data-id="c<?= (int)$row['id'] ?>">
