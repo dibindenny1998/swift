@@ -253,6 +253,7 @@
 
   // ---------- preview ----------
   var pv = document.getElementById('pv'), pvm = document.getElementById('pv-m'), sheet = document.getElementById('sheet');
+  var pvq = document.getElementById('pv-q'); // the small live preview on the quick first screen (phones)
   function payload() {
     return Object.assign({}, data, { photos: photos.map(function (p) { return p.url; }), music: music ? music.url : '', plan: 'premium', brand: CFG.brand });
   }
@@ -268,11 +269,12 @@
     if (sec) pendingSec = sec;
     clearTimeout(t);
     t = setTimeout(function () {
-      paint(pv, pendingSec); if (!sheet.hidden) paint(pvm, pendingSec); pendingSec = null;
+      paint(pv, pendingSec); if (!sheet.hidden) paint(pvm, pendingSec); if (pvq && pvq.offsetParent) paint(pvq); pendingSec = null;
       if (!EX) { var d = Object.assign({}, data); store.set('wl_draft', d); }
     }, 140);
   }
   pv.addEventListener('load', function () { paint(pv); placeholders(); });
+  if (pvq) pvq.addEventListener('load', function () { if (pvq.getAttribute('src')) paint(pvq); });
   document.getElementById('open-sheet').addEventListener('click', function () {
     sheet.hidden = false;
     var secs = ['hero', 'hero', 'events', 'photos', 'gifts', 'hero'];
@@ -399,7 +401,7 @@
   // keep the active tab in view on small screens
   var navEl = document.querySelector('.steps-nav');
   var _show = show;
-  show = function (n) { _show(n); document.body.classList.toggle('on-quick', n === 1 && !!document.getElementById('qdate')); var b = navBtns[n]; if (b && navEl.scrollWidth > navEl.clientWidth) navEl.scrollTo({ left: b.offsetLeft - 16, behavior: 'smooth' }); };
+  show = function (n) { _show(n); document.body.classList.toggle('qs-on', n === 0 && !EX); document.body.classList.toggle('on-quick', n === 1 && !!document.getElementById('qdate')); var b = navBtns[n]; if (b && navEl.scrollWidth > navEl.clientWidth) navEl.scrollTo({ left: b.offsetLeft - 16, behavior: 'smooth' }); };
   // a design picked on the home page (or an invite being edited) starts on the names step
   if (CFG.start) { cur = 0; show(CFG.start); window.scrollTo(0, 0); }
   form.addEventListener('click', function (e) {
@@ -474,4 +476,47 @@
   if (!a || !la) return;
   function sync() { la.textContent = 'About ' + (a.value.trim() || 'the first person'); lb.textContent = 'About ' + (b.value.trim() || 'the second person'); }
   a.addEventListener('input', sync); b.addEventListener('input', sync); setTimeout(sync, 300);
+})();
+// quick first screen: names typed here fill the real name fields, the small preview loads once the page is idle
+(function () {
+  var q1 = document.getElementById('q1'), q2 = document.getElementById('q2'), pvq = document.getElementById('pv-q');
+  if (!q1) return;
+  var p1 = document.getElementById('p1'), p2 = document.getElementById('p2');
+  if (!document.body.classList.contains('quick-start') && !(window.WL_CFG || {}).start) document.body.classList.add('qs-on');
+  q1.value = p1.value; q2.value = p2.value;
+  function mirror(from, to) { from.addEventListener('input', function () { to.value = from.value; to.dispatchEvent(new Event('input', { bubbles: true })); from.classList.remove('bad'); var s = from.parentNode.querySelector('.ferr'); if (s) s.remove(); }); }
+  mirror(q1, p1); mirror(q2, p2);
+  p1.addEventListener('input', function () { if (q1.value !== p1.value) q1.value = p1.value; });
+  p2.addEventListener('input', function () { if (q2.value !== p2.value) q2.value = p2.value; });
+  q1.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); q2.focus(); } });
+  q2.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); q2.blur(); } });
+  function need(el, msg) {
+    if (el.value.trim()) return false;
+    var s = el.parentNode.querySelector('.ferr');
+    if (!s) { s = document.createElement('small'); s.className = 'ferr'; s.setAttribute('role', 'alert'); el.parentNode.appendChild(s); }
+    s.textContent = msg; el.classList.add('bad'); return true;
+  }
+  // the names are asked for here, so check them before moving on
+  document.getElementById('qs-next').addEventListener('click', function (e) {
+    if (!document.body.classList.contains('qs-on')) return;
+    var a = need(q1, 'Please enter your name'), b = need(q2, "Please enter your partner's name");
+    if (a || b) { e.stopPropagation(); (a ? q1 : q2).focus(); }
+    else {
+      // names are done: the next step only asks for the date
+      document.body.classList.add('qs-done');
+      var p = document.querySelector('.panel[data-step="1"]'), h = p.querySelector('h1'), l = p.querySelector('.lead');
+      if (h) h.textContent = 'When is the wedding, ' + q1.value.trim() + '?';
+      if (l) l.textContent = 'Add the date and see your website. You can add photos and more after.';
+    }
+  });
+  // swiping through the strip keeps the picked design in view
+  var picked = document.querySelector('.theme-pick input:checked');
+  if (picked) { var lab = picked.closest('label'), strip = lab.parentNode; if (strip.scrollWidth > strip.clientWidth) strip.scrollLeft = lab.getBoundingClientRect().left - strip.getBoundingClientRect().left + strip.scrollLeft - 16; }
+  document.querySelector('.theme-pick').addEventListener('change', function (e) {
+    if (pvq && !pvq.getAttribute('src') && e.target.value) pvq.style.backgroundImage = 'url(' + e.target.nextElementSibling.getAttribute('src') + ')';
+  });
+  if (!pvq) return;
+  function start() { if (!pvq.getAttribute('src') && pvq.offsetParent) pvq.setAttribute('src', pvq.dataset.src); }
+  function idle() { (window.requestIdleCallback || function (f) { setTimeout(f, 300); })(start, { timeout: 2500 }); }
+  if (document.readyState === 'complete') setTimeout(idle, 800); else addEventListener('load', function () { setTimeout(idle, 800); });
 })();

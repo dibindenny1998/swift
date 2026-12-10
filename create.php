@@ -52,8 +52,16 @@ site_head(($editing ? 'Edit your invite' : 'Make your wedding website free') . '
     </nav>
 
     <section class="panel" data-step="0">
-      <h1>Pick a design</h1>
-      <p class="lead">Designs for every tradition. Five are free, and Premium unlocks all of them. You can switch any time before you share.</p>
+      <?php if (!$editing): ?>
+      <div class="qs-head">
+        <h1>Your wedding website in 30 seconds</h1>
+        <p class="lead">Type your names and pick a design. Watch it change as you go.</p>
+      </div>
+      <div class="qs-pv" aria-label="Live preview"><div class="phone"><iframe id="pv-q" title="Live preview" data-src="/frame.php" style="background:#fff url(<?= asset('assets/img/designs/' . $init['theme'] . '.jpg') ?>) center top/cover no-repeat"></iframe></div></div>
+      <p class="qs-swipe">Pick a design (swipe for more)</p>
+      <?php endif; ?>
+      <h1 class="qs-old">Pick a design</h1>
+      <p class="lead qs-old">Designs for every tradition. Five are free, and Premium unlocks all of them. You can switch any time before you share.</p>
       <div class="chips cat-chips" role="group" aria-label="Filter designs">
         <button type="button" data-f="all" aria-pressed="true">All</button>
         <button type="button" data-f="tier-free" aria-pressed="false">Free</button>
@@ -65,8 +73,15 @@ site_head(($editing ? 'Edit your invite' : 'Make your wedding website free') . '
           <label data-tags="<?= e(implode(' ', $t['tags']) . ' tier-' . $t['tier']) ?>" data-tier="<?= $t['tier'] ?>"><input type="radio" name="theme" value="<?= $id ?>"><img src="<?= asset('assets/img/designs/' . $id . '.jpg') ?>" alt="" width="232" height="480" loading="lazy"><button type="button" class="tp-eye js-preview" data-theme="<?= $id ?>" data-tier="<?= $t['tier'] ?>" data-name="<?= e($t['name']) ?>" aria-label="Preview <?= e($t['name']) ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Preview</span></button><b><?= e($t['name']) ?><?php if ($t['tier'] !== 'standard'): ?> <span class="tier tier-<?= $t['tier'] ?>"><?= TIER_NAMES[$t['tier']] ?></span><?php endif; ?></b><small class="tp-open"><?= e(THEME_OPEN[$id] ?? '') ?></small><small class="lock" hidden></small></label>
         <?php endforeach; ?>
       </div>
+      <?php if (!$editing): ?>
+      <div class="row2 qs-names">
+        <div class="field"><label for="q1">Your name</label><input id="q1" maxlength="40" placeholder="Arjun" autocomplete="off" enterkeyhint="next"></div>
+        <div class="field"><label for="q2">Your partner's name</label><input id="q2" maxlength="40" placeholder="Meera" autocomplete="off" enterkeyhint="done"></div>
+      </div>
+      <?php endif; ?>
       <p class="err" role="alert"></p>
-      <div class="nav-btns" style="margin-top:26px"><button type="button" class="btn js-next">Next: your names</button></div>
+      <div class="nav-btns qs-btns" style="margin-top:26px"><button type="button" class="btn js-next" id="qs-next"><?= $editing ? 'Next: your names' : 'Next: your wedding date' ?></button></div>
+      <?php if (!$editing): ?><p class="note qs-note">Free to try. Nothing is shared until you publish.</p><?php endif; ?>
     </section>
 
     <section class="panel" data-step="1" hidden>
@@ -80,7 +95,7 @@ site_head(($editing ? 'Edit your invite' : 'Make your wedding website free') . '
       </div>
       <p class="card-or" id="card-or"><span>or type them</span></p>
       <?php endif; ?>
-      <div class="row2">
+      <div class="row2 qs-p">
         <div class="field"><label for="p1">First name</label><input id="p1" name="p1" maxlength="40" required placeholder="Arjun" autocomplete="off"></div>
         <div class="field"><label for="p2">Second name</label><input id="p2" name="p2" maxlength="40" required placeholder="Meera" autocomplete="off"></div>
       </div>
