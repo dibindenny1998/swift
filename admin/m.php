@@ -85,7 +85,10 @@ $fees = (int)round($rev * 0.0236);
 
 /* ---------- people to message now (not filtered by date: these are live) ---------- */
 $rsvpSub = "(SELECT COUNT(*) FROM rsvps r WHERE r.invite_id = i.id)";
-$trialsLive = $all("SELECT i.*, $rsvpSub AS rsvps FROM invites i WHERE i.trial = 1 AND i.is_demo = 0 AND i.expires_at > ? ORDER BY i.expires_at ASC LIMIT 30", [date('Y-m-d H:i:s', strtotime('-3 days'))]);
+$trialsLive = $all("SELECT i.*, $rsvpSub AS rsvps FROM invites i WHERE i.trial = 1 AND i.is_demo = 0 AND NOT (" . REAL_PAID . ") AND i.expires_at > ? ORDER BY i.expires_at ASC LIMIT 40", [date('Y-m-d H:i:s', strtotime('-10 days'))]);
+// running trials first (ending soonest at the top), then ended ones (most recent first)
+usort($trialsLive, function ($a, $b) { $n = time(); $ea = strtotime((string)$a['expires_at']); $eb = strtotime((string)$b['expires_at']);
+    if (($ea > $n) !== ($eb > $n)) return $ea > $n ? -1 : 1; return $ea > $n ? $ea <=> $eb : $eb <=> $ea; });
 $savedLater = $all("SELECT * FROM invites WHERE saved_at IS NOT NULL AND preview_at IS NULL AND status != 'paid' AND is_demo = 0 AND COALESCE(phone,'') != '' ORDER BY saved_at DESC LIMIT 20");
 $checkoutLeft = $all("SELECT * FROM invites WHERE checkout_at IS NOT NULL AND is_demo = 0 AND NOT (" . REAL_PAID . ") AND (COALESCE(phone,'') != '' OR COALESCE(email,'') != '') AND checkout_at > ? ORDER BY checkout_at DESC LIMIT 15", [date('Y-m-d H:i:s', strtotime('-10 days'))]);
 
@@ -127,6 +130,33 @@ function wa(?string $phone, string $msg): string
     return 'https://wa.me/91' . substr($p, -10) . '?text=' . rawurlencode($msg);
 }
 $base = base_url();
+/** The WhatsApp message for a couple on a free trial: their first names, guest opens, RSVPs, wedding date, when it ends and the price. */
+function trial_msg(array $row): string
+{
+    global $base;
+    $d = json_decode((string)$row['data'], true) ?: [];
+    $first = function ($n) { $n = trim((string)$n); return $n === '' ? '' : ucfirst(strtolower(strtok($n, ' '))); };
+    $who = trim($first($d['p1'] ?? '') . ' & ' . $first($d['p2'] ?? ''), ' &') ?: 'there';
+    $wd = 0; foreach (($d['events'] ?? []) as $ev) { if (is_array($ev) && !empty($ev['date']) && ($t = strtotime((string)$ev['date']))) { $wd = $wd ? min($wd, $t) : $t; } }
+    $exp = strtotime((string)$row['expires_at']); $ended = $exp < time();
+    $v = (int)$row['views']; $r = (int)($row['rsvps'] ?? 0);
+    $price = rs(price('premium'));
+    $offer = offer_active() ? ' (' . rs(regular_price('premium')) . ' after ' . date('j M', offer_end()) . ')' : '';
+    $link = $base . '/p/' . $row['token'];
+    $stats = $v ? ($v . ' guest' . ($v > 1 ? 's have' : ' has') . ' already opened it' . ($r ? ' and ' . $r . ' sent ' . ($r > 1 ? 'their RSVPs' : 'an RSVP') : '')) : '';
+    $soon = $wd && $wd > time() && $wd - time() < 45 * 86400 ? ' Your wedding is on ' . date('j M', $wd) . ', so guests will keep opening it till then.' : '';
+    if ($ended) {
+        $m = "Hi " . $who . "! This is TheWedLink. " . ($stats ? 'Your wedding invite did well: ' . $stats . '. ' : '')
+           . "Your free days ended on " . date('j M', $exp) . ", so guests now see only a preview." . $soon
+           . " Reopen it for " . $price . " once" . $offer . ". Everything you made is saved.";
+    } else {
+        $when = date('Y-m-d', $exp) === date('Y-m-d') ? 'today at ' . date('g:i a', $exp) : (date('Y-m-d', $exp) === date('Y-m-d', strtotime('+1 day')) ? 'tomorrow' : 'on ' . date('j M', $exp));
+        $m = "Hi " . $who . "! This is TheWedLink. " . ($stats ? 'Lovely news: ' . $stats . ' 🎉 ' : 'Hope your family is enjoying your wedding invite. ')
+           . "Your free days end " . $when . ", after that only a few more guests can open it." . $soon
+           . " Keep it live till the wedding for " . $price . " once" . $offer . ", with every RSVP kept.";
+    }
+    return $m . "\n\nPay here: " . $link . "\n\nWant any change before you share it more? Just reply 🙏";
+}
 $waIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>';
 /** One couple as a row: status, design, wedding date, details, phone, their page and a WhatsApp button. */
 function person_row(array $row): string
@@ -233,6 +263,15 @@ $link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
   .tag.end { background: #FBE7E4; color: var(--red); }
   .wa { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--wa); color: #fff; text-decoration: none; }
   .wa svg { width: 22px; height: 22px; }
+  .trow { border-bottom: 1px solid var(--line); }
+  .trow .row { border-bottom: 0; padding-bottom: 6px; }
+  .trow.done { opacity: .55; }
+  .msg { padding: 0 14px 12px; }
+  .msg p { margin: 0 0 8px; padding: 10px 12px; background: #DCF8C6; color: #1B2B1E; border-radius: 10px 10px 10px 2px; font-size: .86rem; line-height: 1.45; overflow-wrap: anywhere; }
+  .sent-tag[hidden] { display: none; }
+  .msg-b { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-s { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 99px; background: var(--wa); color: #fff; font: inherit; font-size: .85rem; font-weight: 600; text-decoration: none; border: 0; cursor: pointer; }
+  .btn-s.ghost { background: none; color: var(--ink); border: 1px solid var(--line); }
   .empty { padding: 16px 14px; color: var(--ink2); margin: 0; font-size: .92rem; }
   table { width: 100%; border-collapse: collapse; font-size: .9rem; }
   th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--line); }
@@ -329,12 +368,12 @@ $link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
   <div class="card">
     <?php if (!$trialsLive): ?><p class="empty">No trials running right now.</p><?php endif; ?>
     <?php foreach ($trialsLive as $row): $t = title_of($row); $ended = strtotime((string)$row['expires_at']) < time();
-        $msg = $ended
-            ? "Hi! This is TheWedLink. Your free days for " . $t . "'s wedding website have ended" . ((int)$row['views'] ? ", and " . (int)$row['views'] . " guests had already opened it" : '') . ". Keep it live till your wedding for " . rs(price('premium')) . ", once: " . $base . '/p/' . $row['token'] . "\n\nAnything you'd like changed? Just reply."
-            : "Hi! Hope your family loved your wedding website for " . $t . "." . ((int)$row['views'] ? ' ' . (int)$row['views'] . ' guests have already opened it.' : '') . " Your free trial ends on " . date('j M', strtotime((string)$row['expires_at'])) . ". Keep it live till your wedding for " . rs(price('premium')) . ", once: " . $base . '/p/' . $row['token'] . "\n\nNeed help adding venues or photos? Just reply.";
-        $w = wa($row['phone'], $msg); ?>
-      <div class="row"><div class="who"><b><?= e($t) ?></b><small><?= $ended ? '<span class="tag end">Ended ' . e(ago($row['expires_at'])) . '</span>' : '<span class="tag live">Ends ' . e(ago($row['expires_at'])) . '</span>' ?> · <?= e(design($row['theme'])) ?> · <?= (int)$row['views'] ?> opens<?= (int)$row['rsvps'] ? ' · ' . (int)$row['rsvps'] . ' RSVP' : '' ?></small></div>
-        <?php if ($w): ?><a class="wa" href="<?= e($w) ?>" target="_blank" rel="noopener" aria-label="WhatsApp <?= e($t) ?>"><?= $waIcon ?></a><?php elseif (!empty($row['email'])): ?><a class="wa" style="background:var(--ink)" href="mailto:<?= e($row['email']) ?>?subject=<?= rawurlencode('Your wedding website') ?>&amp;body=<?= rawurlencode($msg) ?>" aria-label="Email">@</a><?php endif; ?></div>
+        $msg = trial_msg($row); $w = wa($row['phone'], $msg); ?>
+      <div class="trow" data-id="<?= (int)$row['id'] ?>">
+      <div class="row"><div class="who"><b><?= e($t) ?> <span class="tag live sent-tag" hidden>Sent ✓</span></b><small><?= $ended ? '<span class="tag end">Ended ' . e(ago($row['expires_at'])) . '</span>' : '<span class="tag live">Ends ' . e(ago($row['expires_at'])) . '</span>' ?> · <?= e(design($row['theme'])) ?> · <?= (int)$row['views'] ?> opens<?= (int)$row['rsvps'] ? ' · ' . (int)$row['rsvps'] . ' RSVP' : '' ?><?= $w ? '' : (!empty($row['email']) ? ' · email only' : ' · no number') ?></small></div>
+        <?php if ($w): ?><a class="wa js-send" href="<?= e($w) ?>" target="_blank" rel="noopener" aria-label="WhatsApp <?= e($t) ?>"><?= $waIcon ?></a><?php elseif (!empty($row['email'])): ?><a class="wa js-send" style="background:var(--ink)" href="mailto:<?= e($row['email']) ?>?subject=<?= rawurlencode('Your wedding invite') ?>&amp;body=<?= rawurlencode($msg) ?>" aria-label="Email">@</a><?php endif; ?></div>
+      <div class="msg"><p><?= nl2br(e($msg)) ?></p><div class="msg-b"><?php if ($w): ?><a class="btn-s js-send" href="<?= e($w) ?>" target="_blank" rel="noopener">Send on WhatsApp</a><?php elseif (!empty($row['email'])): ?><a class="btn-s js-send" href="mailto:<?= e($row['email']) ?>?subject=<?= rawurlencode('Your wedding invite') ?>&amp;body=<?= rawurlencode($msg) ?>">Send by email</a><?php endif; ?><button type="button" class="btn-s ghost js-copy" data-msg="<?= e($msg) ?>">Copy</button></div></div>
+      </div>
     <?php endforeach; ?>
   </div>
 
@@ -423,6 +462,16 @@ $link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
     if (cp) cp.addEventListener('click', function () {
       var i = document.getElementById('pl');
       (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).catch(function () { i.select(); document.execCommand('copy'); }).then(function () { cp.textContent = 'Copied'; setTimeout(function () { cp.textContent = 'Copy link'; }, 1600); });
+    });
+    // trial messages: copy, and remember who was messaged today (on this phone)
+    var today = new Date().toDateString();
+    function sentKey(id) { return 'wl_sent_' + id; }
+    function mark(tr) { tr.classList.add('done'); var t = tr.querySelector('.sent-tag'); if (t) t.hidden = false; }
+    document.querySelectorAll('.trow').forEach(function (tr) {
+      try { if (localStorage.getItem(sentKey(tr.dataset.id)) === today) mark(tr); } catch (x) {}
+      tr.querySelectorAll('.js-send').forEach(function (a) { a.addEventListener('click', function () { try { localStorage.setItem(sentKey(tr.dataset.id), today); } catch (x) {} mark(tr); }); });
+      var c = tr.querySelector('.js-copy');
+      if (c) c.addEventListener('click', function () { (navigator.clipboard ? navigator.clipboard.writeText(c.dataset.msg) : Promise.reject()).then(function () { c.textContent = 'Copied'; setTimeout(function () { c.textContent = 'Copy'; }, 1600); }, function () { prompt('Copy the message:', c.dataset.msg); }); });
     });
     // fresh numbers whenever you come back to the app after a minute
     var t = Date.now();
