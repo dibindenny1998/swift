@@ -208,7 +208,7 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
     <p class="value-line">Less than printing 50 cards, and it reaches every guest with maps and RSVP.</p>
     <p class="guar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l6 3v5c0 4-3 7-6 8-3-1-6-4-6-8V5l6-3z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 10l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span><b>Love it, or your money back</b> within 7 days. No questions.</span></p>
     <p class="err" id="pay-err" role="alert" style="margin-top:10px"></p>
-    <p class="safe"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l6 3v5c0 4-3 7-6 8-3-1-6-4-6-8V5l6-3z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>UPI, cards and net banking via <?= cf_live() ? 'Cashfree' : 'secure checkout' ?></p>
+    <p class="safe"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l6 3v5c0 4-3 7-6 8-3-1-6-4-6-8V5l6-3z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>One-time payment, no subscription. GPay, PhonePe, Paytm, cards or net banking via <?= cf_live() ? 'Cashfree' : 'secure checkout' ?></p>
     <?= wa_help('Hi! We made our wedding invitation on ' . setting('brand') . ' (' . (THEMES[$theme]['name'] ?? $theme) . ' design, ' . invite_title($d) . '). We have a question before we pay.', 'Questions before you pay? Chat with us on WhatsApp') ?>
   </section>
 <?php else: ?>
