@@ -501,14 +501,14 @@ body.quick-start .steps-nav { display: none; }
 .plans-card .pay-btn { width: 100%; }
 /* contrast: darker pink links */
 .mini-note a, .ft-bottom a, p.note > a, p.lead > a { color: #A3344B; }
-/* draft page: cards stack in reading order; the phone preview sits beside them (desktop) or after the family card (phone) */
+/* draft page: cards stack in reading order; the phone preview sits beside them (desktop) or right under the heading (phone), so people see their invite before any form */
 .owner.ow-draft { grid-template-areas: none !important; grid-template-rows: none !important; }
 .owner.ow-draft > section { grid-area: auto / 1 !important; }
 .owner.ow-draft > .stage { grid-area: 1 / 2 / span 8 / 3 !important; }
 @media (max-width: 900px) {
   .owner.ow-draft > section, .owner.ow-draft > .stage { grid-area: auto / 1 !important; }
-  .owner.ow-draft > .stage { order: 2; }
-  .owner.ow-draft > .intro { order: 0; } .owner.ow-draft > .fam-card { order: 1; } .owner.ow-draft > section:not(.intro):not(.fam-card) { order: 3; }
+  .owner.ow-draft > .stage { order: 1; }
+  .owner.ow-draft > .intro { order: 0; } .owner.ow-draft > .fam-card { order: 2; } .owner.ow-draft > .later-card { order: 3; } .owner.ow-draft > section:not(.intro):not(.fam-card):not(.later-card) { order: 4; }
 }
 .fam-form .trial-ph input { padding: 13px 14px; font-size: 1rem; }
 .pv-meter { margin: 4px 0 16px; }

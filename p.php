@@ -81,20 +81,6 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
     <h1>Here is your invite, <?= e($names) ?>.</h1>
     <p class="lead">This is exactly how your guests will open it on WhatsApp.</p>
     <a class="btn open-full" href="<?= e($ownView) ?>" target="_blank" rel="noopener"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg>Open it full screen</a>
-    <?php if (!$hasPreview): ?>
-    <div class="later<?= !empty($inv['saved_at']) ? ' saved' : '' ?>" id="later">
-      <?php if (empty($inv['saved_at'])): ?>
-      <p class="later-h"><b>Wedding still a few months away?</b> Save this design to your WhatsApp and come back any time. Your <?= TRIAL_DAYS ?> free days start only when you're ready.</p>
-      <form class="later-form" novalidate>
-        <div class="trial-ph"><span>+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="Your WhatsApp number" aria-label="Your WhatsApp number" value="<?= e($inv['phone'] ?? '') ?>"></div>
-        <button class="btn alt" type="submit">Save it for later</button>
-        <p class="err" role="alert"></p>
-      </form>
-      <?php else: ?>
-      <p class="later-h"><b>Saved.</b> Your design is safe, and so is the link to this page. Your <?= TRIAL_DAYS ?> free days start whenever you go live.</p>
-      <?php endif; ?>
-    </div>
-    <?php endif; ?>
   </section>
 
   <section class="card fam-card" id="fam">
@@ -134,6 +120,23 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
     <a class="linkbtn fam-self" href="https://wa.me/91<?= e($inv['phone']) ?>?text=<?= rawurlencode("Our wedding invitation ($names)\nFamily preview: $live\nMy private edit page (keep safe): $ownerUrl") ?>" target="_blank" rel="noopener">Send the links to my WhatsApp again</a>
     <?php endif; ?>
   </section>
+
+  <?php if (!$hasPreview): ?>
+  <section class="card later-card">
+    <div class="later<?= !empty($inv['saved_at']) ? ' saved' : '' ?>" id="later">
+      <?php if (empty($inv['saved_at'])): ?>
+      <p class="later-h"><b>Wedding still a few months away?</b> Save this design to your WhatsApp and come back any time. Your <?= TRIAL_DAYS ?> free days start only when you're ready.</p>
+      <form class="later-form" novalidate>
+        <div class="trial-ph"><span>+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="Your WhatsApp number" aria-label="Your WhatsApp number" value="<?= e($inv['phone'] ?? '') ?>"></div>
+        <button class="btn alt" type="submit">Save it for later</button>
+        <p class="err" role="alert"></p>
+      </form>
+      <?php else: ?>
+      <p class="later-h"><b>Saved.</b> Your design is safe, and so is the link to this page. Your <?= TRIAL_DAYS ?> free days start whenever you go live.</p>
+      <?php endif; ?>
+    </div>
+  </section>
+  <?php endif; ?>
 
   <?php $hasPhoto = !empty($d['photos']); $hasVenue = false; foreach (($d['events'] ?? []) as $ev) if (trim($ev['venue'] ?? '') !== '') $hasVenue = true; ?>
   <?php if (!$hasPhoto || !$hasVenue): ?>

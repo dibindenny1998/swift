@@ -1298,3 +1298,10 @@ body.qs-on .steps-nav { display: none; }
   body.qs-on .prev-fab { display: none; }
 }
 body.qs-done .panel[data-step="1"] .row2.qs-p { display: none; }
+
+/* ---------- invite page (not yet live): show the invite first on phones ---------- */
+.later-card .later { margin-top: 0; }
+@media (max-width: 900px) {
+  .owner.ow-draft .intro .lead { margin-bottom: 10px; }
+  .owner.ow-draft .intro .open-full { min-height: 40px; padding: 0 16px; font-size: .92rem; }
+}
