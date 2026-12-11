@@ -507,6 +507,11 @@ function count_visit(string $col): void
     try {
         $day = date('Y-m-d');
         db()->prepare("INSERT INTO visits(day, $col) VALUES(?, 1) ON CONFLICT(day) DO UPDATE SET $col = $col + 1")->execute([$day]);
+        // short-lived log of Create page opens, to tell real visitors from repeat loads (no IPs kept, only a short hash)
+        if ($col === 'create_views') {
+            $f = data_dir() . '/create_hits.log';
+            if (!is_file($f) || filesize($f) < 400000) @file_put_contents($f, date('Y-m-d H:i:s') . "\t" . substr(sha1(($_SERVER['REMOTE_ADDR'] ?? '') . date('Y-m-d')), 0, 8) . "\t" . substr($_SERVER['QUERY_STRING'] ?? '', 0, 120) . "\t" . substr($_SERVER['HTTP_REFERER'] ?? '', 0, 80) . "\t" . substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 160) . "\n", FILE_APPEND);
+        }
     } catch (Throwable $t) { /* never block a page on stats */ }
 }
 
