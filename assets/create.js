@@ -482,7 +482,7 @@
   var q1 = document.getElementById('q1'), q2 = document.getElementById('q2'), pvq = document.getElementById('pv-q');
   if (!q1) return;
   var p1 = document.getElementById('p1'), p2 = document.getElementById('p2');
-  if (!document.body.classList.contains('quick-start') && !(window.WL_CFG || {}).start) document.body.classList.add('qs-on');
+  if (!(window.WL_CFG || {}).existing && !(window.WL_CFG || {}).start) document.body.classList.add('qs-on');
   q1.value = p1.value; q2.value = p2.value;
   function mirror(from, to) { from.addEventListener('input', function () { to.value = from.value; to.dispatchEvent(new Event('input', { bubbles: true })); from.classList.remove('bad'); var s = from.parentNode.querySelector('.ferr'); if (s) s.remove(); }); }
   mirror(q1, p1); mirror(q2, p2);

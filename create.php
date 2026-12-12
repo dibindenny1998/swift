@@ -25,7 +25,8 @@ if ($editing) {
     ];
 }
 if ($existing) $existing['plan'] = $editing['status'] === 'paid' ? $editing['plan'] : null;
-$startStep = ($editing || isset(THEMES[$_GET['t'] ?? ''])) ? 1 : 0;
+// new visitors start on the quick first screen (names, design strip, live preview), with a design picked on the home or designs page already selected
+$startStep = $editing ? 1 : 0;
 $cfg = ['brand' => $brand, 'init' => $init, 'existing' => $existing, 'start' => $startStep, 'rank' => PLAN_RANK, 'planNames' => PLAN_NAMES,
     'themes' => array_map(fn($t) => ['name' => $t['name'], 'tags' => $t['tags'], 'tier' => $t['tier']], THEMES)];
 $nThemes = count(THEMES);
