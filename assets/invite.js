@@ -990,6 +990,13 @@
       '<span class="wl-crafted-seal">' + rings + '</span>' +
       '<span class="wl-crafted-t"><small>Crafted by</small><b>' + esc(v.brand) + '</b><em>' + esc(v.domain) + '</em></span></a>';
   }
+  // a small floating seal on free and trial invites: rings in a gold ring, opens to the name for a moment, then rests as a seal
+  function sealMark(v) {
+    var href = '/?ref=' + encodeURIComponent(v.slug || 'seal') + '&amp;utm_source=invite&amp;utm_campaign=seal';
+    return '<a class="wl-seal" href="' + href + '" target="_blank" rel="noopener" aria-label="Crafted by ' + esc(v.brand) + ', make your own invitation">' +
+      '<span class="wl-seal-o"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12.5" cy="16" r="7.5"/><circle cx="19.5" cy="16" r="7.5"/></svg></span>' +
+      '<span class="wl-seal-t"><small>Crafted by</small><b>' + esc(v.brand) + '</b></span><span class="wl-seal-a" aria-hidden="true">&rsaquo;</span></a>';
+  }
   // the signature at the end of free and trial invites: three little invitations fan out, the rings draw, the name catches the light
   function sigCard(brand, href, theme) {
     var pick = ['kayal', 'mayil', 'rosewood', 'kasavu', 'satin'].filter(function (t) { return t !== theme; }).slice(0, 3);
@@ -1789,6 +1796,7 @@
     html += '</main>';
 
     if (v.music) html += '<button type="button" class="wl-music" aria-label="Play music" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg></button><audio class="wl-audio" src="' + esc(v.music) + '" loop preload="none"></audio>';
+    if (v.plan === 'free' || (v.brandBig && mode === 'live')) html += sealMark(v);
     if (mode === 'preview') html += '<div class="wl-wm" aria-hidden="true"></div>';
     html += '<div class="wl-lb" hidden role="dialog" aria-label="Photo"><img alt="">' +
       '<button type="button" class="wl-lb-b wl-lb-x" aria-label="Close">&times;</button>' +
@@ -1875,6 +1883,22 @@
       var o = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { g.classList.add('on'); o.disconnect(); } }, { threshold: .35 });
       o.observe(g);
     });
+    var seal = root.querySelector('.wl-seal');
+    if (seal) {
+      var opened = 0, tm = 0, sigOn = false;
+      var peek = function () { seal.classList.add('open'); clearTimeout(tm); tm = setTimeout(function () { seal.classList.remove('open'); }, 4200); };
+      var onScroll = function () {
+        var y = w.scrollY || doc.documentElement.scrollTop, h = w.innerHeight, H = doc.documentElement.scrollHeight;
+        var show = y > h * .6 && !sigOn && !doc.querySelector('.wl-cover:not([hidden])');
+        seal.classList.toggle('in', show);
+        if (show && opened === 0) { opened = 1; setTimeout(peek, 700); }
+        if (show && opened === 1 && y > (H - h) * .5) { opened = 2; peek(); }
+      };
+      w.addEventListener('scroll', onScroll, { passive: true });
+      var sg = root.querySelector('.wl-sig');
+      if (sg && w.IntersectionObserver) new IntersectionObserver(function (es) { sigOn = es[0].isIntersecting; onScroll(); }).observe(sg);
+      onScroll();
+    }
     fitMonos(root);
     if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(function () { fitMonos(root); });
     setTimeout(function () { fitMonos(root); }, 1200);

@@ -2265,3 +2265,26 @@ img.ky-corner.l { left: 0; } img.ky-corner.r { right: 0; transform: scaleX(-1); 
   .wl-sig .wl-sig-fan i { opacity: 1; }
   .wl-sig .wl-sig-rings circle { stroke-dashoffset: 0; }
 }
+
+/* floating seal on free and trial invites */
+.wl-seal { position: fixed; left: 14px; bottom: 18px; z-index: 31; display: flex; align-items: center; height: 46px; max-width: 46px; padding: 0; border-radius: 999px; overflow: hidden; text-decoration: none; color: var(--acc, #8E2244);
+  background: color-mix(in srgb, var(--card, #fff) 82%, transparent); -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc, #b08a3e) 45%, transparent), 0 10px 26px -12px rgba(0,0,0,.45);
+  opacity: 0; transform: translateY(14px) scale(.9); pointer-events: none; transition: opacity .5s ease, transform .5s cubic-bezier(.2,.8,.2,1), max-width .7s cubic-bezier(.2,.8,.2,1); }
+.wl-seal.in { opacity: 1; transform: none; pointer-events: auto; }
+.wl-seal.open, .wl-seal:hover, .wl-seal:focus-visible { max-width: 240px; }
+.wl-seal::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255,240,200,.55) 50%, transparent 65%) -120% 0 / 60% 100% no-repeat; }
+.wl-seal.open::after { animation: wlSealGlint 1.6s .5s ease-in-out; }
+.wl-seal-o { flex: none; width: 46px; height: 46px; display: grid; place-items: center; position: relative; }
+.wl-seal-o::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--acc2, var(--acc, #b08a3e)) 55%, transparent); }
+.wl-seal-o svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.wl-seal-o svg circle + circle { stroke: var(--acc2, currentColor); opacity: .8; }
+.wl-seal.in .wl-seal-o svg { animation: wlSealSpin 9s ease-in-out infinite; }
+.wl-seal-t { display: grid; line-height: 1.05; white-space: nowrap; padding-right: 4px; opacity: 0; transition: opacity .35s ease .15s; }
+.wl-seal.open .wl-seal-t, .wl-seal:hover .wl-seal-t, .wl-seal:focus-visible .wl-seal-t { opacity: 1; }
+.wl-seal-t small { font-size: 9px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted, #8a7a70); }
+.wl-seal-t b { font-family: var(--fh, Georgia, serif); font-weight: 600; font-size: 15px; letter-spacing: .02em; }
+.wl-seal-a { flex: none; padding: 0 16px 0 6px; font-size: 20px; opacity: .7; }
+@keyframes wlSealGlint { to { background-position: 220% 0; } }
+@keyframes wlSealSpin { 0%, 70%, 100% { transform: rotate(0); } 85% { transform: rotate(-14deg); } }
+@media (prefers-reduced-motion: reduce) { .wl-seal, .wl-seal-t { transition: none; } .wl-seal.open::after, .wl-seal.in .wl-seal-o svg { animation: none; } }
