@@ -24,7 +24,7 @@ $swatch = [
 ];
 $counts = array_fill_keys(array_keys(CATEGORIES), 0);
 foreach (THEMES as $t) foreach ($t['tags'] as $tag) $counts[$tag]++;
-$catNotes = ['hindu' => 'Temple, mandap and Kerala weddings', 'christian' => 'Church weddings and betrothals', 'muslim' => 'Nikah and walima', 'sikh' => 'Anand Karaj', 'kerala' => 'Kasavu, jasmine and temple gold', 'modern' => 'For every faith and none'];
+$catNotes = ['hindu' => 'Temple, mandap and pheras', 'christian' => 'Church weddings and betrothals', 'muslim' => 'Nikah and walima', 'sikh' => 'Anand Karaj', 'kerala' => 'Kasavu, jasmine and temple gold', 'modern' => 'For every faith and none'];
 $ogSlot = slot_url('og');
 $nThemes = count(THEMES);
 $pb = price('biodata');
@@ -49,7 +49,7 @@ site_head($viaP ? partner_first($viaP) . ' sent you ' . partner_off_pct() . '% o
     <div class="wrap x-hero-grid">
       <div class="x-hero-copy">
         <h1 class="x-h1" data-enter>Create your own <em>digital wedding invitation</em></h1>
-        <p class="x-lede" data-enter>A beautiful wedding website your guests open from one link on WhatsApp: every function, venue map, photo and RSVP. Ready in five minutes.</p>
+        <p class="x-lede" data-enter>A beautiful wedding website your guests open from one link on WhatsApp: every function from Haldi to Reception, venue maps, photos and RSVP. For family in the city, back home and abroad.</p>
         <div class="x-cta" data-enter>
           <a class="x-btn js-make" href="/designs">Create our wedding website <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
           <a class="x-link" href="/sample" target="_blank" rel="noopener">See a live wedding site</a>

@@ -12,6 +12,8 @@ attach_to_user('invites', (int)$inv['id']);
 if (($pcx = partner_from_cookie()) && (int)$inv['amount'] === 0 && (int)($inv['partner_id'] ?? 0) !== (int)$pcx['id'] && partner_attach($inv, $pcx)) $inv = find_invite('id', (string)$inv['id']) ?: $inv;
 $brand = setting('brand');
 $d = public_payload($inv);
+// the parents' WhatsApp message adds a Malayalam line for Malayalam invites and Kerala designs
+$mlNote = in_array($d['lang'] ?? 'en', ['ml', 'both'], true) || in_array($inv['theme'], ['kasavu', 'mullappoo', 'kayal', 'mayil', 'gopuram', 'nilavu', 'thamara'], true);
 $d['brand'] = $brand;
 $paid = $inv['status'] === 'paid';
 $names = invite_title($d);
@@ -220,8 +222,8 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
     <p class="lead">Share this link with your guests. Changes you make later show up on the same link.</p>
     <div class="linkbox"><input id="link" value="<?= e($live) ?>" readonly aria-label="Your invite link"><button type="button" class="btn small" id="copy">Copy</button></div>
     <a class="btn wa-btn" href="https://wa.me/?text=<?= rawurlencode("We're getting married! Here is our invitation, with the dates, venues and directions:\n" . $live) ?>" target="_blank" rel="noopener">Share on WhatsApp</a>
-    <a class="btn alt wa-parents" href="https://wa.me/?text=<?= rawurlencode("Here is our wedding invitation. Just tap the link to open it. The date, time, venue and directions are all inside, and you can forward it to our relatives.\n\nഞങ്ങളുടെ വിവാഹ ക്ഷണക്കത്ത് ഇതാ. ലിങ്കിൽ തൊട്ടാൽ തുറക്കും. തീയതി, സമയം, സ്ഥലം, വഴി എല്ലാം ഇതിലുണ്ട്. ബന്ധുക്കൾക്കും ഇത് അയയ്ക്കാം.\n\n" . $live) ?>" target="_blank" rel="noopener">Send to my parents</a>
-    <p class="print-note" style="margin-top:6px">Comes with a short Malayalam note, so elders know to tap the link.</p>
+    <a class="btn alt wa-parents" href="https://wa.me/?text=<?= rawurlencode("Here is our wedding invitation. Just tap the link to open it. The date, time, venue and directions are all inside, and you can forward it to our relatives.\n\n" . ($mlNote ? "ഞങ്ങളുടെ വിവാഹ ക്ഷണക്കത്ത് ഇതാ. ലിങ്കിൽ തൊട്ടാൽ തുറക്കും. തീയതി, സമയം, സ്ഥലം, വഴി എല്ലാം ഇതിലുണ്ട്. ബന്ധുക്കൾക്കും ഇത് അയയ്ക്കാം.\n\n" : "") . $live) ?>" target="_blank" rel="noopener">Send to my parents</a>
+    <?php if ($mlNote): ?><p class="print-note" style="margin-top:6px">Comes with a short Malayalam note, so elders know to tap the link.</p><?php endif; ?>
     <p class="print-note">Printing cards too? Put the QR on them, and send this one link to relatives abroad.</p>
     <div class="nav-btns" style="margin-top:12px"><a class="btn alt small" href="<?= e($live . '?k=' . $inv['token']) ?>" target="_blank" rel="noopener">Open invite</a><a class="btn alt small" href="/create?t=<?= e($inv['token']) ?>">Edit details</a><button type="button" class="btn alt small" id="qr-open">QR for printed cards</button></div>
     <?php $exp = invite_expiry($inv); $isExp = invite_expired($inv); ?>
