@@ -571,6 +571,7 @@ function public_payload(array $inv, ?string $planOverride = null): array
     $d['slug'] = $inv['slug'];
     $d['photos'] = array_map(fn($f) => '/m/' . $inv['id'] . '/' . $f, $d['photos'] ?? []);
     $d['music'] = !empty($d['music']) ? '/m/' . $inv['id'] . '/' . $d['music'] : '';
+    $d['venue_art'] = !empty($d['venue_art']) ? '/m/' . $inv['id'] . '/' . $d['venue_art'] : '';
     $d['gifts'] = array_values(array_filter($d['gifts'] ?? [], 'is_array'));
     $d['gifts_taken'] = $d['gifts'] ? array_column(gift_claims((int)$inv['id']), 'gift_id') : [];
     // Never show a design the plan does not include (e.g. after a downgrade by an admin).

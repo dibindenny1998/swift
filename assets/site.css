@@ -1305,3 +1305,14 @@ body.qs-done .panel[data-step="1"] .row2.qs-p { display: none; }
   .owner.ow-draft .intro .lead { margin-bottom: 10px; }
   .owner.ow-draft .intro .open-full { min-height: 40px; padding: 0 16px; font-size: .92rem; }
 }
+/* venue painting in the Photos step */
+.venue-pv { margin-top: 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.venue-pv img { max-width: 100%; width: auto; max-height: 300px; border-radius: 4px; box-shadow: 0 6px 18px -8px rgba(0,0,0,.35); }
+.drop.busy { opacity: .75; pointer-events: none; }
+.drop.busy b::after { content: ""; display: inline-block; width: 12px; height: 12px; margin-left: 8px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; vertical-align: -1px; animation: wlspin .8s linear infinite; }
+@keyframes wlspin { to { transform: rotate(360deg); } }
+.venue-ai { margin-top: 10px; font-size: .92rem; }
+.venue-ai summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.venue-ai ol { margin: 6px 0 8px 18px; padding: 0; }
+.venue-ai textarea { width: 100%; font-size: .85rem; line-height: 1.45; }
+.venue-ai-b { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }

@@ -21,6 +21,7 @@ if ($editing) {
         'paid' => $editing['status'] === 'paid',
         'data' => array_merge($d, ['theme' => $editing['theme']]),
         'photos' => array_map(fn($f) => ['kind' => 'old', 'name' => $f, 'url' => '/m/' . $editing['id'] . '/' . $f], $d['photos'] ?? []),
+        'venue' => !empty($d['venue_art']) ? ['kind' => 'old', 'url' => '/m/' . $editing['id'] . '/' . $d['venue_art']] : null,
         'music' => !empty($d['music']) ? ['kind' => 'old', 'name' => $d['music'], 'url' => '/m/' . $editing['id'] . '/' . $d['music'], 'label' => $d['music_label'] ?? 'Your song'] : null,
     ];
 }
@@ -141,6 +142,18 @@ site_head(($editing ? 'Edit your invite' : 'Make your wedding website free') . '
         <label class="drop" for="photo-in"><b>Add photos</b><small>The first photo is your cover. Free: 1 photo · Premium: up to 15, plus a video. Guests can view and save them.</small></label>
         <input type="file" id="photo-in" accept="image/*" multiple hidden>
         <div class="thumbs" id="thumbs"></div>
+      </div>
+      <div class="field" id="venue-f">
+        <span>Your venue, painted <span class="tag">Free</span></span>
+        <label class="drop" for="venue-in" id="venue-drop"><b id="venue-label">Add a photo of the venue</b><small>The temple, church, hall or resort where you marry. We turn it into a watercolour painting for your invite.</small></label>
+        <input type="file" id="venue-in" accept="image/*" hidden>
+        <details class="venue-ai"><summary>Want it hand-painted? Use ChatGPT, free</summary>
+          <ol><li>Open ChatGPT and attach your venue photo.</li><li>Copy this prompt and send it with the photo.</li><li>Save the painting it makes, then upload it below. We use it as it is.</li></ol>
+          <textarea id="venue-prompt" rows="5" readonly>Turn the attached photo of our wedding venue into a delicate, hand-painted watercolour illustration for a luxury wedding invitation. Keep the building's real shape, details and proportions exactly as in the photo, viewed from the same angle. Soft, translucent washes of colour, fine loose ink lines, warm golden light, gentle sky. Remove people, cars, signboards, wires and clutter. Paint it on cream textured watercolour paper with soft, uneven painted edges that fade into the paper. No text, no letters, no frame, no border, no watermark. Same aspect ratio as the photo.</textarea>
+          <div class="venue-ai-b"><button type="button" class="btn alt small" id="venue-copy">Copy prompt</button><label class="btn alt small" for="venue-own">Upload my ChatGPT painting</label></div>
+          <input type="file" id="venue-own" accept="image/*" hidden>
+        </details>
+        <div class="venue-pv" id="venue-pv" hidden><img id="venue-img" alt="Your venue, painted"><button type="button" class="btn alt small" id="venue-x">Remove painting</button></div>
       </div>
       <div class="field">
         <span>Background music <span class="tag">Premium</span></span>

@@ -2343,3 +2343,30 @@ img.ky-corner.l { left: 0; } img.ky-corner.r { right: 0; transform: scaleX(-1); 
 @keyframes kvDust { 0% { opacity: 0; transform: translateY(0) scale(var(--s)); } 20% { opacity: .9; } 100% { opacity: 0; transform: translateY(-38vh) scale(var(--s)); } }
 @keyframes kvPulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(240,205,130,.12), 0 10px 30px rgba(0,0,0,.5); } 50% { box-shadow: 0 0 0 9px rgba(240,205,130,.05), 0 10px 30px rgba(0,0,0,.5); } }
 @media (prefers-reduced-motion: reduce) { .kv *, .kv { animation: none !important; transition-duration: .3s !important; } }
+
+/* the couple's venue, painted: a watercolour print on deckled paper that washes in */
+.wl-vart { text-align: center; }
+.wl-va { margin: 0 auto; max-width: 460px; padding: 0 6px; }
+.wl-va-paper { position: relative; padding: 12px; background: #f7f0e3; border-radius: 3px; transform: rotate(-1.2deg);
+  box-shadow: 0 1px 1px rgba(60,40,10,.08), 0 14px 34px -12px rgba(60,40,10,.38), inset 0 0 0 1px rgba(120,90,40,.08); }
+.wl-va-paper::after { content: ""; position: absolute; left: 50%; top: -11px; width: 86px; height: 24px; margin-left: -43px; transform: rotate(2deg);
+  background: rgba(236,226,200,.72); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.wl-va-img { display: block; width: 100%; height: auto; max-height: 64vh; object-fit: contain; background: #f7f0e3; border-radius: 2px; }
+.wl-va figcaption { margin-top: 20px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.wl-va-k { font-size: .72rem; letter-spacing: .22em; text-transform: uppercase; color: var(--muted, inherit); }
+.wl-va b { font-family: var(--fh, inherit); font-weight: 500; font-size: 1.35rem; line-height: 1.25; color: inherit; }
+.wl-va-d { font-style: italic; opacity: .8; font-size: .95rem; }
+.wl-vart.wl-rv .wl-va-img { -webkit-mask-image: radial-gradient(circle at 50% 55%, #000 0, transparent 0); mask-image: radial-gradient(circle at 50% 55%, #000 0, transparent 0); filter: saturate(.2) blur(2px); opacity: .5; }
+.wl-vart.wl-rv .wl-va-paper { transform: rotate(-1.2deg) translateY(14px); transition: transform 1.4s cubic-bezier(.2,.7,.2,1); }
+.wl-vart.wl-in .wl-va-paper { transform: rotate(-1.2deg); }
+.wl-vart.wl-in .wl-va-img { animation: wlWash 2.6s .25s cubic-bezier(.3,.6,.2,1) forwards; }
+@property --wr { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@keyframes wlWash {
+  0% { --wr: 0%; filter: saturate(.2) blur(2px); opacity: .5; }
+  60% { filter: saturate(.8) blur(.4px); opacity: 1; }
+  100% { --wr: 140%; filter: none; opacity: 1; }
+}
+.wl-vart.wl-in .wl-va-img { -webkit-mask-image: radial-gradient(circle at 50% 55%, #000 calc(var(--wr) - 18%), transparent var(--wr)); mask-image: radial-gradient(circle at 50% 55%, #000 calc(var(--wr) - 18%), transparent var(--wr)); }
+@media (prefers-reduced-motion: reduce) { .wl-vart.wl-rv .wl-va-img, .wl-vart.wl-in .wl-va-img { animation: none; -webkit-mask-image: none; mask-image: none; filter: none; opacity: 1; } }
+.wl[data-theme=kumkum] .wl-va figcaption { color: #F3E3C3; }
+.wl[data-theme=kumkum] .wl-va-k { color: #D9B36A; }

@@ -24,11 +24,12 @@
   };
 
   // ---------- state ----------
-  var data, photos = [], music = null;
+  var data, photos = [], music = null, venue = null;
   if (EX) {
     data = EX.data;
     photos = EX.photos.slice();
     music = EX.music;
+    venue = EX.venue || null;
   } else {
     var saved = store.get('wl_draft') || {};
     data = Object.assign({}, saved, CFG.init.p1 ? { p1: CFG.init.p1 } : {}, CFG.init.p2 ? { p2: CFG.init.p2 } : {});
@@ -251,11 +252,63 @@
   });
   musicX.addEventListener('click', function () { music = null; drawMusic(); changed(); });
 
+  // ---------- venue painting (free) ----------
+  var venueIn = document.getElementById('venue-in');
+  function drawVenue() {
+    var pvEl = document.getElementById('venue-pv');
+    pvEl.hidden = !venue;
+    if (venue) document.getElementById('venue-img').src = venue.url;
+    document.getElementById('venue-label').textContent = venue ? 'Use a different photo' : 'Add a photo of the venue';
+  }
+  if (venueIn) {
+    drawVenue();
+    venueIn.addEventListener('change', function () {
+      var f = venueIn.files[0]; venueIn.value = ''; if (!f) return;
+      var err = panels[3].querySelector('.err'), lab = document.getElementById('venue-label'), drop = document.getElementById('venue-drop');
+      err.textContent = ''; lab.textContent = 'Painting your venue…'; drop.classList.add('busy');
+      shrink(f).then(function (blob) {
+        var fd = new FormData(); fd.append('photo', blob, 'venue.jpg');
+        return fetch('/api.php?a=paint_venue', { method: 'POST', body: fd }).then(function (r) { return r.json().catch(function () { return { ok: false }; }); });
+      }).then(function (j) {
+        if (!j.ok) throw new Error(j.error || 'That photo could not be painted. Try another one.');
+        return fetch(j.img).then(function (r) { return r.blob(); });
+      }).then(function (b) {
+        if (venue && venue.kind === 'new') URL.revokeObjectURL(venue.url);
+        venue = { kind: 'new', blob: b, url: URL.createObjectURL(b) };
+        drop.classList.remove('busy'); drawVenue(); changed('venue');
+      }).catch(function (x) {
+        drop.classList.remove('busy'); drawVenue();
+        err.textContent = x.message === 'Failed to fetch' ? 'No connection. Check your internet and try again.' : (x.message === 'x' ? 'That photo could not be read. Try a JPG or PNG.' : x.message);
+      });
+    });
+    // a painting they made themselves (ChatGPT): used as it is, no filter
+    var venueOwn = document.getElementById('venue-own');
+    venueOwn.addEventListener('change', function () {
+      var f = venueOwn.files[0]; venueOwn.value = ''; if (!f) return;
+      var err = panels[3].querySelector('.err'); err.textContent = '';
+      shrink(f).then(function (b) {
+        if (venue && venue.kind === 'new') URL.revokeObjectURL(venue.url);
+        venue = { kind: 'new', blob: b, url: URL.createObjectURL(b) };
+        drawVenue(); changed('venue');
+      }).catch(function () { err.textContent = 'That painting could not be read. Try a JPG or PNG.'; });
+    });
+    document.getElementById('venue-copy').addEventListener('click', function () {
+      var ta = document.getElementById('venue-prompt'), btn = this;
+      var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy prompt'; }, 1800); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, function () { ta.select(); document.execCommand('copy'); done(); });
+      else { ta.select(); document.execCommand('copy'); done(); }
+    });
+    document.getElementById('venue-x').addEventListener('click', function () {
+      if (venue && venue.kind === 'new') URL.revokeObjectURL(venue.url);
+      venue = null; drawVenue(); changed('venue');
+    });
+  }
+
   // ---------- preview ----------
   var pv = document.getElementById('pv'), pvm = document.getElementById('pv-m'), sheet = document.getElementById('sheet');
   var pvq = document.getElementById('pv-q'); // the small live preview on the quick first screen (phones)
   function payload() {
-    return Object.assign({}, data, { photos: photos.map(function (p) { return p.url; }), music: music ? music.url : '', plan: 'premium', brand: CFG.brand });
+    return Object.assign({}, data, { photos: photos.map(function (p) { return p.url; }), music: music ? music.url : '', venue_art: venue ? venue.url : '', plan: 'premium', brand: CFG.brand });
   }
   function paint(frame, sec) {
     try {
@@ -447,6 +500,8 @@
     fd.append('photo_order', JSON.stringify(order));
     if (music && music.kind === 'new') { fd.append('music', music.file, music.file.name); fd.append('music_label', music.label); }
     fd.append('music_keep', music && music.kind === 'old' ? '1' : '0');
+    if (venue && venue.kind === 'new') fd.append('venue_art', venue.blob, 'venue.jpg');
+    fd.append('venue_keep', venue && venue.kind === 'old' ? '1' : '0');
     if (EX) fd.append('token', EX.token);
     if (phoneEl) { fd.append('phone', phoneEl.value); fd.append('email', form.elements.email.value); }
     var attr = store.get('wl_attr') || {};

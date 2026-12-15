@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . '/lib/bootstrap.php';
 require __DIR__ . '/lib/cardread.php';
+require __DIR__ . '/lib/venueart.php';
 
 $a = $_GET['a'] ?? '';
 if ($a === 'health') {
@@ -211,6 +212,18 @@ try {
             $d['music_label'] = $prev['music_label'] ?? '';
         } elseif ($oldMusic) {
             @unlink($dir . '/' . basename($oldMusic));
+        }
+
+        // the venue painting, made earlier by paint_venue and sent back with the save (free on every plan)
+        $oldArt = $prev['venue_art'] ?? '';
+        if (isset($_FILES['venue_art'])) {
+            $n = save_image($_FILES['venue_art'], $dir);
+            if ($n) { if ($oldArt) @unlink($dir . '/' . basename($oldArt)); $d['venue_art'] = $n; }
+            elseif ($oldArt) $d['venue_art'] = $oldArt;
+        } elseif (($_POST['venue_keep'] ?? '0') === '1' && $oldArt) {
+            $d['venue_art'] = $oldArt;
+        } elseif ($oldArt) {
+            @unlink($dir . '/' . basename($oldArt));
         }
 
         $pdo->prepare('UPDATE invites SET data = ?, theme = ?, updated_at = ? WHERE id = ?')
@@ -432,6 +445,26 @@ try {
             ->execute([$ip, $block['type'], $res['ok'] ? 1 : 0, $res['use']['in'], $res['use']['out'], $res['ok'] ? null : ($res['why'] ?? ''), now()]);
         if (!$res['ok']) json_out(['ok' => false, 'error' => $res['error']], 422);
         json_out(['ok' => true, 'data' => $res['data']]);
+    }
+
+    case 'paint_venue': {
+        // "Your venue, painted": turn a photo of the venue into a watercolour and send it straight back
+        $f = $_FILES['photo'] ?? null;
+        if (!$f || ($f['error'] ?? 1) !== UPLOAD_ERR_OK || $f['size'] > 12 * 1024 * 1024) json_out(['ok' => false, 'error' => 'Choose a photo under 12 MB.'], 422);
+        $info = @getimagesize($f['tmp_name']);
+        if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true) || $info[0] * $info[1] > 40000000) json_out(['ok' => false, 'error' => 'Use a JPG or PNG photo.'], 422);
+        // a few paintings an hour per connection is plenty; it keeps the server free for everyone
+        $rl = data_dir() . '/paint_rl';
+        if (!is_dir($rl)) @mkdir($rl, 0750, true);
+        $rf = $rl . '/' . substr(hash('sha256', client_ip()), 0, 20);
+        $hits = array_filter(array_map('intval', explode(',', (string)@file_get_contents($rf))), fn($t) => $t > time() - 3600);
+        if (count($hits) >= 15) json_out(['ok' => false, 'error' => 'That is a lot of paintings. Try again in an hour.'], 429);
+        $hits[] = time();
+        @file_put_contents($rf, implode(',', $hits));
+        @set_time_limit(90);
+        $b = venue_watercolour($f['tmp_name']);
+        if (!$b) json_out(['ok' => false, 'error' => 'That photo could not be painted. Try another one.'], 422);
+        json_out(['ok' => true, 'img' => 'data:image/jpeg;base64,' . base64_encode($b)]);
     }
 
     case 'quick_photo': {
