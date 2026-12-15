@@ -351,6 +351,8 @@ const SETTING_DEFAULTS = [
     'founding_total'  => '25',
     'founding_taken'  => '0',
     'founding_until'  => '2027-01-31 23:59:59',
+    'price_next'      => '899',                 // Premium price from price_next_at (set Dec 2026: ₹999 -> ₹899 after the ₹699 offer)
+    'price_next_at'   => '2026-12-16 00:00:00',
     'offer_premium'   => '299',
     'offer_until'     => '2026-12-31 23:59:59',
     'ref_reward'      => '100',
@@ -394,7 +396,11 @@ function price(string $plan): int
     if ($plan === 'premium' && offer_active()) return offer_price();
     return regular_price($plan);
 }
-function regular_price(string $plan): int { return max(1, (int)setting($plan === 'standard' ? 'price_standard' : 'price_premium')); }
+function regular_price(string $plan): int
+{
+    if ($plan !== 'standard' && setting('price_next') !== '' && time() >= (int)strtotime(setting('price_next_at'))) return max(1, (int)setting('price_next'));
+    return max(1, (int)setting($plan === 'standard' ? 'price_standard' : 'price_premium'));
+}
 
 /* ---------- launch offer: Premium at a lower price until a set date ---------- */
 function offer_end(): int { return (int)strtotime(setting('offer_until') ?: '2026-12-31 23:59:59'); }

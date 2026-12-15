@@ -95,7 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (trim((string)($_POST['smtp_pass'] ?? '')) !== '') { set_setting('smtp_pass', (string)$_POST['smtp_pass']); set_setting('smtp_error', ''); }
         if (!empty($_POST['smtp_clear'])) set_setting('smtp_pass', '');
         $tc = preg_replace('/\D/', '', (string)($_POST['test_code'] ?? '')); set_setting('test_code', strlen($tc) === 6 ? $tc : '');
-        foreach (['price_premium', 'price_built', 'founding_price'] as $k) { $v = (int)($_POST[$k] ?? 0); if ($v >= 1) set_setting($k, (string)$v); }
+        foreach (['price_premium', 'price_built', 'founding_price'] as $k) { $v = (int)($_POST[$k] ?? 0); if ($v >= 1) set_setting($k, (string)$v); } if ((int)($_POST['price_premium'] ?? 0) >= 1) set_setting('price_next', (string)(int)$_POST['price_premium']);
         foreach (['founding_total', 'founding_taken', 'launch_total'] as $k) if (isset($_POST[$k])) set_setting($k, (string)max(0, (int)$_POST[$k]));
         if (preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($_POST['founding_until'] ?? ''))) set_setting('founding_until', $_POST['founding_until'] . ' 23:59:59');
         set_setting('offer_on', !empty($_POST['offer_on']) ? '1' : '0');
@@ -607,7 +607,7 @@ site_head('Admin | ' . setting('brand'));
     <div class="card" style="margin-top:18px">
       <h2>Prices</h2>
       <div class="grid2">
-        <div class="field"><label for="pr2">Premium (₹)</label><input id="pr2" name="price_premium" type="number" min="1" value="<?= e(setting('price_premium')) ?>"><small>Test ₹699 against ₹999.</small></div>
+        <div class="field"><label for="pr2">Premium (₹)</label><input id="pr2" name="price_premium" type="number" min="1" value="<?= e((string)regular_price('premium')) ?>"><small><?= time() < (int)strtotime(setting('price_next_at')) && setting('price_next') !== setting('price_premium') ? 'Changes to ₹' . e(setting('price_next')) . ' on ' . date('j M', strtotime(setting('price_next_at'))) . '.' : '' ?></small></div>
         <div class="field"><label for="pr5">Built for you (₹, fixed)</label><input id="pr5" name="price_built" type="number" min="1" value="<?= e(setting('price_built')) ?>"></div>
       </div>
       <p class="note" style="margin-top:6px">The Free plan is always free, and so is the biodata.</p>
