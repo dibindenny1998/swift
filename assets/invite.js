@@ -1081,6 +1081,26 @@
     return '<span class="ky-wreath" aria-hidden="true"><svg viewBox="0 0 100 100"><g fill="none" stroke="#8FA37A" stroke-width=".9">' + leaves + '</g><path d="M50,22 V78" stroke="#B8913F" stroke-width=".6"/></svg>' +
       '<b>' + esc(initial(v.p1)) + '</b><b>' + esc(initial(v.p2)) + '</b></span>';
   }
+  // Kasavu: the lamp opening. A dark room, a brass nilavilakku; the wicks catch one by one, warm light fills the room,
+  // the kasavu drapes part and the invitation appears. Painted art lives in /assets/img/kv/ (room, lamp, drape, garland).
+  var KV_READY = false; // switch on once the painted art is in place; ?lamp=new previews it before that
+  function kvOn() { return KV_READY || /[?&]lamp=new\b/.test(w.location.search); }
+  function kvImg(n, cls) { return '<img class="' + cls + '" src="/assets/img/kv/' + n + '.webp?v=1" alt="" aria-hidden="true" decoding="async">'; }
+  function kvCover(v, first) {
+    var r = rng(11), dust = '', flames = '', i;
+    // wick positions on the lamp's top dish, as % of the lamp box (tuned to the painted lamp)
+    var WICKS = [[24, 17], [37, 13.5], [50, 12], [63, 13.5], [76, 17]];
+    for (i = 0; i < WICKS.length; i++) flames += '<i class="kv-f" style="--x:' + WICKS[i][0] + ';--y:' + WICKS[i][1] + ';--d:' + [2, 1, 0, 1, 2][i] + '"></i>';
+    for (i = 0; i < 16; i++) dust += '<i style="left:' + f1(8 + r() * 84) + '%;--t:' + f1(r() * 1.6) + 's;--u:' + f1(2.6 + r() * 2.4) + 's;--s:' + f1(.5 + r()) + '"></i>';
+    return '<div class="wl-cover kv" role="dialog" aria-label="Invitation" data-act="1900" data-out="1700">' +
+      kvImg('room', 'kv-room') + '<div class="kv-shade"></div><div class="kv-bloom"></div>' +
+      kvImg('drape', 'kv-drape l') + kvImg('drape', 'kv-drape r') + kvImg('garland', 'kv-garland') +
+      '<div class="kv-text"><p class="kv-k">' + TB('The wedding of') + '</p><p class="kv-n">' + esc(v.p1) + ' <i>&amp;</i> ' + esc(v.p2) + '</p>' +
+        (first && first.date ? '<p class="kv-d">' + esc(longDate(first.date)) + '</p>' : '') + '</div>' +
+      '<div class="kv-lamp"><b class="kv-halo"></b>' + kvImg('lamp', 'kv-lamp-img') + flames + '</div>' +
+      '<div class="kv-dust" aria-hidden="true">' + dust + '</div>' +
+      '<button type="button" class="wl-open kv-btn">Light the lamp</button></div>';
+  }
   function kyCover(v, first) {
     return '<div class="wl-cover ky" role="dialog" aria-label="Invitation" data-act="1500" data-out="1100">' +
       '<div class="ky-env">' +
@@ -1718,6 +1738,7 @@
       else if (v.theme === 'kayal') html += kyCover(v, first);
       else if (v.theme === 'satin') html += stCover(v, first);
       else if (v.theme === 'kumkum') html += kkCover(v, first);
+      else if (v.theme === 'kasavu' && kvOn()) html += kvCover(v, first);
       else html += opener(v, title, first);
     }
 
