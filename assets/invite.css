@@ -2291,3 +2291,14 @@ img.ky-corner.l { left: 0; } img.ky-corner.r { right: 0; transform: scaleX(-1); 
 
 /* Indian scripts: spaced-out capitals break their letters apart */
 .wl[data-script] *, .wl .wl-ml { letter-spacing: 0 !important; }
+
+/* laurel crest around the initials on the opening screen */
+.wl-cover .wl-mono.wl-crested { position: relative; margin: 44px auto 40px; overflow: visible; }
+.wl-crest { position: absolute; left: -18%; top: -18%; width: 136%; height: 136%; pointer-events: none; overflow: visible; color: var(--acc); }
+.wl-crest-stem { fill: none; stroke: currentColor; stroke-width: 1.1; opacity: .7; stroke-dasharray: 260; stroke-dashoffset: 260; animation: wlCrestDraw 1.6s .3s ease-out forwards; }
+.wl-crest-leaf { fill: currentColor; opacity: 0; animation: wlCrestLeaf .5s ease-out forwards; animation-delay: calc(.45s + var(--i) * .09s); }
+.wl-crest-dot { fill: currentColor; opacity: 0; animation: wlCrestLeaf .6s 1.5s ease-out forwards; }
+.wl-crest-date { fill: currentColor; font: 600 10.5px/1 var(--fb, Georgia), Georgia, serif; letter-spacing: .18em; opacity: 0; animation: wlCrestLeaf .8s 1.7s ease-out forwards; }
+@keyframes wlCrestDraw { to { stroke-dashoffset: 0; } }
+@keyframes wlCrestLeaf { from { opacity: 0; } to { opacity: .85; } }
+@media (prefers-reduced-motion: reduce) { .wl-crest * { animation: none !important; opacity: .85 !important; stroke-dashoffset: 0 !important; } }

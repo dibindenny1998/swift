@@ -888,11 +888,29 @@
     else l = '<div class="wl-op-bg"></div>';
     return l;
   }
+  // a laurel crest around the initials on the opening screen: two branches, a small crown of dots, the date along the bottom
+  function crest(first) {
+    var c = 130, r = 112, leaves = '', i, a, x, y, side, p = first && first.date ? parts(first.date) : null;
+    for (side = -1; side <= 1; side += 2) {
+      leaves += '<path class="wl-crest-stem" d="M' + f1(c + r * Math.cos(Math.PI / 180 * (90 - side * 38))) + ',' + f1(c + r * Math.sin(Math.PI / 180 * (90 - side * 38))) + ' A' + r + ',' + r + ' 0 0,' + (side < 0 ? 1 : 0) + ' ' + f1(c + r * Math.cos(Math.PI / 180 * (270 + side * 26))) + ',' + f1(c + r * Math.sin(Math.PI / 180 * (270 + side * 26))) + '"/>';
+      for (i = 0; i < 11; i++) {
+        a = 90 - side * (42 + i * 11); x = c + r * Math.cos(a * Math.PI / 180); y = c + r * Math.sin(a * Math.PI / 180);
+        var t = side < 0 ? a + 180 : a, sz = 1 - i * .035;
+        leaves += '<g transform="translate(' + f1(x) + ',' + f1(y) + ') rotate(' + f1(t) + ') scale(' + f1(sz) + ')" style="--i:' + i + '">' +
+          '<path class="wl-crest-leaf" d="M0,0 C4,-5 4,-13 0,-18 C-4,-13 -4,-5 0,0Z" transform="rotate(' + (side * 38) + ')"/>' +
+          '<path class="wl-crest-leaf" d="M0,0 C4,-5 4,-13 0,-18 C-4,-13 -4,-5 0,0Z" transform="rotate(' + (side * -38) + ') translate(0,-2)"/></g>';
+      }
+    }
+    var top = '<circle class="wl-crest-dot" cx="' + c + '" cy="' + (c - r - 2) + '" r="3.2"/><circle class="wl-crest-dot" cx="' + (c - 11) + '" cy="' + (c - r + 1) + '" r="1.8"/><circle class="wl-crest-dot" cx="' + (c + 11) + '" cy="' + (c - r + 1) + '" r="1.8"/>';
+    var date = p ? '<path id="wlCrestArc" d="M' + f1(c - r + 8) + ',' + c + ' A' + (r - 8) + ',' + (r - 8) + ' 0 0,0 ' + f1(c + r - 8) + ',' + c + '" fill="none" stroke="none"/>' +
+      '<text class="wl-crest-date" text-anchor="middle"><textPath href="#wlCrestArc" startOffset="50%">' + ('0' + p.d).slice(-2) + ' \u00B7 ' + ('0' + (p.mo + 1)).slice(-2) + ' \u00B7 ' + p.y + '</textPath></text>' : '';
+    return '<svg class="wl-crest" viewBox="0 0 260 260" aria-hidden="true">' + leaves + top + date + '</svg>';
+  }
   function opener(v, title, first) {
     if (v.theme === 'seal' || v.theme === 'rosewood' || v.theme === 'kayal' || v.theme === 'satin' || v.theme === 'kumkum') return '';
     var o = OPENER[v.theme] || OPENER.classic, kind = o[0];
     var date = first && first.date ? '<p class="wl-cover-d">' + esc(longDate(first.date)) + '</p>' : '';
-    var mono = '<div class="wl-mono"><span>' + esc(initial(v.p1)) + '</span><i>&amp;</i><span>' + esc(initial(v.p2)) + '</span></div>';
+    var mono = '<div class="wl-mono wl-crested">' + crest(first) + '<span>' + esc(initial(v.p1)) + '</span><i>&amp;</i><span>' + esc(initial(v.p2)) + '</span></div>';
     if (kind === 'scratch') date = '<div class="wl-scratch"><p class="wl-cover-d">' + (first && first.date ? esc(longDate(first.date)) : 'Save the date') + '</p><canvas aria-hidden="true"></canvas></div>';
     return '<div class="wl-cover wl-op wl-op-' + kind + '" role="dialog" aria-label="Invitation" data-act="' + (ACT_MS[kind] || 0) + '" data-out="' + (OPEN_MS[kind] || 1400) + '">' + openerLayers(kind) +
       '<div class="wl-cover-in"><div class="wl-op-art">' + openerArt(kind, v) + '</div>' +
