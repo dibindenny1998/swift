@@ -77,7 +77,7 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
 <?php if (!$paid): ?>
   <?php $hasPreview = !empty($inv['preview_at']); $ownView = $live . '?k=' . $inv['token']; ?>
   <section class="card intro">
-    <ol class="journey" aria-label="Your progress"><li class="done"><b>1</b>Your details</li><li class="<?= $hasPreview ? 'done' : 'on' ?>"><b>2</b>Free 3 days</li><li class="<?= $hasPreview ? 'on' : '' ?>"><b>3</b>Keep it live</li></ol>
+    <ol class="journey" aria-label="Your progress"><li class="done"><b>1</b>Your details</li><li class="<?= $hasPreview ? 'done' : 'on' ?>"><b>2</b>Free <?= TRIAL_DAYS ?> days</li><li class="<?= $hasPreview ? 'on' : '' ?>"><b>3</b>Keep it live</li></ol>
     <h1>Here is your invite, <?= e($names) ?>.</h1>
     <p class="lead">This is exactly how your guests will open it on WhatsApp.</p>
     <a class="btn open-full" href="<?= e($ownView) ?>" target="_blank" rel="noopener"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg>Open it full screen</a>
@@ -233,6 +233,7 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
       <?php if ($act): ?><p class="trial-act"><?= implode(' · ', $act) ?><br><?= $isExp ? 'New guests now see "finishing touches" instead of your invitation.' : 'Your guests are already using it.' ?></p><?php endif; ?>
       <span><?= $isExp ? 'Your link is now a preview: only ' . PREVIEW_OPENS . ' people can open it, with a "Preview" label. New guests see "the couple is putting the finishing touches". Pay once and it opens for everyone again, for a year.' : ($hrsLeft <= 30 ? 'It pauses in ' . ($hrsLeft <= 1 ? 'less than an hour' : $hrsLeft . ' hours') . ' (' . date('j F, g:i a', strtotime($exp)) . ').' : 'Live for everyone until ' . date('j F, g:i a', strtotime($exp)) . '.') . ' After that, only ' . PREVIEW_OPENS . ' more people can open it, with a "Preview" label. Pay once to keep it open to everyone for a whole year.' ?></span>
       <button type="button" class="btn pay-btn js-up" data-plan="premium">Keep it live for a year: ₹<?= (int)($upgrades['premium'] ?? $pp) ?></button>
+      <p class="trial-note">While it's free, your invite shows a "Made with <?= e($brand) ?>" note to guests. Keeping it live removes it.</p>
       <?php if (offer_active()): ?><p class="trial-offer">Early couple price until <?= date('j M', offer_end()) ?>: <s>₹<?= regular_price('premium') ?></s> ₹<?= offer_price() ?></p><?php endif; ?>
       <p class="guar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l6 3v5c0 4-3 7-6 8-3-1-6-4-6-8V5l6-3z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 10l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span><b>Love it, or your money back</b> within 7 days. No questions.</span></p>
       <p class="err" id="pay-err" role="alert"></p>

@@ -35,6 +35,12 @@ if ($family && !$own && !is_bot()) {
                 . '<h1 style="margin:10px 0 6px">' . e(invite_title($dd)) . '</h1>'
                 . ($first && $first['date'] ? '<p style="font-size:1.1rem;margin:0 0 26px">' . e(date('l, j F Y', strtotime($first['date']))) . '</p>' : '')
                 . '<p style="margin:0 auto;max-width:30em">The couple is putting the finishing touches on their invitation. Please check back soon.</p>'
+                . '<a class="wl-sig" href="/?utm_source=invite&amp;utm_campaign=finishing&amp;ref=' . e($inv['slug']) . '" style="margin-top:54px">'
+                . '<span class="wl-sig-fan" aria-hidden="true"><i><img src="' . asset('assets/img/designs/kayal.jpg') . '" alt=""></i><i><img src="' . asset('assets/img/designs/mayil.jpg') . '" alt=""></i><i><img src="' . asset('assets/img/designs/rosewood.jpg') . '" alt=""></i></span>'
+                . '<svg class="wl-sig-rings" viewBox="0 0 64 32" aria-hidden="true"><circle cx="25" cy="16" r="11"/><circle cx="39" cy="16" r="11"/></svg>'
+                . '<small>Crafted by</small><b>' . e(setting('brand')) . '</b><span style="display:block;margin:8px 0 2px;font-size:.95rem;color:#6b5256">Planning your own wedding?</span>'
+                . '<span class="wl-sig-cta">Design your own invitation <span aria-hidden="true">&rarr;</span></span></a>'
+                . '<link rel="stylesheet" href="' . asset('assets/invite.css') . '"><script>setTimeout(function(){document.querySelector(".wl-sig").classList.add("on")},400)</script>'
                 . '</main></body></html>';
             exit;
         }
@@ -57,6 +63,8 @@ $d['brand'] = setting('brand');
 $d['domain'] = setting('site_domain');
 // small "Make yours" line at the very end: free days and preview always; paid invites only if the couple switched it on
 $d['makeYours'] = $family || !empty($inv['trial']) || !empty($inv['show_ref']);
+// free days and family preview carry a proper TheWedLink card and a small bar; paying removes both
+$d['brandBig'] = $family || !empty($inv['trial']);
 
 $title = invite_title($d) . ' are getting married';
 $main = invite_main_event($d);

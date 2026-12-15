@@ -299,7 +299,7 @@ $link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
 <main>
   <section class="grid" aria-label="Summary">
     <a class="tile hero link" href="#d-paid"><span>Paid</span><b><?= $paidN + $bioN ?></b><small><?= rs($rev) ?> revenue</small></a>
-    <a class="tile link" href="#d-trials"><span>Trials</span><b><?= $trialsN ?></b><small>free 3 days started</small></a>
+    <a class="tile link" href="#d-trials"><span>Trials</span><b><?= $trialsN ?></b><small>free <?= TRIAL_DAYS ?> days started</small></a>
     <a class="tile link" href="#d-couples"><span>Customers</span><b><?= $customers ?></b><small>couples started a design</small></a>
     <a class="tile link" href="#d-numbers"><span>Gave a number</span><b><?= $contacts ?></b><small><?= pc($contacts, $customers) ?> of couples</small></a>
   </section>

@@ -55,7 +55,7 @@ site_head($viaP ? partner_first($viaP) . ' sent you ' . partner_off_pct() . '% o
           <a class="x-link" href="/sample" target="_blank" rel="noopener">See a live wedding site</a>
         </div>
         <ul class="x-proof" data-enter>
-          <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Live free for 3 days</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>No card needed</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Opens from WhatsApp</li>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Live free for <?= TRIAL_DAYS ?> days</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>No card needed</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Opens from WhatsApp</li>
         </ul>
         <div class="x-try" data-enter>
           <p class="x-try-label">Try it with your names</p>
@@ -115,7 +115,7 @@ site_head($viaP ? partner_first($viaP) . ' sent you ' . partner_off_pct() . '% o
       <div class="mini-plans" id="mini-plans">
         <a class="mp" href="/designs">
           <span class="mp-name">Free trial</span><b class="mp-price">₹0 <small>free</small></b>
-          <ul><li>Any design, all your functions</li><li>Open to everyone for 3 days</li><li>Then a preview for 10 people</li><li class="no">"Preview" label after 3 days</li></ul>
+          <ul><li>Any design, all your functions</li><li>Open to everyone for <?= TRIAL_DAYS ?> days</li><li>Then a preview for 10 people</li><li class="no">"Preview" label after <?= TRIAL_DAYS ?> days</li></ul>
           <span class="mp-go">Start free</span>
         </a>
         <a class="mp pop" href="/designs" data-start>

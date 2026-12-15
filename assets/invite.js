@@ -940,7 +940,7 @@
       video: lim.video ? videoEmbed(d.video) : '', videoKind: d.video_kind || 'prewedding',
       gifts: lim.gifts ? (d.gifts || []).filter(function (g) { return g && (g.name || '').trim(); }) : [],
       giftsTaken: d.gifts_taken || [], giftNote: (d.gift_note || '').trim(),
-      slug: d.slug || '', makeYours: !!d.makeYours, brand: d.brand || 'TheWedLink', domain: d.domain || w.WL_DOMAIN || 'thewedlink.in'
+      slug: d.slug || '', makeYours: !!d.makeYours, brandBig: !!d.brandBig, brand: d.brand || 'TheWedLink', domain: d.domain || w.WL_DOMAIN || 'thewedlink.in'
     };
   }
 
@@ -983,12 +983,23 @@
 
   // Free plan: an elegant 'Crafted by' seal that is part of the design
   function craftedMark(v, where) {
+    var href = '/?ref=' + encodeURIComponent(v.slug || 'crafted') + '&amp;utm_source=invite&amp;utm_campaign=crafted';
+    if (where === 'end') return sigCard(v.brand, href, v.theme);
     var rings = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="16" r="8.5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="20" cy="16" r="8.5" fill="none" stroke="currentColor" stroke-width="2.4" opacity=".6"/></svg>';
-    return '<a class="wl-crafted wl-crafted-' + where + '" href="/?ref=' + encodeURIComponent(v.slug || 'crafted') + '" target="_blank" rel="noopener">' +
+    return '<a class="wl-crafted wl-crafted-' + where + '" href="' + href + '" target="_blank" rel="noopener">' +
       '<span class="wl-crafted-seal">' + rings + '</span>' +
-      '<span class="wl-crafted-t"><small>Crafted by</small><b>' + esc(v.brand) + '</b><em>' + esc(v.domain) + '</em></span>' +
-      (where === 'end' ? '<span class="wl-crafted-cta">Make your own free wedding website</span>' : '') + '</a>';
+      '<span class="wl-crafted-t"><small>Crafted by</small><b>' + esc(v.brand) + '</b><em>' + esc(v.domain) + '</em></span></a>';
   }
+  // the signature at the end of free and trial invites: three little invitations fan out, the rings draw, the name catches the light
+  function sigCard(brand, href, theme) {
+    var pick = ['kayal', 'mayil', 'rosewood', 'kasavu', 'satin'].filter(function (t) { return t !== theme; }).slice(0, 3);
+    return '<a class="wl-sig" href="' + href + '" target="_blank" rel="noopener">' +
+      '<span class="wl-sig-fan" aria-hidden="true">' + pick.map(function (t) { return '<i><img src="/assets/img/designs/' + t + '.jpg" alt="" loading="lazy"></i>'; }).join('') + '</span>' +
+      '<svg class="wl-sig-rings" viewBox="0 0 64 32" aria-hidden="true"><circle cx="25" cy="16" r="11"/><circle cx="39" cy="16" r="11"/></svg>' +
+      '<small>Crafted by</small><b>' + esc(brand) + '</b>' +
+      '<span class="wl-sig-cta">Design your own invitation <span aria-hidden="true">&rarr;</span></span></a>';
+  }
+  w.WL_SIG = sigCard;
 
   function giftsHtml(v) {
     if (!v.gifts.length) return '';
@@ -1774,7 +1785,7 @@
       '<p class="wl-closing">' + esc(v.closing) + '</p><p class="wl-sign">' + esc(title) + '</p>' +
       (endDate ? '<p class="wl-end-date">' + ('0' + endDate.d).slice(-2) + ' \u00B7 ' + ('0' + (endDate.mo + 1)).slice(-2) + ' \u00B7 ' + endDate.y + '</p>' : '') + divider(v.theme) +
       (shareUrl ? '<p class="wl-share"><a class="wl-btn ghost" href="' + esc(shareUrl) + '" target="_blank" rel="noopener">' + TB('Share this invitation') + '</a></p>' : '') +
-      (v.plan === 'free' ? craftedMark(v, 'end') : (v.lim.badge || (v.makeYours && mode === 'live')) ? '<p class="wl-made"><a class="wl-badge" href="/?ref=' + encodeURIComponent(v.slug || 'badge') + '&amp;utm_source=invite&amp;utm_campaign=make_yours" target="_blank" rel="noopener">Made with ' + esc(v.brand) + ' \u00B7 Make yours</a></p>' : '') + '</footer>';
+      (v.plan === 'free' || (v.brandBig && mode === 'live') ? craftedMark(v, 'end') : (v.lim.badge || (v.makeYours && mode === 'live')) ? '<p class="wl-made"><a class="wl-badge" href="/?ref=' + encodeURIComponent(v.slug || 'badge') + '&amp;utm_source=invite&amp;utm_campaign=make_yours" target="_blank" rel="noopener">Made with ' + esc(v.brand) + ' \u00B7 Make yours</a></p>' : '') + '</footer>';
     html += '</main>';
 
     if (v.music) html += '<button type="button" class="wl-music" aria-label="Play music" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg></button><audio class="wl-audio" src="' + esc(v.music) + '" loop preload="none"></audio>';
@@ -1859,6 +1870,11 @@
 
   function wire(root, v, mode, opts) {
     var el = root.querySelector('.wl');
+    root.querySelectorAll('.wl-sig').forEach(function (g) {
+      if (!w.IntersectionObserver) { g.classList.add('on'); return; }
+      var o = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { g.classList.add('on'); o.disconnect(); } }, { threshold: .35 });
+      o.observe(g);
+    });
     fitMonos(root);
     if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(function () { fitMonos(root); });
     setTimeout(function () { fitMonos(root); }, 1200);

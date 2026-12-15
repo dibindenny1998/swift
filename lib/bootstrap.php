@@ -620,7 +620,7 @@ function apply_payment_inner(array $inv, string $target, int $amountPaise, ?stri
     }
 }
 
-const TRIAL_DAYS = 3;
+const TRIAL_DAYS = 7;
 /** How many different people can open a free family preview link. After that, new visitors see "being updated". */
 const PREVIEW_OPENS = 10;
 /** The couple's own "free days end tomorrow" reminder: [unix time, title, text]. Morning of the day before the end. */
@@ -894,7 +894,7 @@ function site_header(string $active = ''): void
 }
 
 /** The single bottom action bar on phones. */
-function sticky_cta(string $href = '/designs', string $label = 'Create our wedding website', string $note = 'Live free for 3 days · No card needed'): string
+function sticky_cta(string $href = '/designs', string $label = 'Create our wedding website', string $note = 'Live free for 7 days · No card needed'): string
 {
     $cls = $href === '/designs' ? 'btn js-make' : 'btn';
     return '<div class="sticky-cta"><a class="' . $cls . '" href="' . e($href) . '">' . e($label) . '</a><small>' . e($note) . '</small></div>';
