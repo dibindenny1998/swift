@@ -880,6 +880,8 @@ function site_header(string $active = ''): void
         'blog'    => ['/blog', 'Blog'],
         'contact' => ['/legal.php?p=contact', 'Contact'],
     ];
+    // biodata stays reachable from the footer and its own pages, but is out of the main menu (Dec 2026: no one used it)
+    if ($active !== 'biodata') unset($items['biodata']);
     $free = '<span class="free-tag">Free</span>';
     $links = '';
     foreach ($items as $k => [$href, $label]) {
@@ -890,7 +892,7 @@ function site_header(string $active = ''): void
         . '<nav class="menu" id="menu" aria-label="Main">' . $links
         . '<a href="/account"' . ($active === 'account' ? ' aria-current="page"' : '') . ' class="menu-acct">' . (current_user() ? 'My account' : 'Sign in') . '</a>'
         . '<a class="btn small js-make menu-cta" href="/designs">Make our website</a></nav>'
-        . '<a class="bio-quick" href="/biodata">Biodata' . $free . '</a>'
+        . ($active === 'biodata' ? '<a class="bio-quick" href="/biodata">Biodata' . $free . '</a>' : '')
         . '<button type="button" class="menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>'
         . '</div></header>'
         . '<script>(function(){var b=document.getElementById("menu-btn"),m=document.getElementById("menu"),t=document.getElementById("top");'
