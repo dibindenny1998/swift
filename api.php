@@ -61,7 +61,7 @@ function sanitize_data(array $r): array
     if ($v !== '' && !preg_match('#^https://(www\.|m\.|player\.)?(youtube\.com|youtu\.be|vimeo\.com|drive\.google\.com)/#i', $v)) $v = '';
     $d['video'] = $v;
     $d['video_kind'] = in_array($r['video_kind'] ?? '', ['prewedding', 'wishes', 'story'], true) ? $r['video_kind'] : 'prewedding';
-    $d['lang'] = in_array($r['lang'] ?? '', ['en', 'ml', 'both'], true) ? $r['lang'] : 'en';
+    $d['lang'] = preg_match('/^(en|ml|both|(both-)?(ta|te|hi|kn|ml))$/', (string)($r['lang'] ?? '')) ? $r['lang'] : 'en';
     $d['gift_note'] = clip($r['gift_note'] ?? '', 200);
     $d['gifts'] = [];
     $seen = [];

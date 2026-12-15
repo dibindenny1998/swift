@@ -93,7 +93,7 @@
     if (TEXT.indexOf(e.target.name) > -1) { data[e.target.name] = e.target.value; changed(); }
   });
   if (data.video_kind) { var vk = form.querySelector('input[name=video_kind][value="' + data.video_kind + '"]'); if (vk) vk.checked = true; }
-  if (data.lang) { var lg = form.querySelector('input[name=lang][value="' + data.lang + '"]'); if (lg) lg.checked = true; }
+  if (data.lang) { var lg = form.querySelector('input[name=lang][value="' + data.lang + '"]'); if (lg) lg.checked = true; var ls = form.querySelector('select[name=lang]'); if (ls) ls.value = data.lang; }
   form.addEventListener('change', function (e) {
     if (e.target.name === 'video_kind') { data.video_kind = e.target.value; changed('video'); }
     if (e.target.name === 'lang') { data.lang = e.target.value; changed('events'); }
@@ -363,7 +363,7 @@
           });
           var evs = (c.events || []).filter(function (e) { return e.date || e.venue; });
           if (evs.length) { data.events = evs; drawEvents(); evWrap.dispatchEvent(new Event('input')); }
-          if (c.lang && c.lang !== 'en') { data.lang = c.lang; var lg = form.querySelector('input[name=lang][value="' + c.lang + '"]'); if (lg) lg.checked = true; }
+          if (c.lang && c.lang !== 'en') { data.lang = c.lang; var lg = form.querySelector('input[name=lang][value="' + c.lang + '"]'); if (lg) lg.checked = true; var ls = form.querySelector('select[name=lang]'); if (ls) ls.value = c.lang; }
           var more = form.querySelector('details.more-opt'); if (more && (c.p1_family || c.p2_family || c.intro || c.line)) more.open = true;
           changed('hero'); changed('events');
           var bits = [];
