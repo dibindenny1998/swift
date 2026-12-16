@@ -1092,13 +1092,13 @@
   }
   // Kasavu: the lamp opening. A dark room, a brass nilavilakku; the wicks catch one by one, warm light fills the room,
   // the kasavu drapes part and the invitation appears. Painted art lives in /assets/img/kv/ (room, lamp, drape, garland).
-  var KV_READY = false; // switch on once the painted art is in place; ?lamp=new previews it before that
+  var KV_READY = true; // the painted art is in place (room, lamp, drape, garland)
   function kvOn() { return KV_READY || /[?&]lamp=new\b/.test(w.location.search); }
   function kvImg(n, cls) { return '<img class="' + cls + '" src="/assets/img/kv/' + n + '.webp?v=1" alt="" aria-hidden="true" decoding="async">'; }
   function kvCover(v, first) {
     var r = rng(11), dust = '', flames = '', i;
     // wick positions on the lamp's top dish, as % of the lamp box (tuned to the painted lamp)
-    var WICKS = [[24, 17], [37, 13.5], [50, 12], [63, 13.5], [76, 17]];
+    var WICKS = [[14.4, 22.4], [35.8, 21.8], [50, 23.2], [64.2, 21.8], [85.6, 22.2]];
     for (i = 0; i < WICKS.length; i++) flames += '<i class="kv-f" style="--x:' + WICKS[i][0] + ';--y:' + WICKS[i][1] + ';--d:' + [2, 1, 0, 1, 2][i] + '"></i>';
     for (i = 0; i < 16; i++) dust += '<i style="left:' + f1(8 + r() * 84) + '%;--t:' + f1(r() * 1.6) + 's;--u:' + f1(2.6 + r() * 2.4) + 's;--s:' + f1(.5 + r()) + '"></i>';
     return '<div class="wl-cover kv" role="dialog" aria-label="Invitation" data-act="1900" data-out="1700">' +
