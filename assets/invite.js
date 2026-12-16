@@ -1103,11 +1103,9 @@
     for (i = 0; i < 16; i++) dust += '<i style="left:' + f1(8 + r() * 84) + '%;--t:' + f1(r() * 1.6) + 's;--u:' + f1(2.6 + r() * 2.4) + 's;--s:' + f1(.5 + r()) + '"></i>';
     return '<div class="wl-cover kv" role="dialog" aria-label="Invitation" data-act="1900" data-out="1700">' +
       kvImg('room', 'kv-room') + '<div class="kv-shade"></div><div class="kv-bloom"></div>' +
-      kvImg('drape', 'kv-drape l') + kvImg('drape', 'kv-drape r') + kvImg('garland', 'kv-garland') +
       '<div class="kv-text"><p class="kv-k">' + TB('The wedding of') + '</p><p class="kv-n">' + esc(v.p1) + ' <i>&amp;</i> ' + esc(v.p2) + '</p>' +
-        (first && first.date ? '<p class="kv-d">' + esc(longDate(first.date)) + '</p>' : '') + '</div>' +
+        (first && first.date ? '<p class="kv-d">' + esc(longDate(first.date)) + '</p>' : '') + '<span class="kv-rule" aria-hidden="true"></span></div>' +
       '<div class="kv-lamp"><b class="kv-halo"></b>' + kvImg('lamp', 'kv-lamp-img') + flames + '</div>' +
-      '<div class="kv-dust" aria-hidden="true">' + dust + '</div>' +
       '<button type="button" class="wl-open kv-btn">Light the lamp</button></div>';
   }
   function kyCover(v, first) {

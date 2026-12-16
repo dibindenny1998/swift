@@ -2370,3 +2370,18 @@ img.ky-corner.l { left: 0; } img.ky-corner.r { right: 0; transform: scaleX(-1); 
 @media (prefers-reduced-motion: reduce) { .wl-vart.wl-rv .wl-va-img, .wl-vart.wl-in .wl-va-img { animation: none; -webkit-mask-image: none; mask-image: none; filter: none; opacity: 1; } }
 .wl[data-theme=kumkum] .wl-va figcaption { color: #F3E3C3; }
 .wl[data-theme=kumkum] .wl-va-k { color: #D9B36A; }
+/* quieter, more premium: just the room, the lamp and the names */
+.kv-shade { background: radial-gradient(70% 50% at 50% 66%, rgba(12,6,4,.35), rgba(6,3,1,.9) 78%); }
+.kv-text { top: 13%; }
+.kv-k { font-size: .66rem; letter-spacing: .42em; color: rgba(230,201,140,.8); }
+.kv-n { margin: 16px 0 10px; font-size: 2.35rem; font-weight: 400; }
+.kv-d { font-size: .95rem; letter-spacing: .08em; color: rgba(235,214,174,.85); }
+.kv-rule { display: block; width: 46px; height: 1px; margin: 18px auto 0; background: linear-gradient(90deg, transparent, #D7AE5C, transparent); }
+.kv-lamp { bottom: 15%; height: 40%; }
+.kv-bloom { background: radial-gradient(38% 30% at 50% 50%, rgba(255,190,100,.34), rgba(255,150,50,.1) 50%, rgba(255,120,30,0) 72%); }
+.kv-halo { left: -30%; right: -30%; background: radial-gradient(closest-side, rgba(255,214,140,.55), rgba(255,170,70,.18) 50%, rgba(255,150,40,0)); }
+.kv.open .kv-lamp { transform: translateX(-50%) scale(1.06); }
+.kv-btn { padding: 10px 6px 8px; border: 0; border-bottom: 1px solid rgba(215,174,92,.55); border-radius: 0; background: none; box-shadow: none; animation: kvIn 1.2s .8s ease both;
+  font: 400 .72rem 'Jost', sans-serif; letter-spacing: .34em; color: rgba(246,227,190,.9); bottom: calc(6% + env(safe-area-inset-bottom, 0px)); }
+@keyframes kvIn { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.kv.act .kv-btn, .kv.open .kv-btn { animation: none; opacity: 0; pointer-events: none; }
