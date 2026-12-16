@@ -18,19 +18,25 @@ function venue_watercolour(string $src): ?string
         if ($w < 200 || $h < 200) return null;
         $Q = Imagick::getQuantum();
 
+        $orig = clone $im;
         // 1. flatten detail into soft washes of colour
-        if (method_exists($im, 'kuwaharaImage')) $im->kuwaharaImage(3, 1.2);
-        else { $im->statisticImage(Imagick::STATISTIC_MEDIAN, 5, 5); $im->blurImage(0, .6); }
+        // (median, not kuwahara: kuwahara leaves hard blotches on ImageMagick 7)
+        $im->statisticImage(Imagick::STATISTIC_MEDIAN, 5, 5);
+        $im->blurImage(0, .6);
         $im->modulateImage(104, 88, 100);
         $im->sigmoidalContrastImage(true, 2.5, $Q * .5);
 
         // 2. pencil lines from the edges of the photo
-        $ed = clone $im;
+        // from the photo itself, softened, so only the main shapes get a line (not every blob of the wash)
+        $ed = $orig;
         $ed->transformImageColorspace(Imagick::COLORSPACE_GRAY);
-        $ed->blurImage(0, 1.2);
+        $ed->blurImage(0, 2);
         $ed->edgeImage(1);
         $ed->negateImage(false);
-        $ed->levelImage($Q * .75, 1.0, $Q);
+        $ed->levelImage($Q * .7, 1.0, $Q);
+        // faint: a line is at most a light pencil stroke, never a black outline
+        $ed->evaluateImage(Imagick::EVALUATE_MULTIPLY, .3);
+        $ed->evaluateImage(Imagick::EVALUATE_ADD, $Q * .7);
         $ed->transformImageColorspace(Imagick::COLORSPACE_SRGB);
         $im->compositeImage($ed, Imagick::COMPOSITE_MULTIPLY, 0, 0);
         $ed->clear();

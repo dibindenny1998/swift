@@ -13,9 +13,11 @@ $d = [
     'message' => 'With the blessings of our elders, we warmly invite you and your family to share our joy.',
     'events' => [
         ['name' => 'Sangeet', 'date' => date('Y-m-d', strtotime('+70 days')), 'time' => '19:00', 'venue' => 'Palace Grounds', 'address' => 'Jayamahal, Bengaluru'],
-        ['name' => 'Wedding', 'date' => date('Y-m-d', strtotime('+72 days')), 'time' => '10:30', 'venue' => 'Sree Krishna Temple', 'address' => 'Guruvayur, Kerala'],
+        ['name' => 'Wedding', 'date' => date('Y-m-d', strtotime('+72 days')), 'time' => '10:30', 'venue' => 'The Lakeside Lawns', 'address' => 'Kumarakom, Kerala'],
         ['name' => 'Reception', 'date' => date('Y-m-d', strtotime('+75 days')), 'time' => '18:30', 'venue' => 'The Grand Ballroom', 'address' => 'MG Road, Bengaluru'],
     ],
+    // the free venue painting, made by our own painter from a photo of the mandap
+    'venue_art' => asset('assets/img/sample-venue.jpg'),
     'photos' => $photos, 'video' => setting('demo_video'), 'video_kind' => 'prewedding',
     'gifts' => [['id' => 'g1aaaaaa', 'name' => 'Dinner set'], ['id' => 'g2bbbbbb', 'name' => 'Air fryer'], ['id' => 'g3cccccc', 'name' => 'Silver pooja set']],
     'contact_name' => 'Rajan Menon', 'contact_phone' => '',
