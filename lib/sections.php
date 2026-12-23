@@ -94,9 +94,9 @@ function preview_modal(): void
     echo '<div class="pv-modal" id="pv-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pv-title"><div class="pv-box">'
         . '<div class="pv-head"><div><small id="pv-tier"></small><h3 id="pv-title">Preview</h3></div><button type="button" class="pv-x" id="pv-x" aria-label="Close preview">&times;</button></div>'
         . '<div class="phone pv-phone"><iframe id="pv-frame" title="Design preview"></iframe></div>'
+        . '<div class="pv-acts"><a class="btn" id="pv-use" href="/create">Create my invite</a>'
+        . '<a class="btn alt pv-full" id="pv-full" href="/designs" target="_blank" rel="noopener" aria-label="Open this design full screen in a new tab">Full screen <svg viewBox="0 0 20 20" aria-hidden="true" width="14" height="14"><path d="M11 3h6v6M17 3l-8 8M8 5H4v11h11v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>'
         . '<p class="pv-note">Sample names and photos. Scroll inside the phone to see the whole invite.</p>'
-        . '<a class="btn alt pv-full" id="pv-full" href="/designs" target="_blank" rel="noopener">Open full screen <svg viewBox="0 0 20 20" aria-hidden="true" width="14" height="14"><path d="M11 3h6v6M17 3l-8 8M8 5H4v11h11v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>'
-        . '<a class="btn" id="pv-use" href="/create">Make this with your names</a>'
         . wa_help('Hi! I have a question about a design on ' . setting('brand') . '.', 'Questions about this design? Ask on WhatsApp', 'pv-wa') . '</div></div>'
         . '<script>window.WL_PREVIEW = ' . json_for_script($cfg) . ';</script>'
         . (empty($GLOBALS['wl_samples_js']) ? '<script src="' . asset('assets/samples.js') . '"></script>' : '') . '<script src="' . asset('assets/preview.js') . '"></script>';
