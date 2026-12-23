@@ -335,6 +335,9 @@
     else paint(pvm, secs[cur]);
   });
   document.getElementById('close-sheet').addEventListener('click', function () { sheet.hidden = true; });
+  // full screen: a new tab shows the invite as guests will see it; it reads the current details from this page
+  window.wlFullPayload = payload;
+  document.querySelectorAll('.js-full').forEach(function (b) { b.addEventListener('click', function () { window.open('/frame.php?own=1', '_blank'); }); });
 
   // ---------- steps ----------
   var cur = 0;

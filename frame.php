@@ -30,6 +30,17 @@ $soloCfg = $solo ? ['theme' => $solo, 'tier' => THEMES[$solo]['tier'], 'name' =>
   };
   try { parent.postMessage({ wlFrameReady: true }, location.origin); } catch (e) {}
 </script>
+<?php if (isset($_GET['own'])): ?>
+<script>
+(function () {
+  // opened from the builder's Full screen button: show the couple's own invite as guests will see it
+  var d = null;
+  try { d = window.opener && window.opener.wlFullPayload && window.opener.wlFullPayload(); } catch (e) {}
+  if (d) { window.wlRender(d, { mode: 'demo', cover: true }); document.title = (d.p1 || '') + ' & ' + (d.p2 || '') + ' · preview'; }
+  else document.getElementById('invite').innerHTML = '<div style="min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px;font:16px/1.5 system-ui,sans-serif;color:#4A3B33"><div><p>This preview opens from the builder.</p><p><a href="/create" style="color:#8E2E4A">Back to your invite</a></p></div></div>';
+})();
+</script>
+<?php endif; ?>
 <?php if ($solo): ?>
 <a class="solo-cta" href="/create?t=<?= e($solo) ?>">Make this with your names</a>
 <style>.solo-cta{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9000;background:rgba(43,30,24,.88);color:#FFF8EE;font:500 14px/1 system-ui,sans-serif;letter-spacing:.02em;padding:14px 22px;border-radius:999px;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.18);white-space:nowrap;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .6s ease}.solo-cta.on{opacity:1;pointer-events:auto}</style>

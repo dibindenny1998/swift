@@ -1321,3 +1321,9 @@ body.qs-done .panel[data-step="1"] .row2.qs-p { display: none; }
 .venue-ai ol { margin: 6px 0 8px 18px; padding: 0; }
 .venue-ai textarea { width: 100%; font-size: .85rem; line-height: 1.45; }
 .venue-ai-b { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+/* builder: open the live preview full screen in a new tab */
+.js-full { display: inline-flex; align-items: center; gap: 6px; }
+body.qs-on .qs-pv { flex-direction: column; align-items: center; }
+.qs-pv .qs-full { margin: 12px auto 0; display: inline-flex; width: max-content; height: auto; align-self: center; flex: none; }
+.sheet-acts { display: inline-flex; gap: 8px; }

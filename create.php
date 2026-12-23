@@ -59,7 +59,7 @@ site_head(($editing ? 'Edit your invite' : 'Make your wedding website free') . '
         <h1>Your wedding website in 30 seconds</h1>
         <p class="lead">Type your names and pick a design. Watch it change as you go.</p>
       </div>
-      <div class="qs-pv" aria-label="Live preview"><div class="phone"><iframe id="pv-q" title="Live preview" data-src="/frame.php" style="background:#fff url(<?= asset('assets/img/designs/' . $init['theme'] . '.jpg') ?>) center top/cover no-repeat"></iframe></div></div>
+      <div class="qs-pv" aria-label="Live preview"><div class="phone"><iframe id="pv-q" title="Live preview" data-src="/frame.php" style="background:#fff url(<?= asset('assets/img/designs/' . $init['theme'] . '.jpg') ?>) center top/cover no-repeat"></iframe></div><button type="button" class="btn alt small js-full qs-full">Full screen <svg viewBox="0 0 20 20" aria-hidden="true" width="14" height="14"><path d="M11 3h6v6M17 3l-8 8M8 5H4v11h11v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       <p class="qs-swipe">Pick a design (swipe for more)</p>
       <?php endif; ?>
       <h1 class="qs-old">Pick a design</h1>
@@ -226,11 +226,12 @@ site_head(($editing ? 'Edit your invite' : 'Make your wedding website free') . '
 
   <aside class="stage" aria-label="Live preview">
     <div class="phone"><iframe id="pv" src="/frame.php" title="Live preview"></iframe></div>
+    <button type="button" class="btn alt small js-full">Full screen <svg viewBox="0 0 20 20" aria-hidden="true" width="14" height="14"><path d="M11 3h6v6M17 3l-8 8M8 5H4v11h11v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </aside>
 </main>
 
 <button type="button" class="btn prev-fab" id="open-sheet">Preview</button>
-<div class="sheet" id="sheet" hidden><div class="sheet-in"><div class="sheet-bar"><b>Preview</b><button type="button" class="btn small alt" id="close-sheet">Close</button></div><iframe id="pv-m" title="Live preview"></iframe></div></div>
+<div class="sheet" id="sheet" hidden><div class="sheet-in"><div class="sheet-bar"><b>Preview</b><span class="sheet-acts"><button type="button" class="btn alt small js-full">Full screen <svg viewBox="0 0 20 20" aria-hidden="true" width="14" height="14"><path d="M11 3h6v6M17 3l-8 8M8 5H4v11h11v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="btn small alt" id="close-sheet">Close</button></span></div><iframe id="pv-m" title="Live preview"></iframe></div></div>
 
 <script>window.WL_CFG = <?= json_for_script($cfg) ?>;</script>
 <script src="<?= asset('assets/create.js') ?>"></script>
