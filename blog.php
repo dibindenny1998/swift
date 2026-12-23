@@ -14,7 +14,7 @@ if ($post) {
         'author' => ['@type' => 'Organization', 'name' => $brand], 'publisher' => ['@type' => 'Organization', 'name' => $brand], 'image' => base_url() . (blog_cover($slug) ?: '/assets/og/home-v2.jpg')];
     site_head($post['title'] . ' | ' . $brand, $post['desc'], blog_cover($slug) ?: '/assets/og/home-v2.jpg', '', ['path' => $path, 'jsonld' => [$ld, ld_breadcrumb([['Home', '/'], ['Blog', '/blog'], [$post['short'], $path]])]]);
 } else {
-    site_head('Wedding Invitation Ideas, Wording and Tips | ' . $brand . ' Blog', 'Wedding invitation wording for Hindu, Christian, Muslim and Kerala weddings, WhatsApp invitation tips and planning guides.', '/assets/og/home-v2.jpg', '',
+    site_head('Wedding Website and Invitation Guides, Wording and Tips | ' . $brand . ' Blog', 'Wedding invitation wording for Hindu, Christian, Muslim and Kerala weddings, WhatsApp invitation tips and planning guides.', '/assets/og/home-v2.jpg', '',
         ['path' => '/blog', 'jsonld' => [ld_breadcrumb([['Home', '/'], ['Blog', '/blog']])]]);
 }
 ?>
@@ -42,7 +42,7 @@ if ($post) {
 <?php elseif ($slug !== ''): ?>
   <div class="page-head"><h1>That article was not found</h1><p><a href="/blog">See all guides</a></p></div>
 <?php else: ?>
-  <div class="page-head"><h1>Wedding invitation guides</h1><p>Wording samples, WhatsApp tips and honest advice for Indian weddings.</p></div>
+  <div class="page-head"><h1>Wedding website and invitation guides</h1><p>How to make and share your wedding website, wording samples, WhatsApp tips and honest advice for Indian weddings.</p></div>
   <div class="post-list" style="margin:26px 0 70px">
     <?php foreach ($posts as $k => $p): $c = blog_cover($k); ?>
       <a class="post-card" href="/blog/<?= $k ?>"><?php if ($c): ?><img src="<?= $c ?>" alt="" width="600" height="338" loading="lazy"><?php endif; ?><em class="post-cat"><?= e($p['cat']) ?></em><b><?= e($p['title']) ?></b><span><?= e($p['desc']) ?></span><small><?= (int)$p['read'] ?> min read</small></a>

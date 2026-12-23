@@ -191,6 +191,7 @@ HTML,
 
 require __DIR__ . '/blog2.php';
 require __DIR__ . '/blog3.php';
+require __DIR__ . '/blog4.php';
 
 /* Publishing schedule: two guides a week, Tuesdays and Fridays (IST). A guide stays hidden, even from Google, until its day. */
 const BLOG_SCHEDULE = [
@@ -204,12 +205,14 @@ const BLOG_SCHEDULE = [
     'christian-marriage-biodata-format' => '2026-12-18', 'haldi-mehndi-sangeet-invitation-wording' => '2026-12-22',
     'wedding-website-vs-printed-cards-cost' => '2026-12-25', 'how-to-make-wedding-website-free' => '2026-12-29',
     'rsvp-for-indian-wedding' => '2027-01-01', 'marriage-biodata-tips' => '2027-01-05',
+    'wedding-website-india' => '2026-12-23', 'what-to-put-on-wedding-website' => '2026-12-23',
+    'wedding-website-wording' => '2027-01-08', 'how-to-share-wedding-website' => '2027-01-12', 'wedding-website-multi-day-indian-wedding' => '2027-01-15',
 ];
 /** Every guide with its publish date, newest first. $all includes ones not yet published (for admin). */
 function blog_posts(bool $all = false): array
 {
     $out = [];
-    foreach (BLOG_POSTS_1 + BLOG_POSTS_2 + BLOG_POSTS_3 as $k => $p) {
+    foreach (BLOG_POSTS_1 + BLOG_POSTS_2 + BLOG_POSTS_3 + BLOG_POSTS_4 as $k => $p) {
         $p['date'] = BLOG_SCHEDULE[$k] ?? ($p['date'] ?? '2099-01-01');
         $p['live'] = $p['date'] <= date('Y-m-d');
         $p['cat'] = $p['cat'] ?? 'Wording';

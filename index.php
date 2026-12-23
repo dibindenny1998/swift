@@ -32,9 +32,9 @@ $customFrom = trim(setting('custom_from'));
 // a partner's link (/r/code) gets its own preview: who sent it and the discount waiting
 $viaP = isset($_GET['via']) && is_string($_GET['via']) && preg_match('/^[A-Za-z0-9]{3,20}$/', $_GET['via']) ? partner_find('code', $_GET['via']) : null;
 $viaP = partner_active($viaP) ? $viaP : null;
-site_head($viaP ? partner_first($viaP) . ' sent you ' . partner_off_pct() . '% off your wedding website 🎁 | ' . $brand : 'Create Your Wedding Website: One Link for Every Guest | ' . $brand,
+site_head($viaP ? partner_first($viaP) . ' sent you ' . partner_off_pct() . '% off your wedding website 🎁 | ' . $brand : 'Wedding Website and Digital Invitation in 5 Minutes | ' . $brand,
     $viaP ? 'Make your wedding invitation a beautiful website in 5 minutes: photos, venue maps, RSVP and countdown, shared as one link on WhatsApp. Your ' . partner_off_pct() . '% off is applied automatically.'
-          : "Create your own wedding website in 5 minutes. Pick a design, add your details and share one link with every guest on WhatsApp. Free to start.",
+          : 'Make your wedding website in 5 minutes: every function with Google Maps, RSVP, countdown and photos, in one link for WhatsApp. Free for ' . TRIAL_DAYS . ' days, then ₹' . price('premium') . ' once.',
     $viaP ? '/assets/og/invite-gift.jpg' : '/assets/og/home-v2.jpg', '', ['path' => '/', 'jsonld' => [ld_org(), ld_website(), ld_faq(site_faq()),
         ld_app($brand . ' wedding website maker', 'Make a free wedding invitation website to share on WhatsApp, with events, maps, countdown, RSVP, gift list and photos.', '/',
             ['Free wedding website', 'Wedding invitation for WhatsApp', 'Google Maps directions for every event', 'Countdown', 'RSVP and guest list', 'Gift list', 'Photo gallery and music', 'Hindu, Christian, Muslim, Sikh and Kerala designs'],
@@ -48,7 +48,7 @@ site_head($viaP ? partner_first($viaP) . ' sent you ' . partner_off_pct() . '% o
   <section class="x-hero">
     <div class="wrap x-hero-grid">
       <div class="x-hero-copy">
-        <h1 class="x-h1" data-enter>Create your own <em>digital wedding invitation</em></h1>
+        <h1 class="x-h1" data-enter>Your <em>wedding website</em> and invitation, in one link</h1>
         <p class="x-lede" data-enter>A beautiful wedding website your guests open from one link on WhatsApp: every function from Haldi to Reception, venue maps, photos and RSVP. For family in the city, back home and abroad.</p>
         <div class="x-cta" data-enter>
           <a class="x-btn js-make" href="/designs">Create our wedding website <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
