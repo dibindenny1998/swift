@@ -20,6 +20,7 @@
     seal: 'family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400',
     ink: 'family=Mrs+Saint+Delafield&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Cormorant+SC:wght@400;500',
     kayal: 'family=Parisienne&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500',
+    memoir: 'family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500',
     kolam: 'family=Cinzel:wght@400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500',
     kumkum: 'family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500',
     satin: 'family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500',
@@ -349,7 +350,7 @@
     reel: '<rect x="-7" y="-5" width="14" height="10" rx="1.5" fill="none" stroke-width="1.2"/><path d="M-2,-2.6 L3,0 L-2,2.6Z"/>'
   };
   function divider(theme) {
-    var c = theme === 'kolam' ? '#B8862F' : theme === 'reel' ? '#D9B76A' : theme === 'mono' ? '#1A1A1A' : theme === 'marigold' ? '#E0700A' : theme === 'mullappoo' ? '#5D8B69' : theme === 'thamara' ? '#B5546B' : theme === 'classic' ? '#2B2B2B' : theme === 'terra' ? '#B5583A' : theme === 'olive' ? '#6B7A45' : theme === 'indigo' ? '#2E3F8F' : theme === 'blush' ? '#C27A86' : theme === 'lavender' ? '#8C78B4' : theme === 'mehndi' ? '#C9A24A' : theme === 'bloom' ? '#C27A86' : theme === 'sage' ? '#6B7A55' : theme === 'seal' ? '#A88A5E' : theme === 'rosewood' ? '#7A1F2E' : theme === 'kayal' ? '#2F5D9A' : theme === 'satin' ? '#B07A82' : theme === 'kumkum' ? '#B8913F' : theme === 'ink' ? '#5A2E2A' : theme === 'toile' ? '#2F4A7A' : foil(theme);
+    var c = theme === 'kolam' ? '#B8862F' : theme === 'memoir' ? '#B08A5A' : theme === 'reel' ? '#D9B76A' : theme === 'mono' ? '#1A1A1A' : theme === 'marigold' ? '#E0700A' : theme === 'mullappoo' ? '#5D8B69' : theme === 'thamara' ? '#B5546B' : theme === 'classic' ? '#2B2B2B' : theme === 'terra' ? '#B5583A' : theme === 'olive' ? '#6B7A45' : theme === 'indigo' ? '#2E3F8F' : theme === 'blush' ? '#C27A86' : theme === 'lavender' ? '#8C78B4' : theme === 'mehndi' ? '#C9A24A' : theme === 'bloom' ? '#C27A86' : theme === 'sage' ? '#6B7A55' : theme === 'seal' ? '#A88A5E' : theme === 'rosewood' ? '#7A1F2E' : theme === 'kayal' ? '#2F5D9A' : theme === 'satin' ? '#B07A82' : theme === 'kumkum' ? '#B8913F' : theme === 'ink' ? '#5A2E2A' : theme === 'toile' ? '#2F4A7A' : foil(theme);
     return '<svg class="wl-div" viewBox="0 0 200 20" aria-hidden="true"><rect x="10" y="9.5" width="72" height="1" fill="' + c + '"/><rect x="118" y="9.5" width="72" height="1" fill="' + c + '"/>' +
       '<g fill="' + c + '" stroke="' + c + '" stroke-width="0" transform="translate(100,10)">' + (MOTIF[theme] ? '<g stroke-linecap="round">' + MOTIF[theme] + '</g><circle cx="-14" r="1.4"/><circle cx="14" r="1.4"/>' : '<path d="M0,-8 L4,0 L0,8 L-4,0Z"/><circle cx="-11" r="2"/><circle cx="11" r="2"/><circle cx="-18" r="1.2"/><circle cx="18" r="1.2"/>') + '</g></svg>';
   }
@@ -363,7 +364,7 @@
     '<radialGradient id="wlLampIn"><stop offset="0" stop-color="#FFF4C4"/><stop offset=".7" stop-color="#FFC75A"/><stop offset="1" stop-color="#E08A1E"/></radialGradient>' +
     '</defs></svg>';
 
-  var LIGHT = { terra: 1, olive: 1, indigo: 1, mono: 1, lavender: 1, mughal: 1, bloom: 1, lumiere: 1, journal: 1, vogue: 1, sage: 1, seal: 1, rosewood: 1, kayal: 1, satin: 1, kumkum: 1, kolam: 1, ink: 1, toile: 1, classic: 1, blush: 1, kasavu: 1, champagne: 1, chapel: 1, jaipur: 1, gulmohar: 1, grace: 1, mullappoo: 1, thamara: 1, marigold: 1 };
+  var LIGHT = { terra: 1, olive: 1, indigo: 1, mono: 1, lavender: 1, mughal: 1, bloom: 1, lumiere: 1, journal: 1, vogue: 1, sage: 1, seal: 1, rosewood: 1, kayal: 1, satin: 1, kumkum: 1, kolam: 1, memoir: 1, ink: 1, toile: 1, classic: 1, blush: 1, kasavu: 1, champagne: 1, chapel: 1, jaipur: 1, gulmohar: 1, grace: 1, mullappoo: 1, thamara: 1, marigold: 1 };
   function foil(theme) { return theme === 'grace' ? 'url(#wlSilver)' : (LIGHT[theme] ? 'url(#wlFoilD)' : 'url(#wlFoil)'); }
 
   function bokeh(seed, n, w, h) {
@@ -570,7 +571,7 @@
 
   /* ---------- premium art: sage, seal, ink, toile ---------- */
   var TIMELINE = { sage: 1, ink: 1, toile: 1, journal: 1, rosewood: 1 };
-  var PHOTO_LED = { lumiere: 1, journal: 1, vogue: 1, bloom: 1 };
+  var PHOTO_LED = { memoir: 1, lumiere: 1, journal: 1, vogue: 1, bloom: 1 };
   // Each design opens differently: the shape of the cover photo and how the names sit with it
   var COVER = { terra: 'arch', noor: 'arch', qamar: 'arch', mughal: 'arch', jaipur: 'arch', chapel: 'arch',
     olive: 'circle', kasavu: 'circle', mullappoo: 'circle', thamara: 'circle', nilavu: 'circle', gopuram: 'circle',
@@ -585,7 +586,7 @@
     toile: 'butterflies', velvet: 'dust', gopuram: 'marigolds', mayil: 'feathers', qamar: 'lanterns', chapel: 'light', jaipur: 'kites', mono: 'grain',
     champagne: 'bubbles', nilavu: 'fireflies',
     kasavu: 'dust', noor: 'stars', sindoor: 'petals', kesar: 'sparkle', grace: 'light', marigold: 'marigolds', mullappoo: 'blossom', thamara: 'petals',
-    lavender: 'petals', mehndi: 'leaves', gulmohar: 'petals', reel: 'dust', rosewood: 'petals', kayal: 'blossom', satin: 'petals', kumkum: 'petals', kolam: 'dust' };
+    lavender: 'petals', mehndi: 'leaves', gulmohar: 'petals', reel: 'dust', rosewood: 'petals', kayal: 'blossom', satin: 'petals', kumkum: 'petals', kolam: 'dust', memoir: 'petals' };
   function particles(kind) {
     if (!kind) return '';
     var r = rng(kind.length * 97), o = '<div class="wl-fx wl-fx-' + kind + '" aria-hidden="true">';
@@ -823,6 +824,7 @@
     satin: ['drapes'],
     kumkum: ['wax'],
     kolam: ['doors'],
+    memoir: ['bloom'],
     ink: ['letter', 'A letter for you', 'Unfold the letter'],
     toile: ['sketch', 'Drawn by hand, for you', 'Open'],
     velvet: ['curtain', 'Tonight, a love story', 'Raise the curtain'],
@@ -910,7 +912,7 @@
     return '<svg class="wl-crest" viewBox="0 0 260 260" aria-hidden="true">' + leaves + top + date + '</svg>';
   }
   function opener(v, title, first) {
-    if (v.theme === 'seal' || v.theme === 'rosewood' || v.theme === 'kayal' || v.theme === 'satin' || v.theme === 'kumkum' || v.theme === 'kolam') return '';
+    if (v.theme === 'seal' || v.theme === 'rosewood' || v.theme === 'kayal' || v.theme === 'satin' || v.theme === 'kumkum' || v.theme === 'kolam' || v.theme === 'memoir') return '';
     var o = OPENER[v.theme] || OPENER.classic, kind = o[0];
     var date = first && first.date ? '<p class="wl-cover-d">' + esc(longDate(first.date)) + '</p>' : '';
     var mono = '<div class="wl-mono wl-crested">' + crest(first) + '<span>' + esc(initial(v.p1)) + '</span><i>&amp;</i><span>' + esc(initial(v.p2)) + '</span></div>';
@@ -1609,6 +1611,83 @@
     return h;
   }
 
+  /* ---------- Memoir: a black-and-white photograph blooms into colour, then the page reads like a keepsake ---------- */
+  function mmVine() {
+    // a slim branch with leaves on both sides and a small heart in the middle, drawn as it comes into view
+    var lv = '', xs = [18, 34, 50, 66, 82, 138, 154, 170, 186, 202];
+    xs.forEach(function (x, i) { var up = i % 2 ? -1 : 1, r = up * (x < 110 ? -28 : 28); lv += '<path d="M' + x + ',12 c3,' + (-7 * up) + ' 9,' + (-8 * up) + ' 12,' + (-6 * up) + ' c-2,' + (4 * up) + ' -7,' + (7 * up) + ' -12,' + (6 * up) + 'Z" transform="rotate(' + r + ' ' + x + ' 12)"/>'; });
+    return '<svg class="mm-vine" viewBox="0 0 220 24" aria-hidden="true"><path class="mm-vine-s" d="M4,13 C40,9 70,15 98,12 M122,12 C150,15 180,9 216,13" fill="none" stroke="currentColor" stroke-width=".9"/>' +
+      '<g class="mm-vine-l" fill="currentColor" opacity=".55">' + lv + '</g><path class="mm-vine-h" d="M110,17 C104,12 102,9 105,7 C107,5.6 109.2,6.6 110,8.4 C110.8,6.6 113,5.6 115,7 C118,9 116,12 110,17Z" fill="none" stroke="currentColor" stroke-width="1"/></svg>';
+  }
+  function mmHead(title, kick, sub) { return (kick ? '<p class="mm-k">' + TB(kick) + '</p>' : '') + '<h2>' + TH(title) + '</h2>' + (sub ? '<p class="mm-sub">' + TB(sub) + '</p>' : '') + mmVine(); }
+  function mmCover(v, first, photo) {
+    var dp = first && first.date ? parts(first.date) : null;
+    return '<div class="wl-cover mm" role="dialog" aria-label="Invitation" data-act="1500" data-out="1000">' +
+      '<div class="mm-c-ph' + (photo ? '' : ' none') + '">' + (photo ? '<img src="' + esc(photo) + '" alt="" decoding="async">' : '') + '</div>' +
+      '<div class="mm-c-txt"><p class="mm-k">' + TB('You are invited') + '</p><p class="mm-c-n">' + esc(v.p1) + ' <i>&amp;</i> ' + esc(v.p2) + '</p>' +
+      (dp ? '<p class="mm-c-d">' + esc(longDate(first.date)) + '</p>' : '') +
+      '<button type="button" class="wl-open mm-c-btn">' + TB('Open invitation') + '</button></div></div>';
+  }
+  function mmPage(v, mode, photos, first, title) {
+    var h = '', hero = photos[0] || v.bg || '', dp = first && first.date ? parts(first.date) : null;
+    // 1. the photograph, black and white, warming into colour; the names over soft ivory at the top
+    h += '<header class="wl-hero mm-hero' + (hero ? '' : ' none') + '" data-sec="hero">' + (hero ? '<img class="mm-hero-img" src="' + esc(hero) + '" alt="' + esc(title) + '" data-sec="photos">' : '') + particles('petals') +
+      '<div class="mm-hero-in"><p class="mm-k">' + esc(v.intro) + '</p><h1 class="wl-names"><span>' + esc(v.p1) + '</span><span class="wl-amp">&amp;</span><span>' + esc(v.p2) + '</span></h1>' +
+      '<p class="mm-line">' + esc(v.line) + '</p>' + (dp ? '<p class="mm-date"><i></i>' + esc(longDate(first.date)) + '<i></i></p>' : '') +
+      (mode === 'editor' && !photos.length ? '<span class="wl-pl-add">' + (hero ? 'Sample photo. Add yours in the Photos step' : 'Add your photo in the Photos step') + '</span>' : '') +
+      '</div><span class="mm-scroll" aria-hidden="true">' + TB('Scroll gently') + '<i></i></span></header>';
+    // 2. the invitation and every celebration, each on its own card
+    if (v.events.length) {
+      h += '<section class="wl-sec mm-evs" data-sec="events">' + mmHead('Join us as we celebrate', 'You are invited', v.message ? '' : 'Your presence would make our day complete. Here is where and when we hope to see you.') +
+        (v.message ? '<p class="mm-sub">' + nl2br(v.message) + '</p>' : '');
+      v.events.forEach(function (ev) {
+        var m = mapLink(ev), p = ev.date ? parts(ev.date) : null;
+        h += '<article class="mm-ev"><span class="mm-pin" aria-hidden="true">&#9825;</span><p class="mm-k">' + esc(ev.name || 'Wedding') + '</p>' +
+          (p ? '<p class="mm-wd">' + DAYS[p.wd] + '</p><p class="mm-dm">' + p.d + ' ' + MONTHS[p.mo] + '</p><p class="mm-y">' + p.y + '</p>' : '') +
+          (ev.time ? '<p class="mm-t">' + esc(time12(ev.time)) + '</p>' : '') + '<span class="mm-rule" aria-hidden="true"></span>' +
+          (ev.venue ? '<p class="mm-v">' + esc(ev.venue) + '</p>' : '') + (ev.address ? '<p class="mm-addr">' + nl2br(ev.address) + '</p>' : '') +
+          '<div class="mm-acts">' + (m ? '<a class="wl-btn mm-pill" href="' + esc(m) + '" target="_blank" rel="noopener">' + TB('Open in Google Maps') + '</a>' : '') +
+          (ev.date ? '<a class="wl-btn ghost mm-cal" href="' + esc(calLink(ev, title)) + '" target="_blank" rel="noopener">' + TB('Add to calendar') + '</a>' : '') + '</div></article>';
+      });
+      h += '</section>';
+    }
+    // 3. the two families
+    if (v.p1f || v.p2f) h += '<section class="wl-sec mm-fam" data-sec="card">' + mmHead('Two families, one celebration', 'With the blessings of our families') +
+      '<p class="mm-fam-p"><b>' + esc(v.p1) + '</b>' + (v.p1f ? '<span>' + nl2br(v.p1f) + '</span>' : '') + '</p><p class="mm-amp" aria-hidden="true">&amp;</p>' +
+      '<p class="mm-fam-p"><b>' + esc(v.p2) + '</b>' + (v.p2f ? '<span>' + nl2br(v.p2f) + '</span>' : '') + '</p></section>';
+    // 4. the couple and their story
+    if (v.aboutP1 || v.aboutP2) {
+      var cp = function (name, about, ph) { return '<article class="mm-cp"><div class="mm-cp-ph">' + (ph ? '<img src="' + esc(ph) + '" alt="' + esc(name) + '" loading="lazy">' : '<span>' + esc(initial(name)) + '</span>') + '</div><h3>' + esc(name) + '</h3>' + (about ? '<p>' + nl2br(about) + '</p>' : '') + '</article>'; };
+      h += '<section class="wl-sec mm-couple" data-sec="couple">' + mmHead('The two of us') + '<div class="mm-cp-grid">' + cp(v.p1, v.aboutP1, photos[1]) + cp(v.p2, v.aboutP2, photos[2]) + '</div></section>';
+    }
+    if (v.story) h += '<section class="wl-sec mm-story" data-sec="story">' + mmHead('Our story') + '<p>' + nl2br(v.story) + '</p></section>';
+    // 5. the countdown
+    if (first && startOf(first)) h += '<section class="wl-sec wl-count mm-count" data-sec="count" aria-label="Countdown"><p class="mm-k">' + TB('Every moment brings us closer') + '</p><h2>' + TH('Until we say I do') + '</h2><div class="wl-cd mm-cd">' +
+      ['Days', 'Hours', 'Minutes', 'Seconds'].map(function (l) { return '<div><b>0</b><span>' + l + '</span></div>'; }).join('') +
+      '</div><p class="wl-cd-done" hidden>Just married. Thank you for the blessings.</p></section>';
+    // 6. venue painting, dress code, notes, film
+    h += venueArtHtml(v);
+    if (v.dress || v.dressColors.length) h += '<section class="wl-sec wl-dress mm-dress" data-sec="dress">' + mmHead('Dress code') + (v.dress ? '<p>' + nl2br(v.dress) + '</p>' : '') + swatches(v.dressColors) + '</section>';
+    if (v.notes) h += '<section class="wl-sec mm-notes" data-sec="notes">' + mmHead('Good to know') + '<p>' + nl2br(v.notes) + '</p></section>';
+    h += videoHtml(v);
+    // 7. replies and wishes on a quiet card
+    var rs = rsvpHtml(v, mode);
+    if (rs) h += rs.replace(/<h2 class="wl-rsvp-h">[\s\S]*?<form class="wl-form"/, mmHead('Will you join us?', 'Send us your wishes', 'Let us know you are coming, and leave a little note of love for our new beginning.') + '<form class="wl-form"');
+    h += giftsHtml(v);
+    if (v.contactName || v.contactPhone) {
+      var tel = v.contactPhone.replace(/^\+?91/, '');
+      h += '<section class="wl-sec wl-contact" data-sec="contact"><p>For directions or anything else, call ' + esc(v.contactName || 'us') + '</p>' +
+        (tel ? '<div class="wl-ev-acts"><a class="wl-btn" href="tel:+91' + esc(tel) + '">Call</a><a class="wl-btn ghost" href="https://wa.me/91' + esc(tel) + '" target="_blank" rel="noopener">WhatsApp</a></div>' : '') + '</section>';
+    }
+    // 8. the album
+    var gal = galleryHtml(v, photos);
+    if (gal) h += gal.replace(/<h2>[\s\S]*?<p class="wl-gal-sub">/, mmHead('Our little moments') + '<p class="wl-gal-sub">');
+    // 9. a closing portrait that fades into the evening; the dark footer below carries the closing words
+    var close = photos.length > 1 ? photos[photos.length > 5 ? 5 : photos.length - 1] : hero;
+    if (close) h += '<section class="wl-sec mm-close" data-sec="closing"><img class="mm-close-img" src="' + esc(close) + '" alt="" loading="lazy"><p class="mm-k">' + TB('With love') + '</p></section>';
+    return h;
+  }
+
   /* ---------- dress code (every design; Rosewood draws it in its own way) ---------- */
   var COLOR_NAMES = { wine: '#6E1626', burgundy: '#6E1626', maroon: '#6E1626', blush: '#E8C4C2', gold: '#C9A24A', golden: '#C9A24A', ivory: '#F4EADB', cream: '#F1E6D0',
     'rose gold': '#D9A08B', rosegold: '#D9A08B', brown: '#7A5540', beige: '#D8C3A5', red: '#B3202A', green: '#2F6B4F', emerald: '#1F6B4F', sage: '#9CAF88', olive: '#6B7A45',
@@ -1845,6 +1924,7 @@
       else if (v.theme === 'satin') html += stCover(v, first);
       else if (v.theme === 'kumkum') html += kkCover(v, first);
       else if (v.theme === 'kolam') html += klCover(v, first);
+      else if (v.theme === 'memoir') html += mmCover(v, first, photos[0] || v.bg);
       else if (v.theme === 'kasavu' && kvOn()) html += kvCover(v, first);
       else html += opener(v, title, first);
     }
@@ -1866,6 +1946,7 @@
     else if (v.theme === 'satin') html += stPage(v, mode, photos, first, title);
     else if (v.theme === 'kumkum') html += kkPage(v, mode, photos, first, title);
     else if (v.theme === 'kolam') html += klPage(v, mode, photos, first, title);
+    else if (v.theme === 'memoir') html += mmPage(v, mode, photos, first, title);
     else {
     if (PHOTO_LED[v.theme]) {
       // photo-led designs: the couple's photo fills the first screen
