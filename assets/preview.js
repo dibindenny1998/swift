@@ -25,6 +25,7 @@
     document.getElementById('pv-title').textContent = btn.dataset.name;
     document.getElementById('pv-tier').textContent = { free: 'Free design', standard: 'Free for 7 days · then ₹' + (C.pp || 899), premium: 'Free for 7 days · then ₹' + (C.pp || 899) }[pending.tier] || '';
     document.getElementById('pv-use').href = '/create?t=' + pending.theme;
+    var full = document.getElementById('pv-full'); if (full) full.href = '/frame.php?t=' + pending.theme;
     var wa = document.getElementById('pv-wa');
     if (wa) wa.href = wa.href.split('?')[0] + '?text=' + encodeURIComponent('Hi! I like the ' + btn.dataset.name + ' design on ' + (C.brand || 'TheWedLink') + '. I have a question before we make our wedding website.');
     last = btn; modal.hidden = false; document.documentElement.style.overflow = 'hidden';

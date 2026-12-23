@@ -1619,21 +1619,37 @@
     return '<svg class="mm-vine" viewBox="0 0 220 24" aria-hidden="true"><path class="mm-vine-s" d="M4,13 C40,9 70,15 98,12 M122,12 C150,15 180,9 216,13" fill="none" stroke="currentColor" stroke-width=".9"/>' +
       '<g class="mm-vine-l" fill="currentColor" opacity=".55">' + lv + '</g><path class="mm-vine-h" d="M110,17 C104,12 102,9 105,7 C107,5.6 109.2,6.6 110,8.4 C110.8,6.6 113,5.6 115,7 C118,9 116,12 110,17Z" fill="none" stroke="currentColor" stroke-width="1"/></svg>';
   }
-  function mmHead(title, kick, sub) { return (kick ? '<p class="mm-k">' + TB(kick) + '</p>' : '') + '<h2>' + TH(title) + '</h2>' + (sub ? '<p class="mm-sub">' + TB(sub) + '</p>' : '') + mmVine(); }
-  function mmCover(v, first, photo) {
-    var dp = first && first.date ? parts(first.date) : null;
-    return '<div class="wl-cover mm" role="dialog" aria-label="Invitation" data-act="1500" data-out="1000">' +
-      '<div class="mm-c-ph' + (photo ? '' : ' none') + '">' + (photo ? '<img src="' + esc(photo) + '" alt="" decoding="async">' : '') + '</div>' +
-      '<div class="mm-c-txt"><p class="mm-k">' + TB('You are invited') + '</p><p class="mm-c-n">' + esc(v.p1) + ' <i>&amp;</i> ' + esc(v.p2) + '</p>' +
-      (dp ? '<p class="mm-c-d">' + esc(longDate(first.date)) + '</p>' : '') +
-      '<button type="button" class="wl-open mm-c-btn">' + TB('Open invitation') + '</button></div></div>';
+  function mmLetters(name, start) {
+    // Latin names arrive one letter at a time; other scripts keep their letters joined and arrive as a word
+    if (!/^[\u0000-\u024F\s.'-]+$/.test(name)) return '<span class="mm-nm mm-a" style="--d:' + start.toFixed(2) + 's">' + esc(name) + '</span>';
+    return '<span class="mm-nm" aria-label="' + esc(name) + '">' + name.split('').map(function (c, i) { return '<b class="mm-l" aria-hidden="true" style="--d:' + (start + i * .07).toFixed(2) + 's">' + (c === ' ' ? '&nbsp;' : esc(c)) + '</b>'; }).join('') + '</span>';
   }
+  function mmWire(root) {
+    var hd = root.querySelector('.mm-hero'), col = hd && hd.querySelector('.mm-col');
+    if (root._mmScroll) { w.removeEventListener('scroll', root._mmScroll); document.removeEventListener('scroll', root._mmScroll, true); root._mmScroll = null; }
+    if (col) {
+      var busy = false, upd = function () { busy = false; var r = hd.getBoundingClientRect(); col.style.opacity = Math.min(1, Math.max(0, -r.top / (r.height * .38))).toFixed(3); };
+      root._mmScroll = function () { if (!busy) { busy = true; (w.requestAnimationFrame || setTimeout)(upd); } };
+      w.addEventListener('scroll', root._mmScroll, { passive: true }); document.addEventListener('scroll', root._mmScroll, { passive: true, capture: true }); upd();
+    }
+    // a QR code under each venue, for a guest showing the invite to the driver or opening it on a laptop
+    var qs = root.querySelectorAll('.mm-qr[data-q]'); if (!qs.length) return;
+    var draw = function () { Array.prototype.forEach.call(qs, function (el) { try { var q = w.qrcode(0, 'M'); q.addData(el.getAttribute('data-q')); q.make(); el.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); el.removeAttribute('data-q'); } catch (e) { el.parentNode.removeChild(el); } }); };
+    if (w.qrcode) return draw();
+    var sc = document.createElement('script'); sc.src = '/assets/vendor/qrcode.min.js?v=1'; sc.onload = draw; sc.onerror = function () { Array.prototype.forEach.call(qs, function (el) { var f = el.closest('.mm-qrw'); if (f) f.parentNode.removeChild(f); }); };
+    document.head.appendChild(sc);
+  }
+  function mmHead(title, kick, sub) { return (kick ? '<p class="mm-k">' + TB(kick) + '</p>' : '') + '<h2>' + TH(title) + '</h2>' + (sub ? '<p class="mm-sub">' + TB(sub) + '</p>' : '') + mmVine(); }
   function mmPage(v, mode, photos, first, title) {
     var h = '', hero = photos[0] || v.bg || '', dp = first && first.date ? parts(first.date) : null;
-    // 1. the photograph, black and white, warming into colour; the names over soft ivory at the top
-    h += '<header class="wl-hero mm-hero' + (hero ? '' : ' none') + '" data-sec="hero">' + (hero ? '<img class="mm-hero-img" src="' + esc(hero) + '" alt="' + esc(title) + '" data-sec="photos">' : '') + particles('petals') +
-      '<div class="mm-hero-in"><p class="mm-k">' + esc(v.intro) + '</p><h1 class="wl-names"><span>' + esc(v.p1) + '</span><span class="wl-amp">&amp;</span><span>' + esc(v.p2) + '</span></h1>' +
-      '<p class="mm-line">' + esc(v.line) + '</p>' + (dp ? '<p class="mm-date"><i></i>' + esc(longDate(first.date)) + '<i></i></p>' : '') +
+    // 1. the photograph in black and white; colour comes in as guests scroll. Names arrive letter by letter. Petals fall over the whole page.
+    h += '<div class="mm-petals" aria-hidden="true">' + particles('petals') + '</div>';
+    h += '<header class="wl-hero mm-hero' + (hero ? '' : ' none') + '" data-sec="hero">' +
+      (hero ? '<div class="mm-hero-ph" data-sec="photos"><img class="mm-bw" src="' + esc(hero) + '" alt="' + esc(title) + '"><img class="mm-col" src="' + esc(hero) + '" alt="" aria-hidden="true"></div>' : '') +
+      '<div class="mm-hero-in"><p class="mm-k mm-a" style="--d:.1s">' + esc(v.intro) + '</p><h1 class="wl-names">' + mmLetters(v.p1, .35) + '<span class="wl-amp mm-a" style="--d:' + (.35 + v.p1.length * .07 + .1).toFixed(2) + 's">&amp;</span>' +
+      mmLetters(v.p2, .55 + v.p1.length * .07) + '</h1>' +
+      '<p class="mm-line mm-a" style="--d:' + (.8 + (v.p1.length + v.p2.length) * .07).toFixed(2) + 's">' + esc(v.line) + '</p>' +
+      (dp ? '<p class="mm-date mm-a" style="--d:' + (1 + (v.p1.length + v.p2.length) * .07).toFixed(2) + 's"><i></i>' + esc(longDate(first.date)) + '<i></i></p>' : '') +
       (mode === 'editor' && !photos.length ? '<span class="wl-pl-add">' + (hero ? 'Sample photo. Add yours in the Photos step' : 'Add your photo in the Photos step') + '</span>' : '') +
       '</div><span class="mm-scroll" aria-hidden="true">' + TB('Scroll gently') + '<i></i></span></header>';
     // 2. the invitation and every celebration, each on its own card
@@ -1647,7 +1663,8 @@
           (ev.time ? '<p class="mm-t">' + esc(time12(ev.time)) + '</p>' : '') + '<span class="mm-rule" aria-hidden="true"></span>' +
           (ev.venue ? '<p class="mm-v">' + esc(ev.venue) + '</p>' : '') + (ev.address ? '<p class="mm-addr">' + nl2br(ev.address) + '</p>' : '') +
           '<div class="mm-acts">' + (m ? '<a class="wl-btn mm-pill" href="' + esc(m) + '" target="_blank" rel="noopener">' + TB('Open in Google Maps') + '</a>' : '') +
-          (ev.date ? '<a class="wl-btn ghost mm-cal" href="' + esc(calLink(ev, title)) + '" target="_blank" rel="noopener">' + TB('Add to calendar') + '</a>' : '') + '</div></article>';
+          (ev.date ? '<a class="wl-btn ghost mm-cal" href="' + esc(calLink(ev, title)) + '" target="_blank" rel="noopener">' + TB('Add to calendar') + '</a>' : '') + '</div>' +
+          (m ? '<div class="mm-qrw"><div class="mm-qr" data-q="' + esc(m) + '"></div><p class="mm-qr-t">' + TB('Scan for directions') + '</p></div>' : '') + '</article>';
       });
       h += '</section>';
     }
@@ -1924,7 +1941,6 @@
       else if (v.theme === 'satin') html += stCover(v, first);
       else if (v.theme === 'kumkum') html += kkCover(v, first);
       else if (v.theme === 'kolam') html += klCover(v, first);
-      else if (v.theme === 'memoir') html += mmCover(v, first, photos[0] || v.bg);
       else if (v.theme === 'kasavu' && kvOn()) html += kvCover(v, first);
       else html += opener(v, title, first);
     }
@@ -2244,7 +2260,7 @@
       if (sec) { var y = sec.getBoundingClientRect().top + (root.ownerDocument.scrollingElement || doc.documentElement).scrollTop - 56; (root.ownerDocument.defaultView || w).scrollTo({ top: y, behavior: 'smooth' }); }
     });
 
-    kyScratch(root); kyPolaroids(root); stWire(root, mode); kkScratch(root); kkSlider(root);
+    kyScratch(root); kyPolaroids(root); stWire(root, mode); kkScratch(root); kkSlider(root); mmWire(root);
     paintWater(root, v.theme);
     // Rosewood: the RSVP form sits behind a wax seal; a rose travels down the schedule
     var rseal = root.querySelector('.rw-rsvp-seal');
