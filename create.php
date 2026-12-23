@@ -38,7 +38,7 @@ site_head(($editing ? 'Edit your invite' : 'Make your wedding website free') . '
 <?= offer_bar() ?><header class="top">
   <div class="wrap top-in">
     <a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="16" r="8.5" fill="none" stroke="#C9727F" stroke-width="2.6"/><circle cx="20" cy="16" r="8.5" fill="none" stroke="#B8913A" stroke-width="2.6"/></svg><?= e($brand) ?></a>
-    <?php if ($editing): ?><a class="btn small alt" href="/p/<?= e($editing['token']) ?>">Back to my invite</a><?php endif; ?>
+    <?php if ($editing): ?><span class="top-acts"><button type="button" class="btn small alt js-full">Full screen <svg viewBox="0 0 20 20" aria-hidden="true" width="14" height="14"><path d="M11 3h6v6M17 3l-8 8M8 5H4v11h11v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a class="btn small alt" href="/p/<?= e($editing['token']) ?>">Back<span class="hide-s"> to my invite</span></a></span><?php endif; ?>
   </div>
 </header>
 

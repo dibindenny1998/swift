@@ -1327,3 +1327,5 @@ body.qs-done .panel[data-step="1"] .row2.qs-p { display: none; }
 body.qs-on .qs-pv { flex-direction: column; align-items: center; }
 .qs-pv .qs-full { margin: 12px auto 0; display: inline-flex; width: max-content; height: auto; align-self: center; flex: none; }
 .sheet-acts { display: inline-flex; gap: 8px; }
+.top-acts { display: inline-flex; gap: 8px; align-items: center; }
+@media (max-width: 480px) { .top-acts { gap: 6px; } .top-acts .btn { white-space: nowrap; padding-left: 12px; padding-right: 12px; font-size: .82rem; } .top-acts .hide-s { display: none; } }
