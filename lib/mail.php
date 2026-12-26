@@ -155,21 +155,21 @@ function mail_template(array $inv, string $kind): ?array
                 "# Your invitation is saved",
                 "Hi! Your wedding invitation for $title is saved. Open it any time to add photos, venues and more functions.",
                 ['Open my invitation', $owner],
-                "Go live free for " . TRIAL_DAYS . " days, open to all your guests. After that it stays as a preview for " . PREVIEW_OPENS . " people until you keep it live for $price$offer.",
+                "Try it free for " . TRIAL_DAYS . " days with up to " . TRIAL_OPENS . " family and friends. When you love it, open it to every guest for $price$offer.",
                 "This is your private link, so keep it safe."]];
         case 'draft_nudge':
             return ["Your wedding invitation is waiting, $title", [
                 "# Your invitation is waiting for you",
                 "Hi! Your invitation for $title is still waiting for you. It takes about 2 minutes to finish.",
                 ['Finish my invitation', $owner],
-                "Go live free for " . TRIAL_DAYS . " days with all your guests. No card needed."]];
+                "Try it free for " . TRIAL_DAYS . " days with up to " . TRIAL_OPENS . " family and friends. No card needed."]];
         case 'trial_start':
             return ["Your wedding invitation is live: $title", [
                 "# You're live, $title!",
-                "Congratulations! Your wedding invitation is live for everyone until $ends. Send the link to all your guests now, on WhatsApp or anywhere.",
-                ['Share this link with your guests', $guest],
+                "Congratulations! Your wedding invitation is live, free until $ends. Share it with your family and close friends first: up to " . TRIAL_OPENS . " people can open it.",
+                ['Share this link with family and friends', $guest],
                 ['Your private page (edit, photos, RSVPs)', $owner],
-                "After that it becomes a preview that " . PREVIEW_OPENS . " more people can open. Keep it live for everyone for a whole year for $price$offer, once. Love it, or your money back in 7 days."]];
+                "Ready to send it to every guest? Open it to everyone for a whole year for $price$offer, once. Love it, or your money back in 7 days."]];
         case 'trial_reminder':
             $rs = db()->prepare('SELECT COUNT(*) n, COALESCE(SUM(CASE WHEN attending = 1 THEN guests ELSE 0 END), 0) g FROM rsvps WHERE invite_id = ?'); $rs->execute([$inv['id']]); $rs = $rs->fetch();
             $views = (int)$inv['views'];
@@ -178,21 +178,21 @@ function mail_template(array $inv, string $kind): ?array
             return [($views ? "$views guests opened your invitation. " : '') . "Your free days end tomorrow", array_values(array_filter([
                 "# Your free days end tomorrow",
                 "Hi! $act",
-                "Your free days end on $ends. After that, your link becomes a preview: only " . PREVIEW_OPENS . " more people can open it, with a \"Preview\" label.",
-                "Keep it live for everyone for a whole year, through your wedding, for $price$offer, once. Same link, nothing to redo.",
+                "Your free days end on $ends. After that, your link shows a \"Preview\" label and RSVP closes.",
+                "Open it to every guest for a whole year, through your wedding, for $price$offer, once. Same link, nothing to redo.",
                 ['Keep it live', $owner . '#plans']]))];
         case 'trial_ended':
             return ["Your invitation is now a preview: $title", [
                 "# Your free days are over",
-                "Hi! Your " . TRIAL_DAYS . " free days have ended. Your link still works as a preview: " . PREVIEW_OPENS . " more people can open it, then new guests see \"the couple is putting the finishing touches\".",
+                "Hi! Your " . TRIAL_DAYS . " free days have ended. Your link still works as a preview for " . open_limit($inv) . " people in all. After that, new guests see \"the couple is putting the finishing touches\".",
                 "Keep it live for everyone for a year for $price$offer. Same link, RSVP open, no \"Preview\" label.",
                 ['Keep it live for everyone', $owner],
                 "Love it, or your money back in 7 days."]];
         case 'preview_full':
             return ["New guests can't open your invitation yet: $title", [
-                "# Your preview is full",
-                "Hi! " . PREVIEW_OPENS . " people have opened your preview, so new guests now see \"the couple is putting the finishing touches\" instead of your invitation.",
-                "Keep it live for everyone for $price$offer and it opens for all your guests again, on the same link.",
+                "# Your free opens are used up",
+                "Hi! " . open_limit($inv) . " people have opened your invitation, so new guests now see \"the couple is putting the finishing touches\" instead of your invitation.",
+                "Pay $price$offer once and it opens for every guest, on the same link.",
                 ['Open it for everyone', $owner]]];
         case 'pay_abandoned':
             return ["Your payment didn't finish: $title", [
@@ -290,9 +290,9 @@ function run_mail_jobs(): void
     $st->execute([$now, date('Y-m-d H:i:s', time() - 3 * 86400)]);
     foreach ($st->fetchAll() as $inv) couple_mail($inv, 'trial_ended');
     // the free preview is full
-    $st = $pdo->prepare("SELECT * FROM invites WHERE is_demo = 0 AND preview_opens >= ? AND (status != 'paid' OR expires_at <= ?)");
+    $st = $pdo->prepare("SELECT * FROM invites WHERE is_demo = 0 AND preview_opens >= ? AND (status != 'paid' OR trial = 1 OR expires_at <= ?)");
     $st->execute([PREVIEW_OPENS, $now]);
-    foreach ($st->fetchAll() as $inv) couple_mail($inv, 'preview_full');
+    foreach ($st->fetchAll() as $inv) if (opens_limited($inv) && (int)$inv['preview_opens'] >= open_limit($inv)) couple_mail($inv, 'preview_full');
     // tapped pay but didn't finish: 1 to 48 hours ago
     $st = $pdo->prepare("SELECT * FROM invites WHERE is_demo = 0 AND checkout_at IS NOT NULL AND checkout_at <= ? AND checkout_at > ? AND (status != 'paid' OR trial = 1 OR amount <= 100)");
     $st->execute([date('Y-m-d H:i:s', time() - 3600), date('Y-m-d H:i:s', time() - 48 * 3600)]);

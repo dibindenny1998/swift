@@ -149,11 +149,19 @@ function trial_msg(array $row): string
         $m = "Hi " . $who . "! This is TheWedLink. " . ($stats ? 'Your wedding invite did well: ' . $stats . '. ' : '')
            . "Your free days ended on " . date('j M', $exp) . ", so guests now see only a preview." . $soon
            . " Reopen it for " . $price . " once" . $offer . ". Everything you made is saved.";
+    } elseif (opens_limited($row) && (int)$row['preview_opens'] >= open_limit($row)) {
+        $m = "Hi " . $who . "! This is TheWedLink. Lovely news: all " . open_limit($row) . " free opens of your wedding invite are used 🎉 New guests can't see it yet." . $soon
+           . " Open it to every guest for " . $price . " once" . $offer . ". Love it, or your money back in 7 days.";
+    } elseif (!empty($row['trial_started_at']) && time() - strtotime((string)$row['trial_started_at']) < 2 * 86400) {
+        // day 1: help first, no selling
+        $ph = !empty($d['photos']); $vn = !empty($d['events'][0]['venue']);
+        $need = !$ph && !$vn ? 'your photo and the venue' : (!$ph ? 'your photo' : (!$vn ? 'the venue' : 'any other function, like Haldi or Reception'));
+        return "Hi " . $who . "! This is TheWedLink. Your wedding invite looks lovely 😊 Shall I add " . $need . " for you? Just send it here and I'll do it today, free.\n\nYour page: " . $link;
     } else {
         $when = date('Y-m-d', $exp) === date('Y-m-d') ? 'today at ' . date('g:i a', $exp) : (date('Y-m-d', $exp) === date('Y-m-d', strtotime('+1 day')) ? 'tomorrow' : 'on ' . date('j M', $exp));
         $m = "Hi " . $who . "! This is TheWedLink. " . ($stats ? 'Lovely news: ' . $stats . ' 🎉 ' : 'Hope your family is enjoying your wedding invite. ')
-           . "Your free days end " . $when . ", after that only a few more guests can open it." . $soon
-           . " Keep it live till the wedding for " . $price . " once" . $offer . ", with every RSVP kept.";
+           . "Your free days end " . $when . "." . $soon
+           . " Open it to every guest till the wedding for " . $price . " once" . $offer . ", with every RSVP kept.";
     }
     return $m . "\n\nPay here: " . $link . "\n\nWant any change before you share it more? Just reply 🙏";
 }
@@ -370,7 +378,7 @@ $link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
     <?php foreach ($trialsLive as $row): $t = title_of($row); $ended = strtotime((string)$row['expires_at']) < time();
         $msg = trial_msg($row); $w = wa($row['phone'], $msg); ?>
       <div class="trow" data-id="<?= (int)$row['id'] ?>">
-      <div class="row"><div class="who"><b><?= e($t) ?> <span class="tag live sent-tag" hidden>Sent ✓</span></b><small><?= $ended ? '<span class="tag end">Ended ' . e(ago($row['expires_at'])) . '</span>' : '<span class="tag live">Ends ' . e(ago($row['expires_at'])) . '</span>' ?> · <?= e(design($row['theme'])) ?> · <?= (int)$row['views'] ?> opens<?= (int)$row['rsvps'] ? ' · ' . (int)$row['rsvps'] . ' RSVP' : '' ?><?= $w ? '' : (!empty($row['email']) ? ' · email only' : ' · no number') ?></small></div>
+      <div class="row"><div class="who"><b><?= e($t) ?> <span class="tag live sent-tag" hidden>Sent ✓</span></b><small><?= $ended ? '<span class="tag end">Ended ' . e(ago($row['expires_at'])) . '</span>' : '<span class="tag live">Ends ' . e(ago($row['expires_at'])) . '</span>' ?> · <?= e(design($row['theme'])) ?> · <?= (int)$row['views'] ?> opens<?= opens_limited($row) ? ' · ' . min(open_limit($row), (int)$row['preview_opens']) . ' of ' . open_limit($row) . ' people' : '' ?><?= (int)$row['rsvps'] ? ' · ' . (int)$row['rsvps'] . ' RSVP' : '' ?><?= $w ? '' : (!empty($row['email']) ? ' · email only' : ' · no number') ?></small></div>
         <?php if ($w): ?><a class="wa js-send" href="<?= e($w) ?>" target="_blank" rel="noopener" aria-label="WhatsApp <?= e($t) ?>"><?= $waIcon ?></a><?php elseif (!empty($row['email'])): ?><a class="wa js-send" style="background:var(--ink)" href="mailto:<?= e($row['email']) ?>?subject=<?= rawurlencode('Your wedding invite') ?>&amp;body=<?= rawurlencode($msg) ?>" aria-label="Email">@</a><?php endif; ?></div>
       <div class="msg"><p><?= nl2br(e($msg)) ?></p><div class="msg-b"><?php if ($w): ?><a class="btn-s js-send" href="<?= e($w) ?>" target="_blank" rel="noopener">Send on WhatsApp</a><?php elseif (!empty($row['email'])): ?><a class="btn-s js-send" href="mailto:<?= e($row['email']) ?>?subject=<?= rawurlencode('Your wedding invite') ?>&amp;body=<?= rawurlencode($msg) ?>">Send by email</a><?php endif; ?><button type="button" class="btn-s ghost js-copy" data-msg="<?= e($msg) ?>">Copy</button></div></div>
       </div>

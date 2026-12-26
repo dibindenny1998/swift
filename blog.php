@@ -30,7 +30,7 @@ if ($post) {
     <div class="post-body"><?= $post['body'] ?></div>
     <aside class="post-cta">
       <h2>Make your wedding website in 5 minutes</h2>
-      <p>Every function with maps, a countdown, RSVP and your photos, in one link to share on WhatsApp. Free for <?= TRIAL_DAYS ?> days with all your guests.</p>
+      <p>Every function with maps, a countdown, RSVP and your photos, in one link to share on WhatsApp. Try it free for <?= TRIAL_DAYS ?> days with your family.</p>
       <a class="btn js-make" href="<?= e($post['cta'][0]) ?>"><?= e($post['cta'][1]) ?></a>
     </aside>
   </article>

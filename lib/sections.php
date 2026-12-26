@@ -142,12 +142,12 @@ function sec_pricing(): void
         <div class="plan">
           <h3>Free trial</h3>
           <p class="price">₹0 <small>free</small></p>
-          <p class="who">Try it with everyone first</p>
+          <p class="who">Try it with your family first</p>
           <ul>
             <li><?= $tick ?>Any design, every function</li>
             <li><?= $tick ?>Maps, countdown, photos and RSVP</li>
-            <li><?= $tick ?>Open to all your guests for <?= TRIAL_DAYS ?> days</li>
-            <li><?= $tick ?>Then a preview 10 people can open</li>
+            <li><?= $tick ?>Free for <?= TRIAL_DAYS ?> days</li>
+            <li><?= $tick ?>Share with up to <?= TRIAL_OPENS ?> family and friends</li>
             <li class="no"><?= $tick ?>"Preview" label after <?= TRIAL_DAYS ?> days</li>
           </ul>
           <a class="btn alt js-make" href="/designs">Start free</a>
@@ -200,14 +200,14 @@ function site_faq(): array
     return [
         ['What is a wedding website?', 'One link that holds your whole wedding: every function with its date, time and venue, a Google Maps button for each place, a countdown, your photos and RSVP. Guests open it from WhatsApp on any phone, like a beautiful invitation.'],
         ['What should I put on my wedding website?', 'Your names and family lines, every function with date, time, venue and map, RSVP, a few photos, a dress code, and a contact person for directions. We guide you through each step.'],
-        ['How much does a wedding website cost in India?', "Many wedding website services charge every year. Here you build and share free for " . TRIAL_DAYS . " days, then pay ₹$pp once to keep it open to every guest for a year, through your wedding."],
+        ['How much does a wedding website cost in India?', "Many wedding website services charge every year. Here you build it and share it with family free for " . TRIAL_DAYS . " days, then pay ₹$pp once to open it to every guest for a year, through your wedding."],
         ['Will older relatives be able to open it?', 'Yes. It opens from WhatsApp like any other link, on any phone. There is no app to install and no login.'],
         ['What if the link stops working near the wedding?', 'Every site runs on our paid hosting and we keep an eye on it. If anything looks wrong, message us' . ($wa ? ' on WhatsApp at +91 ' . $wa : ' on WhatsApp') . ' and we fix it the same day. If we can\'t, you get your money back, as set out in our refund terms.'],
-        ['How long does it stay live?', 'Free for ' . TRIAL_DAYS . ' days, open to everyone. After that it stays as a preview that 10 more people can open. Once you pay, it is open to everyone for 1 year from that day, through your wedding.'],
+        ['How long does it stay live?', 'Free for ' . TRIAL_DAYS . ' days, for up to ' . TRIAL_OPENS . ' family and friends. After that it stays as a preview with a "Preview" label. Once you pay, it is open to everyone for 1 year from that day, through your wedding.'],
         ['Can I change times or venues after sending?', 'Yes. Edit it from your private link and every guest sees the update on the same link. No corrected cards.'],
         ['Is my payment and my family\'s data safe?', 'Payments go through Cashfree, so we never see your card or UPI details. Your site is only seen by people you send the link to, and it is hidden from Google. Our privacy policy has the details.'],
         ['Can you build it for me?', "Yes. With Built for you (₹$pb4u, fixed), send us your details and photos on WhatsApp and we set up the whole site for you to check."],
-        ['Is it really free?', "Yes. Build your invitation in any design and send it to everyone free for " . TRIAL_DAYS . " days. After that it stays as a preview 10 more people can open. Pay ₹$pp once to keep it open to every guest for a year."],
+        ['Is it really free?', "Yes. Build your invitation in any design and share it with up to " . TRIAL_OPENS . " family and friends, free for " . TRIAL_DAYS . " days. Pay ₹$pp once to open it to every guest for a year, with your money back in 7 days if you don't love it."],
         ['Do I still need printed cards?', 'Print cards if your family loves them. Your website goes further: every function, venue maps, photos, live updates and RSVP in one beautiful link.'],
     ];
 }

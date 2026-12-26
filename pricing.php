@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/lib/bootstrap.php';
 $brand = setting('brand');
-site_head("Pricing: Free Wedding Link, Premium ₹" . price('premium') . " | $brand", 'Free for ' . TRIAL_DAYS . ' days with all your guests. Keep it live for a year for ₹' . price('premium') . ' one time, with every function, RSVP, photos and video. Or Built for you, where we set it up for you.',
+site_head("Pricing: Free Wedding Link, Premium ₹" . price('premium') . " | $brand", 'Free for ' . TRIAL_DAYS . ' days with your family and friends. Open it to every guest for a year for ₹' . price('premium') . ' one time, with every function, RSVP, photos and video. Or Built for you, where we set it up for you.',
     '/assets/og/site.jpg', '', ['path' => '/pricing', 'jsonld' => [ld_faq(site_faq()), ld_breadcrumb([['Home', '/'], ['Pricing', '/pricing']])]]);
 ?>
 <body>
@@ -9,7 +9,7 @@ site_head("Pricing: Free Wedding Link, Premium ₹" . price('premium') . " | $br
 <main>
   <div class="wrap page-head">
     <h1>Simple, one-time prices</h1>
-    <p>Make your invitation free and send it to everyone for <?= TRIAL_DAYS ?> days. Keep it live for a whole year, through your wedding, with one payment. No subscription.</p>
+    <p>Make your invitation and try it free with up to <?= TRIAL_OPENS ?> family and friends for <?= TRIAL_DAYS ?> days. Open it to every guest for a whole year, through your wedding, with one payment. No subscription.</p>
   </div>
   <?php sec_pricing(); ?>
   <section class="sec vs-sec">

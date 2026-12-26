@@ -68,7 +68,7 @@
   });
 
   // plan choice
-  var payBtn = document.getElementById('pay'), mPay = document.getElementById('m-pay');
+  var payBtn = document.getElementById('pay');
   document.querySelectorAll('input[name=plan]').forEach(function (r) {
     r.addEventListener('change', function () {
       plan = r.value;
@@ -77,12 +77,12 @@
       paint();
     });
   });
-  if (mPay) mPay.addEventListener('click', function (e) {
+  document.querySelectorAll('.mobile-pay [data-to]').forEach(function (mPay) { mPay.addEventListener('click', function (e) {
     e.preventDefault();
     var to = document.getElementById(mPay.dataset.to || 'plans');
     to.scrollIntoView({ behavior: 'smooth', block: 'start' });
     setTimeout(function () { var fp = document.getElementById('fam-phone'); (mPay.dataset.to === 'fam' && fp ? fp : payBtn).focus({ preventScroll: true }); }, 500);
-  });
+  }); });
 
   // free family preview: the WhatsApp number brings the couple back, then their own chat gets both links
   var famF = document.getElementById('fam-form');

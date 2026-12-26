@@ -299,9 +299,9 @@ HTML,
 <h2>Step 4: Add photos and your story</h2>
 <p>Add a pre-wedding photo and a few lines about how you met. Both are optional.</p>
 <h2>Step 5: Publish and share</h2>
-<p>Preview it, go live free for 7 days, and copy your link. Send it on WhatsApp with a short message.</p>
+<p>Preview it, share it with your family free for 7 days, and copy your link. Send it on WhatsApp with a short message.</p>
 <h2>Free vs paid</h2>
-<p>It is free for 7 days, fully open to every guest, with every feature. After that the link becomes a preview that 10 more people can open. To keep it open to everyone for a whole year, through the wedding, pay once: ₹899. You keep the same link, and there is a 7-day money-back promise.</p>
+<p>It is free for 7 days with every feature, for up to 20 family and friends. To open it to every guest for a whole year, through the wedding, pay once: ₹899. You keep the same link, and there is a 7-day money-back promise.</p>
 HTML,
 ],
 'rsvp-for-indian-wedding' => [

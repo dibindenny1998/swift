@@ -8,6 +8,7 @@ $phone = e(setting('support_phone'));
 $addr = e(setting('address'));
 $ownLine = ($biz !== '' && strcasecmp(trim(setting('business_name')), trim(setting('brand'))) !== 0) ? "$brand is a brand owned and operated by <b>$biz</b>." : '';
 $domain = e(setting('site_domain') ?: 'thewedlink.in');
+$td = TRIAL_DAYS; $tn = TRIAL_OPENS; $pn = PREVIEW_OPENS;
 $ps = price('standard'); $pp = price('premium'); $pb4u = number_format((int)setting('price_built'));
 $contactLine = trim(($email ? "Email: <a href=\"mailto:$email\">$email</a>" : '') . ($email && $phone ? '<br>' : '') . ($phone ? "Phone and WhatsApp: <a href=\"https://wa.me/91" . e(normalize_phone(setting('support_phone'))) . "\">$phone</a>" : ''));
 if ($contactLine === '') $contactLine = 'Send us a message through <a href="/custom">this form</a> and we will get back to you.';
@@ -16,7 +17,7 @@ $pages = [
   'terms' => ['Terms of service', "<p>These terms apply when you use $brand ($domain), a service owned and operated by $biz.</p>
     <h2>The service</h2><p>$brand lets you design a wedding or event invitation and publish it as a web page with its own link. You can preview your invite free. You can publish free, or pay once for Premium (₹$pp) or Built for you (₹$pb4u, where we set it up for you).</p>
     <h2>Your content</h2><p>You are responsible for the names, text, photos and music you add. Only upload content you have the right to use. We may remove invites with unlawful or abusive content.</p>
-    <h2>Availability</h2><p>Free trials are open to everyone for <?= TRIAL_DAYS ?> days (3 days for trials started before 15 December 2026), then stay as a preview for up to 10 people. Paid invites stay online for 12 months on Premium and Built for you, counted from the day you publish. Invites bought on the earlier Standard plan keep their 6 months. Upgrading extends the time. You can edit your invite during that time using your private edit link. Keep that link safe: anyone with it can edit your invite.</p>
+    <h2>Availability</h2><p>Free trials last $td days, and up to $tn different people can open the link in all. After $td days it shows a Preview label and RSVP closes. Trials started before 26 December 2026, 5:30 pm were open to everyone during their free days, then stay as a preview for up to $pn more people. Paid invites stay online for 12 months on Premium and Built for you, counted from the day you publish. Invites bought on the earlier Standard plan keep their 6 months. Upgrading extends the time. You can edit your invite during that time using your private edit link. Keep that link safe: anyone with it can edit your invite.</p>
     <h2>Payments</h2><p>Payments are processed by Cashfree Payments. Prices are in Indian rupees and include all charges shown at checkout.</p>
     <h2>Liability</h2><p>We work to keep invites online and correct, but we are not liable for indirect losses arising from downtime or errors in details you entered.</p>
     <h2>Contact</h2><p>$contactLine</p>"],

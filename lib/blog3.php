@@ -145,7 +145,7 @@ HTML,
 </ul>
 <h2>What TheWedLink costs</h2>
 <ul>
-<li><b>Free for 7 days</b>, open to every guest, with every feature and every design.</li>
+<li><b>Free for 7 days</b> with up to 20 family and friends, with every feature and every design.</li>
 <li><b>₹899 one time</b> to keep it live for everyone for a whole year, through the wedding.</li>
 <li>Includes every function with maps, RSVP per function, photos, a video, Malayalam and English, a QR code for printed cards, and edits any time.</li>
 <li><b>Built for you:</b> ₹1,999, and the team sets it up from your details.</li>

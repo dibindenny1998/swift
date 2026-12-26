@@ -632,6 +632,20 @@ function apply_payment_inner(array $inv, string $target, int $amountPaise, ?stri
 const TRIAL_DAYS = 7;
 /** How many different people can open a free family preview link. After that, new visitors see "being updated". */
 const PREVIEW_OPENS = 10;
+/** How many different people can open a link on the free days (trials started from TRIAL_CAP_FROM; earlier ones were open to everyone). */
+const TRIAL_OPENS = 20;
+const TRIAL_CAP_FROM = '2026-12-26 17:30:00';
+/** The total number of people who can open this link before the couple pays. */
+function open_limit(array $inv): int
+{
+    return !empty($inv['trial_started_at']) && $inv['trial_started_at'] >= TRIAL_CAP_FROM ? TRIAL_OPENS : PREVIEW_OPENS;
+}
+/** Does this link count people now? Drafts and ended links always do, a running free trial only under the 20-person rule. Paid links never. */
+function opens_limited(array $inv): bool
+{
+    if ($inv['status'] !== 'paid' || invite_expired($inv)) return true;
+    return !empty($inv['trial']) && open_limit($inv) === TRIAL_OPENS;
+}
 /** The couple's own "free days end tomorrow" reminder: [unix time, title, text]. Morning of the day before the end. */
 function trial_reminder_parts(array $inv): array
 {
@@ -640,8 +654,8 @@ function trial_reminder_parts(array $inv): array
     $at = strtotime(date('Y-m-d', $end - 86400) . ' 10:00');
     if ($at < time() + 1800) { $at = strtotime(date('Y-m-d', $end) . ' 10:00'); if ($at < time() + 1800 || $at > $end - 3600) $at = time() + 3600; }
     $title = 'Wedding invite: free days end ' . date('j M, g:i a', $end);
-    $body = 'Your wedding website for ' . invite_title(invite_data($inv)) . ' goes back to a ' . PREVIEW_OPENS . '-person preview on ' . date('j M, g:i a', $end)
-        . '. Keep it open to all your guests for a year, paid once: ' . base_url() . '/p/' . $inv['token'];
+    $body = 'Your wedding website for ' . invite_title(invite_data($inv)) . ' becomes a preview on ' . date('j M, g:i a', $end)
+        . '. Open it to all your guests for a year, paid once: ' . base_url() . '/p/' . $inv['token'];
     return [$at, $title, $body];
 }
 /** Publishes a draft on a free Premium trial for TRIAL_DAYS days. */
@@ -905,7 +919,7 @@ function site_header(string $active = ''): void
 }
 
 /** The single bottom action bar on phones. */
-function sticky_cta(string $href = '/designs', string $label = 'Create our wedding website', string $note = 'Live free for 7 days · No card needed'): string
+function sticky_cta(string $href = '/designs', string $label = 'Create our wedding website', string $note = 'Free for 7 days · No card needed'): string
 {
     $cls = $href === '/designs' ? 'btn js-make' : 'btn';
     return '<div class="sticky-cta"><a class="' . $cls . '" href="' . e($href) . '">' . e($label) . '</a><small>' . e($note) . '</small></div>';

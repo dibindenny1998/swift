@@ -139,7 +139,7 @@ HTML,
 <h2>What printed cards cost</h2>
 <p>A typical printed card in India costs anywhere from <b>₹30 to ₹300 or more</b> per card, depending on paper, foil and boxes. For 400 guests, that is easily <b>₹12,000 to over ₹1 lakh</b>, before envelopes, sweets boxes, courier to relatives in other cities, and the many days of hand delivery.</p>
 <h2>What a wedding website costs</h2>
-<p>A wedding website link goes to every guest at once, on WhatsApp, for one price. On TheWedLink you can send it to everyone <b>free for 7 days</b>, then keep it live for a whole year with <b>one payment of ₹899</b>. No per-guest cost, no courier.</p>
+<p>A wedding website link goes to every guest at once, on WhatsApp, for one price. On TheWedLink you can try it with your family <b>free for 7 days</b>, then open it to every guest for a whole year with <b>one payment of ₹899</b>. No per-guest cost, no courier.</p>
 <h2>Side by side</h2>
 <table><thead><tr><th></th><th>Printed cards</th><th>Wedding website</th></tr></thead><tbody>
 <tr><td>Cost for 400 guests</td><td>₹12,000 to ₹1 lakh+</td><td>Free, or one small payment</td></tr>

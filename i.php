@@ -23,11 +23,11 @@ if (!$canShow) {
     exit;
 }
 
-// family preview: up to PREVIEW_OPENS different people (one cookie each, so the same person can come back). Link previews and the couple don't count.
-if ($family && !$own && !is_bot()) {
+// before paying: up to open_limit() different people (one cookie each, so the same person can come back). Link previews and the couple don't count.
+if (opens_limited($inv) && !$own && !is_bot()) {
     $ck = 'wlpv' . (int)$inv['id'];
     if (empty($_COOKIE[$ck])) {
-        if ((int)$inv['preview_opens'] >= PREVIEW_OPENS) {
+        if ((int)$inv['preview_opens'] >= open_limit($inv)) {
             $dd = invite_data($inv); $first = sorted_events($dd)[0] ?? null;
             site_head(invite_title($dd) . ': invitation coming soon');
             echo '<body class="pv-full"><main class="wrap legal" style="text-align:center;padding-top:80px;max-width:520px">'

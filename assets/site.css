@@ -262,8 +262,10 @@ p { margin: 0; }
   .owner { grid-template-columns: 1fr; grid-template-areas: "intro" "stage" "design" "plans"; grid-template-rows: auto; gap: 22px; padding-top: 14px; padding-bottom: 110px; }
   .owner .stage { position: static; }
   .card { padding: 22px 20px; }
-  .mobile-pay { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.96); border-top: 1px solid var(--line); gap: 12px; align-items: center; }
-  .mobile-pay .btn { flex: 1; }
+  .mobile-pay { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.96); border-top: 1px solid var(--line); flex-direction: column; gap: 6px; }
+  .mobile-pay .mp-row { display: flex; gap: 10px; }
+  .mobile-pay .btn { flex: 1; padding-left: 10px; padding-right: 10px; white-space: nowrap; justify-content: center; }
+  .mobile-pay .mp-note { margin: 0; text-align: center; font-size: .8rem; line-height: 1.2; color: #2F6B4F; }
 }
 
 /* legal */
@@ -1329,3 +1331,6 @@ body.qs-on .qs-pv { flex-direction: column; align-items: center; }
 .sheet-acts { display: inline-flex; gap: 8px; }
 .top-acts { display: inline-flex; gap: 8px; align-items: center; }
 @media (max-width: 480px) { .top-acts { gap: 6px; } .top-acts .btn { white-space: nowrap; padding-left: 12px; padding-right: 12px; font-size: .82rem; } .top-acts .hide-s { display: none; } }
+
+/* the bottom bar on the couple's page jumps here: keep the heading clear of the top bar */
+#fam, #plans { scroll-margin-top: 84px; }
