@@ -383,7 +383,21 @@
   // quick start: the wedding date on the names step fills the first event
   var qdate = document.getElementById('qdate');
   if (qdate) {
-    var wi = function () { for (var i = 0; i < data.events.length; i++) if (/wedding|nikah|matrimony|karaj/i.test(data.events[i].name || '')) return i; return 0; };
+    // which function is the wedding itself (-1 when no name says so); same rule as wedding_index() in lib/bootstrap.php: keep them alike
+    var WED = /wedding|marriage|muhurt|muhoort|kalyan|vivah|nikah|nikkah|thali|minnu|matrimony|shaadi|karaj|maduve|thirumanam|വിവാഹ|കല്യാണ|താലി|മിന്നുകെട്ട|മുഹൂ|നിക്കാഹ|നികാഹ|വേളി|വെഡ്ഡിംഗ|വെഡ്ഡിങ|വെഡിംഗ|വെഡിങ|திருமண|கல்யாண|விவாக|முகூர்த்த|முஹூர்த்த|தாலி|மாங்கல்ய|நிக்காஹ்|వివాహ|పెళ్లి|పెళ్ళి|కళ్యాణ|కల్యాణ|ముహూర్త|మాంగల్య|నిఖా|నికాహ్|विवाह|शादी|लग्न|निकाह|मुहूर्त|आनंद कारज|फेरे|ಮದುವೆ|ವಿವಾಹ|ಕಲ್ಯಾಣ|ಮುಹೂರ್ತ|ಮಾಂಗಲ್ಯ|ಲಗ್ನ|ನಿಕಾಹ್|લગ્ન|বিবাহ|বিয়ে|বিয়ে|ਵਿਆਹ|ਕਾਰਜ/i,
+      WED_PRE = /engage|betroth|nischa|nishcha|nichaya|sagai|haldi|mehendi|mehndi|mehandi|henna|mylanchi|mailanchi|manjal|sangeet|pre-?\s?wedding|\beve\b|thalen|നിശ്ചയ|മനസ്സമ്മത|മൈലാഞ്ചി|മഞ്ഞൾ|മഞ്ഞള്|ഹൽദി|മെഹന്ദി|സംഗീത|തലേ|நிச்சய|மருதாணி|மெஹந்தி|ஹல்தி|மஞ்சள்|నిశ్చ|మెహందీ|మెహెందీ|హల్దీ|పసుపు|సంగీత్|కూతురు|కొడుకు|सगाई|मंगनी|साखरपुडा|हल्दी|हळद|मेहंदी|मेहँदी|मेहेंदी|संगीत|ನಿಶ್ಚ|ಮೆಹಂದಿ|ಮೆಹೆಂದಿ|ಅರಿಶಿನ|ಹಳದಿ|ಸಂಗೀತ/i,
+      WED_REC = /reception|walima|വിരുന്ന|സൽക്കാര|സല്ക്കാര|റിസപ്ഷ|വലീമ|வரவேற்பு|ரிசப்ஷன்|రిసెప్షన్|విందు|रिसेप्शन|प्रीतिभोज|स्वागत समारोह|वलीमा|ಆರತಕ್ಷತೆ|ರಿಸೆಪ್ಷನ್/i;
+    function weddingIndex(evs) {
+      var best = -1, rank = 9;
+      (evs || []).forEach(function (e, i) {
+        var n = String((e && e.name) || '').replace(/[\u200C\u200D]/g, '');
+        if (!WED.test(n)) return;
+        var r = WED_PRE.test(n) ? 2 : WED_REC.test(n) ? 1 : 0;
+        if (r < rank) { rank = r; best = i; }
+      });
+      return best;
+    }
+    var wi = function () { return Math.max(0, weddingIndex(data.events)); };
     qdate.value = (data.events[wi()] || {}).date || '';
     qdate.addEventListener('input', function () { data.events[wi()].date = qdate.value; drawEvents(); changed('events'); });
     evWrap.addEventListener('input', function () { qdate.value = (data.events[wi()] || {}).date || ''; });

@@ -951,6 +951,21 @@
 
   /* ---------------- render ---------------- */
 
+  // which function is the wedding itself (-1 when no name says so); same rule as wedding_index() in lib/bootstrap.php: keep them alike
+  var WED = /wedding|marriage|muhurt|muhoort|kalyan|vivah|nikah|nikkah|thali|minnu|matrimony|shaadi|karaj|maduve|thirumanam|വിവാഹ|കല്യാണ|താലി|മിന്നുകെട്ട|മുഹൂ|നിക്കാഹ|നികാഹ|വേളി|വെഡ്ഡിംഗ|വെഡ്ഡിങ|വെഡിംഗ|വെഡിങ|திருமண|கல்யாண|விவாக|முகூர்த்த|முஹூர்த்த|தாலி|மாங்கல்ய|நிக்காஹ்|వివాహ|పెళ్లి|పెళ్ళి|కళ్యాణ|కల్యాణ|ముహూర్త|మాంగల్య|నిఖా|నికాహ్|विवाह|शादी|लग्न|निकाह|मुहूर्त|आनंद कारज|फेरे|ಮದುವೆ|ವಿವಾಹ|ಕಲ್ಯಾಣ|ಮುಹೂರ್ತ|ಮಾಂಗಲ್ಯ|ಲಗ್ನ|ನಿಕಾಹ್|લગ્ન|বিবাহ|বিয়ে|বিয়ে|ਵਿਆਹ|ਕਾਰਜ/i,
+    WED_PRE = /engage|betroth|nischa|nishcha|nichaya|sagai|haldi|mehendi|mehndi|mehandi|henna|mylanchi|mailanchi|manjal|sangeet|pre-?\s?wedding|\beve\b|thalen|നിശ്ചയ|മനസ്സമ്മത|മൈലാഞ്ചി|മഞ്ഞൾ|മഞ്ഞള്|ഹൽദി|മെഹന്ദി|സംഗീത|തലേ|நிச்சய|மருதாணி|மெஹந்தி|ஹல்தி|மஞ்சள்|నిశ్చ|మెహందీ|మెహెందీ|హల్దీ|పసుపు|సంగీత్|కూతురు|కొడుకు|सगाई|मंगनी|साखरपुडा|हल्दी|हळद|मेहंदी|मेहँदी|मेहेंदी|संगीत|ನಿಶ್ಚ|ಮೆಹಂದಿ|ಮೆಹೆಂದಿ|ಅರಿಶಿನ|ಹಳದಿ|ಸಂಗೀತ/i,
+    WED_REC = /reception|walima|വിരുന്ന|സൽക്കാര|സല്ക്കാര|റിസപ്ഷ|വലീമ|வரவேற்பு|ரிசப்ஷன்|రిసెప్షన్|విందు|रिसेप्शन|प्रीतिभोज|स्वागत समारोह|वलीमा|ಆರತಕ್ಷತೆ|ರಿಸೆಪ್ಷನ್/i;
+  function weddingIndex(evs) {
+    var best = -1, rank = 9;
+    (evs || []).forEach(function (e, i) {
+      var n = String((e && e.name) || '').replace(/[\u200C\u200D]/g, '');
+      if (!WED.test(n)) return;
+      var r = WED_PRE.test(n) ? 2 : WED_REC.test(n) ? 1 : 0;
+      if (r < rank) { rank = r; best = i; }
+    });
+    return best;
+  }
+
   function normalize(d) {
     d = d || {};
     var plan = LIMITS[d.plan] ? d.plan : 'premium';
@@ -959,6 +974,7 @@
     var lang = setLang(d.lang);
     var evs = (d.events || []).filter(function (e) { return e && (e.date || e.name || e.venue); });
     evs = evs.slice(0, lim.events).sort(function (a, b) { return ((a.date || '9') + (a.time || '')).localeCompare((b.date || '9') + (b.time || '')); });
+    var dated = evs.filter(function (e) { return e.date; });
     return {
       theme: theme, plan: plan, lim: lim, bg: d.bg || (w.WL_BG && w.WL_BG[theme]) || '',
       p1: (d.p1 || '').trim() || 'Arjun', p2: (d.p2 || '').trim() || 'Meera',
@@ -971,7 +987,7 @@
       dress: (d.dress || '').trim(), dressColors: dressColors(d.dress_colors),
       closing: (d.closing || '').trim() || (lang === 'ml' ? ML['Your presence is the blessing we look forward to.'] : 'Your presence is the blessing we look forward to.'),
       events: evs,
-      main: evs.filter(function (e) { return e.date && /wedding|marriage|muhurt|kalyan|vivah|nikah|thali|minnu|matrimony|shaadi|anand karaj/i.test(e.name || ''); })[0] || evs.filter(function (e) { return e.date; })[0],
+      main: dated[Math.max(0, weddingIndex(dated))],
       photos: (d.photos || []).slice(0, lim.photos),
       venueArt: d.venue_art || '',
       music: lim.music ? (d.music || '') : '',
@@ -2406,5 +2422,5 @@
     }
   }
 
-  w.WL = { render: render, longDate: longDate, time12: time12, LIMITS: LIMITS, DEFAULTS: DEFAULTS };
+  w.WL = { render: render, longDate: longDate, time12: time12, LIMITS: LIMITS, DEFAULTS: DEFAULTS, weddingIndex: weddingIndex };
 })(window, document);

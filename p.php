@@ -158,7 +158,7 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
   </section>
   <?php endif; ?>
   <?php $evNames = array_map(fn($e) => strtolower((string)($e['name'] ?? '')), $d['events'] ?? []);
-  $mainDate = ''; foreach (($d['events'] ?? []) as $ev) { $mainDate = $ev['date'] ?? ''; if (preg_match('/wedding|matrimony|muhurt|nikah|karaj|kalyan|thali|minnu/i', $ev['name'] ?? '')) break; }
+  $evs = array_values($d['events'] ?? []); $mainDate = $evs ? ($evs[wedding_index($evs) ?? count($evs) - 1]['date'] ?? '') : '';
   $chips = array_values(array_filter(['Engagement', 'Haldi', 'Mehendi', 'Sangeet', 'Reception'], fn($c) => !in_array(strtolower($c), $evNames, true)));
   if (count($d['events'] ?? []) < 3 && $chips && (!$paid || $inv['plan'] === 'premium')): ?>
   <section class="card ev-add" id="ev-add">
@@ -257,7 +257,7 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
   </section>
 
   <?php $evNames = array_map(fn($e) => strtolower((string)($e['name'] ?? '')), $d['events'] ?? []);
-  $mainDate = ''; foreach (($d['events'] ?? []) as $ev) { $mainDate = $ev['date'] ?? ''; if (preg_match('/wedding|matrimony|muhurt|nikah|karaj|kalyan|thali|minnu/i', $ev['name'] ?? '')) break; }
+  $evs = array_values($d['events'] ?? []); $mainDate = $evs ? ($evs[wedding_index($evs) ?? count($evs) - 1]['date'] ?? '') : '';
   $chips = array_values(array_filter(['Engagement', 'Haldi', 'Mehendi', 'Sangeet', 'Reception'], fn($c) => !in_array(strtolower($c), $evNames, true)));
   if (count($d['events'] ?? []) < 3 && $chips && (!$paid || $inv['plan'] === 'premium')): ?>
   <section class="card ev-add" id="ev-add">

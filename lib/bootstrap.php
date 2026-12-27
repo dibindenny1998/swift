@@ -562,6 +562,26 @@ function sorted_events(array $d): array
     return $ev;
 }
 
+/**
+ * Which of these functions is the wedding itself? Null when no name says so. Names may be in English or an Indian language.
+ * A henna night or an engagement can carry the word too ("മൈലാഞ്ചി കല്യാണം", "Kalyana Nischayam"), so those, then receptions, are only used
+ * when nothing clearer is there. Same rule as weddingIndex() in assets/invite.js and assets/create.js: keep the three alike.
+ */
+function wedding_index(array $events): ?int
+{
+    $wed = '/wedding|marriage|muhurt|muhoort|kalyan|vivah|nikah|nikkah|thali|minnu|matrimony|shaadi|karaj|maduve|thirumanam|വിവാഹ|കല്യാണ|താലി|മിന്നുകെട്ട|മുഹൂ|നിക്കാഹ|നികാഹ|വേളി|വെഡ്ഡിംഗ|വെഡ്ഡിങ|വെഡിംഗ|വെഡിങ|திருமண|கல்யாண|விவாக|முகூர்த்த|முஹூர்த்த|தாலி|மாங்கல்ய|நிக்காஹ்|వివాహ|పెళ్లి|పెళ్ళి|కళ్యాణ|కల్యాణ|ముహూర్త|మాంగల్య|నిఖా|నికాహ్|विवाह|शादी|लग्न|निकाह|मुहूर्त|आनंद कारज|फेरे|ಮದುವೆ|ವಿವಾಹ|ಕಲ್ಯಾಣ|ಮುಹೂರ್ತ|ಮಾಂಗಲ್ಯ|ಲಗ್ನ|ನಿಕಾಹ್|લગ્ન|বিবাহ|বিয়ে|বিয়ে|ਵਿਆਹ|ਕਾਰਜ/iu';
+    $pre = '/engage|betroth|nischa|nishcha|nichaya|sagai|haldi|mehendi|mehndi|mehandi|henna|mylanchi|mailanchi|manjal|sangeet|pre-?\s?wedding|\beve\b|thalen|നിശ്ചയ|മനസ്സമ്മത|മൈലാഞ്ചി|മഞ്ഞൾ|മഞ്ഞള്|ഹൽദി|മെഹന്ദി|സംഗീത|തലേ|நிச்சய|மருதாணி|மெஹந்தி|ஹல்தி|மஞ்சள்|నిశ్చ|మెహందీ|మెహెందీ|హల్దీ|పసుపు|సంగీత్|కూతురు|కొడుకు|सगाई|मंगनी|साखरपुडा|हल्दी|हळद|मेहंदी|मेहँदी|मेहेंदी|संगीत|ನಿಶ್ಚ|ಮೆಹಂದಿ|ಮೆಹೆಂದಿ|ಅರಿಶಿನ|ಹಳದಿ|ಸಂಗೀತ/iu';
+    $rec = '/reception|walima|വിരുന്ന|സൽക്കാര|സല്ക്കാര|റിസപ്ഷ|വലീമ|வரவேற்பு|ரிசப்ஷன்|రిసెప్షన్|విందు|रिसेप्शन|प्रीतिभोज|स्वागत समारोह|वलीमा|ಆರತಕ್ಷತೆ|ರಿಸೆಪ್ಷನ್/iu';
+    $best = null; $rank = 9;
+    foreach ($events as $i => $e) {
+        $n = str_replace(["\u{200C}", "\u{200D}"], '', (string)(is_array($e) ? ($e['name'] ?? '') : ''));
+        if (!preg_match($wed, $n)) continue;
+        $r = preg_match($pre, $n) ? 2 : (preg_match($rec, $n) ? 1 : 0);
+        if ($r < $rank) { $rank = $r; $best = $i; }
+    }
+    return $best;
+}
+
 /** Public JSON for the renderer, trimmed to what the plan includes. */
 function public_payload(array $inv, ?string $planOverride = null): array
 {

@@ -20,10 +20,7 @@ function theme_bg_color(string $theme): string
 function invite_main_event(array $d): ?array
 {
     $ev = sorted_events($d);
-    foreach ($ev as $e) {
-        if (preg_match('/wedding|marriage|muhurt|kalyan|vivah|nikah|thali|minnu|matrimony|shaadi/i', (string)($e['name'] ?? ''))) return $e;
-    }
-    return $ev[0] ?? null;
+    return $ev[wedding_index($ev) ?? 0] ?? null;
 }
 
 /** Everything drawn on the card, so a change to any of it makes a new card (and a new URL WhatsApp has not cached). */

@@ -490,7 +490,7 @@ try {
         if (mb_strlen($venue) < 2) json_out(['ok' => false, 'error' => 'Add the venue name.'], 422);
         $d = invite_data($inv); $evs = $d['events'] ?? [];
         if (!$evs) json_out(['ok' => false, 'error' => 'Add the wedding date first.'], 422);
-        $k = 0; foreach ($evs as $i => $ev) if (preg_match('/wedding|nikah|matrimony|karaj|kalyan|muhurt/i', $ev['name'] ?? '')) { $k = $i; break; }
+        $k = wedding_index($evs) ?? 0;
         $evs[$k]['venue'] = $venue; if ($place !== '') $evs[$k]['address'] = $place;
         $d['events'] = $evs;
         db()->prepare('UPDATE invites SET data = ?, updated_at = ? WHERE id = ?')->execute([json_encode($d, JSON_UNESCAPED_UNICODE), now(), $inv['id']]);
