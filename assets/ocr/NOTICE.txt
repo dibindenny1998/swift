@@ -1,0 +1,4 @@
+Text recognition and PDF files used by the "upload your wedding card" box.
+tesseract.js 7.0.0, tesseract.js-core 7.0.0, Tesseract language data (eng, mal): Apache License 2.0
+pdf.js (pdfjs-dist 6.5.438), Mozilla: Apache License 2.0
+https://www.apache.org/licenses/LICENSE-2.0

@@ -409,27 +409,38 @@
       evWrap.addEventListener('input', function () { qvenue.value = (data.events[wi()] || {}).venue || ''; });
     }
   }
-  // ---------- upload the printed card: Claude reads it and fills the form ----------
+  // ---------- upload the printed card: read on this phone (assets/cardread.js), nothing is sent ----------
   var cardIn = document.getElementById('card-in');
   if (cardIn) {
     var cardBox = document.getElementById('card-up'), cardMsg = document.getElementById('card-msg');
     var cardSay = function (t, cls) { cardMsg.hidden = false; cardMsg.className = 'card-up-msg' + (cls ? ' ' + cls : ''); cardMsg.textContent = t; };
+    var cardJs = null, cardAuto = {};
+    var cardLoad = function () { return cardJs || (cardJs = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = cardBox.getAttribute('data-src'); s.onload = ok; s.onerror = function () { cardJs = null; no(new Error('load')); }; document.head.appendChild(s); })); };
+    // start fetching the reader while they pick the photo
+    cardIn.addEventListener('click', function () { cardLoad().then(function () { window.CardReader.warm(); }).catch(function () {}); });
     cardIn.addEventListener('change', function () {
       var f = cardIn.files[0]; cardIn.value = '';
       if (!f) return;
-      if (f.size > 10 * 1024 * 1024) { cardSay('That file is over 10 MB. Try a smaller photo.', 'bad'); return; }
-      cardBox.classList.add('busy'); cardSay('Reading your card… this takes about 20 seconds.');
-      var fd = new FormData(); fd.append('card', f, f.name || 'card');
-      fetch('/api.php?a=read_card', { method: 'POST', body: fd })
-        .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+      if (f.size > 40 * 1024 * 1024) { cardSay('That file is very large. Try a photo or a screenshot of the card.', 'bad'); return; }
+      cardBox.classList.add('busy'); cardSay('Reading your card…');
+      var cardSlow = setTimeout(function () { cardSay('Still reading your card. The first time takes a little longer…'); }, 9000), cardStop;
+      Promise.race([
+        cardLoad().then(function () { return window.CardReader.read(f); }),
+        new Promise(function (_, no) { cardStop = setTimeout(function () { no(new Error('slow')); }, 120000); })
+      ])
         .then(function (j) {
           cardBox.classList.remove('busy');
-          if (!j.ok) { cardSay(j.error || "We couldn't read your card. Please type your details.", 'bad'); return; }
-          var c = j.data, n = 0;
+          clearTimeout(cardSlow); clearTimeout(cardStop);
+          if (!j.ok) { cardSay('That photo is hard to read. Try a brighter, closer photo of the card, or type your details below.', 'bad'); return; }
+          var c = j.data, n = 0, named = 0;
+          // they may have typed the names in the other order from the card: keep each family with its own person
+          var first = function (v) { return String(v || '').trim().toLowerCase().split(/\s+/)[0]; }, t1 = first(form.elements.p1.value), t2 = first(form.elements.p2.value);
+          if ((t1 && t1 === first(c.p2) && t1 !== first(c.p1)) || (t2 && t2 === first(c.p1) && t2 !== first(c.p2))) [['p1', 'p2'], ['p1_family', 'p2_family']].forEach(function (k) { var x = c[k[0]]; c[k[0]] = c[k[1]]; c[k[1]] = x; });
           ['p1', 'p2', 'p1_family', 'p2_family', 'about_p1', 'about_p2', 'intro', 'line', 'closing', 'contact_name', 'contact_phone'].forEach(function (k) {
-            if (!c[k]) return;
-            data[k] = c[k]; n++;
-            var el = form.elements[k]; if (el) el.value = c[k];
+            var el = form.elements[k];
+            if (!c[k] || (el && el.value.trim() && el.value !== cardAuto[k])) return;   // keep what they typed
+            data[k] = cardAuto[k] = c[k]; n++; if (k === 'p1' || k === 'p2') named++;
+            if (el) el.value = c[k];
           });
           var evs = (c.events || []).filter(function (e) { return e.date || e.venue; });
           if (evs.length) { data.events = evs; drawEvents(); evWrap.dispatchEvent(new Event('input')); }
@@ -437,14 +448,15 @@
           var more = form.querySelector('details.more-opt'); if (more && (c.p1_family || c.p2_family || c.intro || c.line)) more.open = true;
           changed('hero'); changed('events');
           var bits = [];
-          if (c.p1 || c.p2) bits.push('names');
+          if (named === 2) bits.push('names');
           if (c.p1_family || c.p2_family) bits.push('families');
-          if (evs.length) bits.push(evs.length === 1 ? '1 event' : evs.length + ' events (' + evs.map(function (e) { return e.name; }).join(', ') + ')');
-          cardSay(bits.length ? 'Done! We filled in your ' + bits.join(', ') + '. Please check everything below before you continue.' : 'We read your card. Please check the details below.', 'ok');
+          if (evs.length) bits.push(evs.length === 1 ? (evs[0].date && evs[0].venue ? 'date and venue' : 'event') : evs.length + ' events (' + evs.map(function (e) { return e.name; }).join(', ') + ')');
+          if (evs.length && !(c.p1 && c.p2) && !(form.elements.p1.value && form.elements.p2.value)) cardSay('Done! We filled in your ' + bits.join(', ') + '. Now add your names.', 'ok');
+          else cardSay(bits.length ? 'Done! We filled in your ' + bits.join(', ') + '. Change anything you like below.' : 'Done! Change anything you like below.', 'ok');
           try { fbq('trackCustom', 'CardRead', { fields: n, events: evs.length }); } catch (x) {}
           var p1 = form.elements.p1; if (p1) p1.scrollIntoView({ behavior: 'smooth', block: 'center' });
         })
-        .catch(function () { cardBox.classList.remove('busy'); cardSay("We couldn't reach the server. Check your internet, or type your details.", 'bad'); });
+        .catch(function (e) { clearTimeout(cardSlow); clearTimeout(cardStop); cardBox.classList.remove('busy'); cardSay(e && e.message === 'image' ? 'We could not open that file. Try a photo or a screenshot of the card.' : 'We could not read your card just now. Please type your details below.', 'bad'); });
     });
   }
   function THEMES_OK() { var i = form.querySelector('input[name=theme]:checked'); return i && !i.disabled; }
