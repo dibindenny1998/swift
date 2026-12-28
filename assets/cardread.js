@@ -487,7 +487,7 @@ var DP = '(രാവിലെ|പകൽ|പുലർച്ചെ|ഉച്ച\\S
   var SHAPE = null, KEYS = ['ml', 'ta', 'hi', 'te', 'kn', 'en'];
   function shapes() {
     var un = function (q) { var t = atob(q[1]), o = new Float32Array(t.length); for (var i = 0; i < t.length; i++) o[i] = (t.charCodeAt(i) << 24 >> 24) * q[0]; return o; };
-    return SHAPE || (SHAPE = fetch(BASE + 'scripts-1.json').then(function (r) { if (!r.ok) throw new Error('shapes'); return r.json(); }).then(function (m) { m.a = un(m.a); m.c = un(m.c); return m; }).catch(function () { SHAPE = null; return null; }));
+    return SHAPE || (SHAPE = fetch(BASE + 'scripts-1.js').then(function (r) { if (!r.ok) throw new Error('shapes'); return r.json(); }).then(function (m) { m.a = un(m.a); m.c = un(m.c); return m; }).catch(function () { SHAPE = null; return null; }));
   }
   function look(page, ls) {
     return shapes().then(function (m) {
