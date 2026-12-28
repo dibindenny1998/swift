@@ -425,7 +425,7 @@
       cardBox.classList.add('busy'); cardSay('Reading your card…');
       var cardSlow = setTimeout(function () { cardSay('Still reading your card. The first time takes a little longer…'); }, 9000), cardStop;
       Promise.race([
-        cardLoad().then(function () { return window.CardReader.read(f); }),
+        cardLoad().then(function () { return window.CardReader.read(f, { both: 'ml' }[data.lang] || String(data.lang || '').replace('both-', '')); }),
         new Promise(function (_, no) { cardStop = setTimeout(function () { no(new Error('slow')); }, 120000); })
       ])
         .then(function (j) {
@@ -452,6 +452,7 @@
           if (c.p1_family || c.p2_family) bits.push('families');
           if (evs.length) bits.push(evs.length === 1 ? (evs[0].date && evs[0].venue ? 'date and venue' : 'event') : evs.length + ' events (' + evs.map(function (e) { return e.name; }).join(', ') + ')');
           if (evs.length && !(c.p1 && c.p2) && !(form.elements.p1.value && form.elements.p2.value)) cardSay('Done! We filled in your ' + bits.join(', ') + '. Now add your names.', 'ok');
+          else if (evs.some(function (e) { return !e.date; })) cardSay('Done! We filled in your ' + bits.join(', ') + '. Now add the date' + (evs.length > 1 ? 's' : '') + ' of your wedding.', 'ok');
           else cardSay(bits.length ? 'Done! We filled in your ' + bits.join(', ') + '. Change anything you like below.' : 'Done! Change anything you like below.', 'ok');
           try { fbq('trackCustom', 'CardRead', { fields: n, events: evs.length }); } catch (x) {}
           var p1 = form.elements.p1; if (p1) p1.scrollIntoView({ behavior: 'smooth', block: 'center' });
