@@ -414,6 +414,30 @@
   if (cardIn) {
     var cardBox = document.getElementById('card-up'), cardMsg = document.getElementById('card-msg');
     var cardSay = function (t, cls) { cardMsg.hidden = false; cardMsg.className = 'card-up-msg' + (cls ? ' ' + cls : ''); cardMsg.textContent = t; };
+    // the bar follows the reader's real steps and keeps creeping a little, so it never looks stuck
+    var cardBar = document.getElementById('card-bar'), cardFill = cardBar.firstElementChild, cardAt = 0, cardTo = 0, cardTick = 0, cardNext = '', cardShown = 0, cardT0 = 0, cardSecs = 0, cardUrl = '';
+    var cardWait = document.getElementById('card-wait'), cardNow = document.getElementById('card-now'), cardLeft = document.getElementById('card-left'), cardScan = document.getElementById('card-scan'), cardPic = document.getElementById('card-pic');
+    cardPic.onload = function () { cardScan.hidden = false; }; cardPic.onerror = function () { cardScan.hidden = true; };
+    // roughly how long is left, from how fast it has gone so far; it only goes back up if things turn out much slower
+    var cardTime = function () {
+      var gone = (Date.now() - cardT0) / 1000, sure = Math.min(1, cardAt * 1.6), left = (1 - cardAt) * (14 * (1 - sure) + gone / Math.max(cardAt, .03) * sure), step = [5, 10, 15, 20, 30, 45, 60].filter(function (s) { return left <= s * 1.15; })[0] || 60;
+      if (!cardSecs || step < cardSecs || step > cardSecs * 1.9) cardSecs = step;
+      cardLeft.textContent = cardAt > .9 ? 'Almost done' : cardSecs >= 60 ? 'About a minute left' : cardSecs <= 5 ? 'A few seconds left' : 'About ' + cardSecs + ' seconds left';
+    };
+    var cardStep = function (at, words) { if (at > cardTo) cardTo = Math.min(at, .97); if (words) cardNext = words; };
+    var cardDraw = function () { cardFill.style.width = (cardAt * 100).toFixed(1) + '%'; cardBar.setAttribute('aria-valuenow', Math.round(cardAt * 100)); };
+    var cardTip = 0, cardTips = ['Your photo stays on your phone. We don’t upload it.', 'You won’t have to type all this yourself.', 'You can change anything once it’s filled in.', 'It’s only this slow the first time.'];
+    var cardGo = function (f) {
+      cardT0 = Date.now(); cardSecs = 0; cardMsg.hidden = true; cardScan.hidden = true; if (/^image\//.test(f.type)) { cardUrl = URL.createObjectURL(f); cardPic.src = cardUrl; }
+      cardAt = 0; cardTo = .03; cardShown = 0; cardNext = 'Opening your card…'; cardDraw(); cardWait.hidden = false; clearInterval(cardTick);
+      var tick = function () {
+        cardAt += cardAt < cardTo ? Math.max(.002, (cardTo - cardAt) * .14) : Math.max(0, Math.min(.985, cardTo + .09) - cardAt) * .012; cardDraw(); cardTime();
+        if (cardNext && Date.now() - cardShown > 1100) { cardNow.textContent = cardNext; cardNext = ''; cardShown = Date.now(); }   // long enough to read each line
+        else if (!cardNext && Date.now() - cardShown > 4500) { cardNow.textContent = cardTips[cardTip++ % cardTips.length]; cardShown = Date.now(); }   // a long step: say something new
+      };
+      tick(); cardTick = setInterval(tick, 120);
+    };
+    var cardEnd = function () { clearInterval(cardTick); cardNext = ''; cardWait.hidden = true; if (cardUrl) { URL.revokeObjectURL(cardUrl); cardUrl = ''; } };
     var cardJs = null, cardAuto = {};
     var cardLoad = function () { return cardJs || (cardJs = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = cardBox.getAttribute('data-src'); s.onload = ok; s.onerror = function () { cardJs = null; no(new Error('load')); }; document.head.appendChild(s); })); };
     // start fetching the reader while they pick the photo
@@ -422,15 +446,20 @@
       var f = cardIn.files[0]; cardIn.value = '';
       if (!f) return;
       if (f.size > 40 * 1024 * 1024) { cardSay('That file is very large. Try a photo or a screenshot of the card.', 'bad'); return; }
-      cardBox.classList.add('busy'); cardSay('Reading your card…');
-      var cardSlow = setTimeout(function () { cardSay('Still reading your card. The first time takes a little longer…'); }, 9000), cardStop;
+      cardBox.classList.add('busy'); cardGo(f);
+      var cardStop;
       Promise.race([
-        cardLoad().then(function () { return window.CardReader.read(f, { both: 'ml' }[data.lang] || String(data.lang || '').replace('both-', '')); }),
+        cardLoad().then(function () { return window.CardReader.read(f, { both: 'ml' }[data.lang] || String(data.lang || '').replace('both-', ''), cardStep); }),
         new Promise(function (_, no) { cardStop = setTimeout(function () { no(new Error('slow')); }, 120000); })
       ])
         .then(function (j) {
+          if (!j.ok) return j;
+          cardTo = cardAt = 1; clearInterval(cardTick); cardDraw(); cardNow.textContent = 'Filling in your details…'; cardLeft.textContent = 'Almost done';
+          return new Promise(function (ok) { setTimeout(function () { ok(j); }, 700); });
+        })
+        .then(function (j) {
           cardBox.classList.remove('busy');
-          clearTimeout(cardSlow); clearTimeout(cardStop);
+          cardEnd(); clearTimeout(cardStop);
           if (!j.ok) { cardSay('That photo is hard to read. Try a brighter, closer photo of the card, or type your details below.', 'bad'); return; }
           var c = j.data, n = 0, named = 0;
           // they may have typed the names in the other order from the card: keep each family with its own person
@@ -457,7 +486,7 @@
           try { fbq('trackCustom', 'CardRead', { fields: n, events: evs.length }); } catch (x) {}
           var p1 = form.elements.p1; if (p1) p1.scrollIntoView({ behavior: 'smooth', block: 'center' });
         })
-        .catch(function (e) { clearTimeout(cardSlow); clearTimeout(cardStop); cardBox.classList.remove('busy'); cardSay(e && e.message === 'image' ? 'We could not open that file. Try a photo or a screenshot of the card.' : 'We could not read your card just now. Please type your details below.', 'bad'); });
+        .catch(function (e) { cardEnd(); clearTimeout(cardStop); cardBox.classList.remove('busy'); cardSay(e && e.message === 'image' ? 'We could not open that file. Try a photo or a screenshot of the card.' : 'We could not read your card just now. Please type your details below.', 'bad'); });
     });
   }
   function THEMES_OK() { var i = form.querySelector('input[name=theme]:checked'); return i && !i.disabled; }

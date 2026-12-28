@@ -92,6 +92,7 @@ site_head(($editing ? 'Edit your invite' : 'Make your wedding website free') . '
       <?php if (!$editing): ?>
       <div class="card-up" id="card-up" data-src="<?= e(asset('assets/cardread.js')) ?>">
         <label class="card-up-btn"><input type="file" id="card-in" accept="image/*,application/pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span><b>Have your wedding card? Upload it</b><small>A photo or PDF. We fill in the families, dates and venues for you.</small></span></label>
+        <div class="card-wait" id="card-wait" hidden><span class="card-scan" id="card-scan" hidden><img alt="" id="card-pic"></span><div><div class="card-bar" id="card-bar" role="progressbar" aria-label="Reading your card" aria-valuemin="0" aria-valuemax="100"><i></i></div><p class="card-now" id="card-now" role="status"></p><p class="card-left" id="card-left"></p></div></div>
         <p class="card-up-msg" id="card-msg" role="status" hidden></p>
       </div>
       <p class="card-or" id="card-or"><span>or type them</span></p>

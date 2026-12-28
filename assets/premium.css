@@ -399,6 +399,20 @@ body.on-quick .prev-fab { display: none !important; }
 .card-up.busy .card-up-btn { pointer-events: none; opacity: .75; }
 .card-up.busy .card-up-btn svg { animation: cardPulse 1.2s ease-in-out infinite; }
 @keyframes cardPulse { 50% { opacity: .35; } }
+.card-wait { display: flex; align-items: center; gap: 16px; margin: 14px 2px 0; }
+.card-wait[hidden], .card-scan[hidden] { display: none; }
+.card-wait > div { flex: 1; min-width: 0; }
+.card-scan { position: relative; flex: none; width: 76px; height: 104px; border-radius: 10px; overflow: hidden; background: #FBEAF0; box-shadow: 0 6px 18px rgba(142,36,70,.18); }
+.card-scan img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card-scan::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 34px; background: linear-gradient(180deg, transparent, rgba(232,176,92,.55)); border-bottom: 2px solid #E0A850; animation: cardScan 2.2s ease-in-out infinite alternate; }
+@keyframes cardScan { from { transform: translateY(-34px); } to { transform: translateY(104px); } }
+.card-now { margin: 10px 0 0; min-height: 2.7em; line-height: 1.35; font-weight: 600; color: var(--wine); }
+.card-left { margin: 2px 0 0; font-size: .88rem; color: var(--ink-2); }
+.card-bar { height: 10px; border-radius: 99px; background: #F6E3E6; overflow: hidden; }
+.card-bar i { position: relative; display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #8E2446, #C98A3A); transition: width .14s linear; overflow: hidden; }
+.card-bar i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.5), transparent); animation: cardShine 1.6s linear infinite; }
+@keyframes cardShine { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .card-bar i::after { animation: none; opacity: 0; } .card-scan::after { animation: none; opacity: 0; } }
 .card-up-msg { margin: 10px 2px 0; font-size: .92rem; color: var(--ink-2); }
 .card-up-msg.ok { color: #1F7A4D; }
 .card-up-msg.bad { color: #B3392F; }

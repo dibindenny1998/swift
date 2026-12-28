@@ -275,10 +275,18 @@ var DP = '(രാവിലെ|പകൽ|പുലർച്ചെ|ഉച്ച\\S
 
   // ================= in the browser =================
   var BASE = root.CARD_OCR_BASE || '/assets/ocr/', libs = {}, workers = {};
+  var tell = null, lo = 0, hi = 0, doing = '', NAMES = { mal: 'Malayalam', tam: 'Tamil', hin: 'Hindi', tel: 'Telugu', kan: 'Kannada' };
+  /* what is happening right now, for the bar on the page: how far (0 to 1) and in words */
+  function say(at, words) { if (tell) try { tell(at, words); } catch (e) {} }
+  function part(f, words) { say(lo + (hi - lo) * f, words); }
+  function heard(m) {
+    if (m.status === 'recognizing text') { if (doing === 'read') part(m.progress * .6); }
+    else if (/^loading language/.test(m.status)) { if (doing === 'get') say(.06 + .24 * m.progress); else if (doing === 'find') part(.1 + .7 * m.progress); }
+  }
   function script(src) { return libs[src] || (libs[src] = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { delete libs[src]; no(new Error('load ' + src)); }; document.head.appendChild(s); })); }
   function worker(lang) {
     return workers[lang] || (workers[lang] = script(BASE + 'tesseract.min.js').then(function () {
-      return root.Tesseract.createWorker(lang.split('+'), 1, { workerPath: BASE + 'worker.min.js', corePath: BASE.replace(/\/$/, ''), langPath: BASE + 'lang', workerBlobURL: false });
+      return root.Tesseract.createWorker(lang.split('+'), 1, { workerPath: BASE + 'worker.min.js', corePath: BASE.replace(/\/$/, ''), langPath: BASE + 'lang', workerBlobURL: false, logger: heard });
     }).catch(function (e) { delete workers[lang]; throw e; }));
   }
   function canvas(w, h) { var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
@@ -360,6 +368,7 @@ var DP = '(രാവിലെ|പകൽ|പുലർച്ചെ|ഉച്ച\\S
     for (var i = 1; i < ls.length; i++) { var a = ls[i - 1].b.y1, b = ls[i].b.y0; if (b - a > med * 2.3 && b - a < med * 9 && i < 12) gaps.push({ t: '', h: Math.min((b - a) * .5, med * 3.2), c: 0, y: a + 1, b: { x0: L, x1: Rr, y0: a, y1: b }, gap: 1 }); }
     gaps.sort(function (a, b) { return (b.b.y1 - b.b.y0) - (a.b.y1 - a.b.y0); }).slice(0, 3).forEach(function (l) { ls.push(l); job.push([l, 48], [l, 32]); });
     if (!job.length) return Promise.resolve(ls);
+    doing = 'look'; part(.62, 'Taking a closer look at the names…');
     var q = w.setParameters({ tessedit_pageseg_mode: '7' });
     job.forEach(function (J) {
       q = q.then(function () {
@@ -376,7 +385,10 @@ var DP = '(രാവിലെ|പകൽ|പുലർച്ചെ|ഉച്ച\\S
     return q.then(function () { return w.setParameters({ tessedit_pageseg_mode: '3' }); }).then(function () { return ls.filter(function (l) { return l.t; }).sort(function (a, b) { return a.y - b.y; }); });
   }
   function pass(lang, pages, eng) {
+    var own = NAMES[lang.slice(0, 3)]; lo = own ? .74 : .3; hi = own ? .97 : .5; doing = own ? '' : 'get';
+    if (!own) say(.06, 'Getting ready to read your card…');
     return worker(lang).then(function (w) {
+      doing = 'read'; part(0, own ? 'Reading the ' + own + ' words…' : 'Reading the words on your card…');
       var ls = [], q = Promise.resolve(), off = 0, words = [];
       pages.forEach(function (c, n) { q = q.then(function () { return w.recognize(c, { rotateAuto: true }, { text: true, blocks: true }); }).then(function (r) { words.push(wordsOf(r.data).filter(function (x) { return x.confidence > 55 && /^[("']?\d[\d.:,\/-]*[)"']?$/.test(x.text); })); return again(w, c, linesOf(r.data, 0, eng && eng[n])); }).then(function (l) { return check(c, l); }).then(function (l) { l.forEach(function (z) { z.y += off; ls.push(z); }); off += c.height; }); });
       return q.then(function () { return { d: parse(ls), good: ls.reduce(function (n, l) { return n + (l.c > 70 ? l.t.length : 0); }, 0), lines: ls, words: words }; });
@@ -391,6 +403,7 @@ var DP = '(രാവിലെ|പകൽ|പുലർച്ചെ|ഉച്ച\\S
       return !(weekday(t) >= 0 && sound(t, today));
     }).slice(0, 8);
     if (!todo.length) return Promise.resolve(ls);
+    doing = 'check'; part(.8, 'Checking your dates…');
     return worker('eng').then(function (w) {
       var q = w.setParameters({ tessedit_pageseg_mode: '7' });
       todo.forEach(function (l) {
@@ -449,18 +462,73 @@ var DP = '(രാവിലെ|പകൽ|പുലർച്ചെ|ഉച്ച\\S
     });
     return { c: t, s: 1, hang: hang / pick.length };
   }
+  /* the look of one line of text: which way the strokes run, in small squares, one row per stretch of the line */
+  function strokes(src, b) {
+    var h = b.y1 - b.y0, w = b.x1 - b.x0, W = Math.min(960, Math.round(w * 40 / h)), out = [];
+    if (h < 8 || W < 80) return out;
+    var t = canvas(W, 40), x = t.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.fillStyle = '#fff'; x.fillRect(0, 0, W, 40); x.drawImage(src, b.x0, b.y0, w, h, 0, 0, W, 40);
+    var p = x.getImageData(0, 0, W, 40).data, g = new Float32Array(W * 40), i, X, Y;
+    for (i = 0; i < g.length; i++) g[i] = p[i * 4] * .3 + p[i * 4 + 1] * .59 + p[i * 4 + 2] * .11;
+    for (var at = 0; at + 80 <= W; at += 40) {
+      var f = new Float32Array(400), sum = 0;
+      for (Y = 1; Y < 39; Y++) for (X = Math.max(1, at); X < Math.min(W - 1, at + 80); X++) {
+        i = Y * W + X; var dx = g[i + 1] - g[i - 1], dy = g[i + W] - g[i - W], m = Math.sqrt(dx * dx + dy * dy); if (m < 24) continue;
+        var a = (Math.atan2(dy, dx) / Math.PI + 1) * 8 % 8, k = Math.floor(a), r = a - k, c = ((Y >> 3) * 10 + ((X - at) >> 3)) * 8;
+        f[c + k] += m * (1 - r); f[c + (k + 1) % 8] += m * r; sum += m;
+      }
+      if (sum < 25000) continue;                                 // hardly any ink here
+      for (i = 0, sum = 0; i < 400; i++) { f[i] = Math.sqrt(f[i]); sum += f[i] * f[i]; }
+      sum = 20 / Math.sqrt(sum); for (i = 0; i < 400; i++) f[i] *= sum;
+      out.push(f);
+    }
+    return out;
+  }
+  /* a small table learnt from many fonts says which script the strokes look like, so only that one is downloaded */
+  var SHAPE = null, KEYS = ['ml', 'ta', 'hi', 'te', 'kn', 'en'];
+  function shapes() {
+    var un = function (q) { var t = atob(q[1]), o = new Float32Array(t.length); for (var i = 0; i < t.length; i++) o[i] = (t.charCodeAt(i) << 24 >> 24) * q[0]; return o; };
+    return SHAPE || (SHAPE = fetch(BASE + 'scripts-1.json').then(function (r) { if (!r.ok) throw new Error('shapes'); return r.json(); }).then(function (m) { m.a = un(m.a); m.c = un(m.c); return m; }).catch(function () { SHAPE = null; return null; }));
+  }
+  function look(page, ls) {
+    return shapes().then(function (m) {
+      var pick = (ls || []).filter(function (l) { var w = l.b.x1 - l.b.x0, h = l.b.y1 - l.b.y0; return l.c < 85 && h > 14 && h < 150 && w > h * 2 && w < page.width * .97; }).sort(function (a, b) { return (b.b.x1 - b.b.x0) / b.h - (a.b.x1 - a.b.x0) / a.h; }).slice(0, 10);
+      if (!m) return null;
+      if (!pick.length) return (ls || []).length > 5 ? 'en' : null;      // English could read all of it
+      var all6 = 0, sum = { ml: 0, ta: 0, hi: 0, te: 0, kn: 0 }, n = 0;
+      pick.forEach(function (l) {
+        strokes(page, l.b).forEach(function (f) {
+          var h = [], z = [], i, j, v, top = -1e9, all = 0;
+          for (j = 0; j < m.h; j++) { v = m.b[j]; for (i = 0; i < 400; i++) v += f[i] * m.a[i * m.h + j]; h.push(v > 0 ? v : 0); }
+          for (j = 0; j < 6; j++) { v = m.d[j]; for (i = 0; i < m.h; i++) v += h[i] * m.c[i * 6 + j]; z.push(v); if (v > top) top = v; }
+          z = z.map(function (v) { v = Math.exp(v - top); all += v; return v; }).map(function (v) { return v / all; });
+          all6++; var own = 1 - z[5]; n += own; for (j = 0; j < 5; j++) sum[KEYS[j]] += z[j];
+        });
+      });
+      if (all6 > 5 && n < all6 * .15) return 'en';
+      if (n < 2) return null;
+      for (var k in sum) sum[k] /= n;
+      return sum;
+    }).catch(function () { return null; });
+  }
   function script_(page, hint, ls) {
+    lo = .5; hi = .74; doing = 'find'; part(0, 'Finding the language of your card…');
+    return look(page, ls).then(function (like) { return like === 'en' ? null : script2(page, hint, ls, like); });
+  }
+  function script2(page, hint, ls, looks) {
     var order = NAT.slice(), first = function (k) { order.sort(function (a, b) { return (b.k === k) - (a.k === k); }); }, st = strip(page, ls);
     var nav = (root.navigator && navigator.languages || []).map(function (l) { return l.slice(0, 2); });
     ['kn', 'te', 'hi', 'ta', 'ml'].forEach(function (k) { if (nav.indexOf(k) >= 0) first(k); });
     if (hint) first(hint);
     if (st.hang >= .5) first('hi');
-    root.CardReader.found = (root.CardReader.found || []).concat(Math.round(st.hang * 100), st.s);
+    if (looks) order.sort(function (a, b) { return looks[b.k] - looks[a.k]; });
+    if (looks && looks[order[0].k] > .5) order = order.filter(function (l, i) { return i < 2 || looks[l.k] > .12; });
+    root.CardReader.found = (root.CardReader.found || []).concat(Math.round(st.hang * 100), st.s, looks ? order.map(function (l) { return l.k + Math.round(looks[l.k] * 100); }).join(' ') : 'none');
     var t = canvas(st.c.width * st.s, st.c.height * st.s), x = t.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(st.c, 0, 0, t.width, t.height);
     var tried = [];
     return order.reduce(function (q, l) {
       return q.then(function (got) {
         if (got) return got;
+        part(.1, looks && looks[l.k] > .5 ? 'It looks like a ' + NAMES[l.f] + ' card. Getting the ' + NAMES[l.f] + ' letters…' : 'Finding the language of your card…');
         return worker(l.f + '+eng').then(function (w) { return w.recognize(t, { rotateAuto: true }, { text: true, blocks: true }); }).then(function (r) {
           var sure = 0, seen = 0; wordsOf(r.data).forEach(function (w) { var n = (w.text.match(l.u) || []).length; seen += n; if (w.confidence > 75) sure += n; });
           root.CardReader.found.push(l.k, sure, seen);
@@ -476,14 +544,17 @@ var DP = '(രാവിലെ|പകൽ|പുലർച്ചെ|ഉച്ച\\S
       return tried.length && tried[0][0] >= 10 && tried[0][0] > 4 * (tried[1] ? tried[1][0] : 0) ? tried[0][1] : null;
     });
   }
-  function read(file, hint) {
+  function read(file, hint, onStep) {
+    tell = onStep || null; say(.03, 'Opening your card…'); shapes();
     return open(file).then(function (pages) { return pages.map(flatten); }).then(function (pages) {
       return both(pages, hint).then(function (r) {
         if (score(r.d) >= 4 || pages.length > 1 || r.good > 40) return r;
         // hardly anything readable: the photo may be lying on its side
+        say(.5, 'Your photo may be sideways. Turning it around…');
         return both([turn(pages[0], 1)], hint).then(function (a) { return score(a.d) >= 4 ? a : both([turn(pages[0], -1)], hint).then(function (b) { return [r, a, b].sort(function (x, y) { return score(y.d) - score(x.d); })[0]; }); });
       });
-    }).then(function (r) { root.CardReader.last = r; return score(r.d) >= 2 ? { ok: true, data: r.d } : { ok: false }; });
+    })
+    .then(function (r) { root.CardReader.last = r; tell = null; return score(r.d) >= 2 ? { ok: true, data: r.d } : { ok: false }; });
   }
   function turn(c, dir) { var t = canvas(c.height, c.width), x = t.getContext('2d'); x.translate(t.width / 2, t.height / 2); x.rotate(dir * Math.PI / 2); x.drawImage(c, -c.width / 2, -c.height / 2); return t; }
   function both(pages, hint) {
@@ -499,5 +570,5 @@ var DP = '(രാവിലെ|പകൽ|പുലർച്ചെ|ഉച്ച\\S
         }).catch(function () { return en; });
       });
   }
-  root.CardReader = { read: read, parse: parse, warm: function () { worker('eng').catch(function () {}); } };
+  root.CardReader = { read: read, parse: parse, warm: function () { worker('eng').catch(function () {}); shapes(); } };
 })(typeof window !== 'undefined' ? window : globalThis);
