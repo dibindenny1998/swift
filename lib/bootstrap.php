@@ -742,6 +742,12 @@ function capi_purchase(array $inv, int $amountPaise): void
     capi_send($inv, 'Purchase', ['currency' => 'INR', 'value' => $amountPaise / 100, 'content_name' => 'Wedding invite'], 'inv_' . $inv['id'], false);
 }
 
+/** One id per couple per day for "went to pay", so Meta counts the browser's and the server's copy once. */
+function checkout_event_id(array $inv): string
+{
+    return 'ic_' . $inv['id'] . '_' . date('Ymd');
+}
+
 /**
  * Send one event to the Meta Conversions API. The browser pixel sends the same event with the
  * same event_id, so Meta counts it once. Does nothing until a pixel id and CAPI token are set.
@@ -851,8 +857,9 @@ function site_head(string $title, string $desc = '', string $ogImage = '/assets/
         . '<link rel="stylesheet" href="' . asset('assets/site.css') . '">'
         . '<link rel="stylesheet" href="' . asset('assets/premium.css') . '">'
         . $extraHead . $ld
-        // tracking scripts load 2s after the page, so early taps stay fast; their queues start now, so no event is lost
-        . pixel_snippet() . clarity_snippet()
+        // tracking scripts load 2s after the page, so early taps stay fast; their queues start now, so no event is lost.
+        // someone arriving from an ad gets the pixel at once, so a quick leaver is still counted
+        . pixel_snippet(!empty($_GET['fbclid']) || !empty($_GET['utm_source'])) . clarity_snippet()
         . '<script>(function(){try{var q=new URLSearchParams(location.search);if(q.get("utm_source")||q.get("utm_campaign")||q.get("fbclid"))localStorage.setItem("wl_attr",JSON.stringify({utm_source:q.get("utm_source")||"",utm_campaign:q.get("utm_campaign")||"",fbclid:q.get("fbclid")||"",t:Date.now()}))}catch(e){}})();</script>'
         . '</head>';
 }

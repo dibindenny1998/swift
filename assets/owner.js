@@ -215,14 +215,18 @@
     });
   }
 
+  var icSent = false;
   function startPay(btn, chosen, skipInApp) {
+    // tell Meta once that this couple went to pay, signed in or not; the server repeats it with the same id
+    if (chosen !== 'free' && !icSent) {
+      icSent = true;
+      try { fbq('track', 'InitiateCheckout', { value: C.paid ? (C.upgrades[chosen] || 0) : C.prices[chosen], currency: 'INR', content_name: 'Wedding invite' }, { eventID: C.icid }); } catch (e) {}
+    }
     if (IN_APP && !skipInApp && chosen !== 'free') return payHere(chosen).then(function () { startPay(btn, chosen, true); }, function () {});
     var err = document.getElementById('pay-err');
     var original = btn.textContent;
     err.textContent = '';
     btn.disabled = true; btn.textContent = 'Opening payment…';
-    var value = C.paid ? (C.upgrades[chosen] || 0) : C.prices[chosen];
-    if (C.signedIn) try { fbq('track', 'InitiateCheckout', { value: value, currency: 'INR' }); } catch (e) {}
     function reset(msg) { btn.disabled = false; btn.textContent = original; if (msg) err.textContent = msg; }
 
     // sign in first, so the couple can always come back to their website

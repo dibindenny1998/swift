@@ -358,6 +358,7 @@ try {
             apply_payment(array_merge($inv, ['pending_plan' => $plan]), 0, 'credit-' . rand_hex(3), !payments_live());
             json_out(['ok' => true, 'free' => true]);
         }
+        capi_send(find_invite('token', $inv['token']), 'InitiateCheckout', ['currency' => 'INR', 'value' => $amount / 100, 'content_name' => 'Wedding invite'], checkout_event_id($inv));
         if (!payments_live()) json_out(['ok' => true, 'demo' => true, 'amount' => $amount, 'launch' => launch_spot()]);
         // a fresh order id, then Cashfree's checkout (or PayU's signed form if only PayU is set up)
         $txnid = 'WL' . $inv['id'] . 'T' . time() . strtoupper(rand_hex(2));

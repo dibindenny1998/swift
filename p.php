@@ -59,7 +59,7 @@ if ($paid) foreach (['premium'] as $up) {
 }
 
 $cfg = [
-    't' => $inv['token'], 'paid' => $paid, 'plan' => $inv['plan'], 'data' => $d,
+    't' => $inv['token'], 'icid' => checkout_event_id($inv), 'paid' => $paid, 'plan' => $inv['plan'], 'data' => $d,
     'prices' => ['free' => 0, 'standard' => $ps, 'premium' => $pp], 'upgrade' => $upgradeDiff, 'upgrades' => $upgrades, 'defaultPlan' => $defaultPlan,
     'rank' => PLAN_RANK, 'tierNames' => TIER_NAMES, 'live' => payments_live(),
     'signedIn' => (bool)current_user(), 'hasEmail' => !empty($inv['email']), 'hasPhone' => !empty($inv['phone']), 'trialDays' => TRIAL_DAYS, 'hasDetails' => (bool)$cust, 'prefill' => ['phone' => $inv['phone'] ?: '', 'email' => $inv['email'] ?: '', 'name' => ''], 'states' => INDIAN_STATES,
@@ -151,7 +151,7 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
     <?php if (!$hasVenue): ?>
     <form class="mk-venue" id="mk-venue" novalidate>
       <label for="mk-v">Wedding venue <small>(guests get directions)</small></label>
-      <div class="mk-row"><input id="mk-v" maxlength="80" autocomplete="off" placeholder="St. Mary's Church, Kochi"><button class="btn alt">Save</button></div>
+      <div class="mk-row"><input id="mk-v" maxlength="80" autocomplete="off" placeholder="Hall or venue, city"><button class="btn alt">Save</button></div>
     </form>
     <?php endif; ?>
     <p class="keep-msg" id="mk-msg" role="status"></p>

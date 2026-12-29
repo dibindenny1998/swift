@@ -1279,6 +1279,8 @@ body.qs-on .theme-pick { order: 5; }
 body.qs-on .panel[data-step="0"] .err { order: 6; }
 body.qs-on .qs-btns { order: 7; } body.qs-on .qs-note { order: 8; }
 body.qs-on .qs-note { display: block; order: 8; margin-top: 16px; }
+.qs-promise { display: none; }
+body.qs-on .qs-promise { display: block; flex: 0 0 100%; margin: 0; text-align: center; font-size: 1rem; color: var(--plum); }
 body.qs-on .steps-nav { display: none; }
 @media (max-width: 900px) {
   body.qs-on .builder { padding-top: 8px; }

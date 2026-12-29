@@ -81,7 +81,7 @@ site_head(($editing ? 'Edit your invite' : 'Make your wedding website free') . '
       </div>
       <?php endif; ?>
       <p class="err" role="alert"></p>
-      <div class="nav-btns qs-btns" style="margin-top:26px"><button type="button" class="btn js-next" id="qs-next"><?= $editing ? 'Next: your names' : 'Next: your wedding date' ?></button></div>
+      <div class="nav-btns qs-btns" style="margin-top:26px"><?php if (!$editing): ?><p class="qs-promise"><b>Free for <?= TRIAL_DAYS ?> days.</b> ₹<?= price('premium') ?> only if you love it.</p><?php endif; ?><button type="button" class="btn js-next" id="qs-next"><?= $editing ? 'Next: your names' : 'Next: your wedding date' ?></button></div>
       <?php if (!$editing): ?><p class="note qs-note">Free to try. Nothing is shared until you publish.</p><?php endif; ?>
     </section>
 
@@ -102,7 +102,7 @@ site_head(($editing ? 'Edit your invite' : 'Make your wedding website free') . '
         <div class="field"><label for="p2">Second name</label><input id="p2" name="p2" maxlength="40" required placeholder="Meera" autocomplete="off"></div>
       </div>
       <?php if (!$editing): ?><div class="field qdate"><label for="qdate">Wedding date</label><input id="qdate" type="date"></div>
-      <div class="field qvenue"><label for="qvenue">Venue <small>(optional)</small></label><input id="qvenue" maxlength="80" placeholder="St. Mary's Church, Kochi" autocomplete="off"></div>
+      <div class="field qvenue"><label for="qvenue">Venue <small>(optional)</small></label><input id="qvenue" maxlength="80" placeholder="Hall or venue, city" autocomplete="off"></div>
       <div class="field q-photo"><label class="q-photo-btn"><input type="file" id="q-photo" accept="image/*"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span id="q-photo-l">Add your photo <small>(optional)</small></span></label></div><?php endif; ?>
       <?= $editing ? '' : '<details class="more-opt"><summary>Add family names and a few lines about you <small>(optional)</small></summary>' ?>
       <div class="row2">
