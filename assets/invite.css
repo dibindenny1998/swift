@@ -105,17 +105,15 @@
 .wl-btn:focus-visible, .wl-open:focus-visible, .wl input:focus-visible, .wl select:focus-visible, .wl textarea:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 
 .wl-gal-sub { font-size: .8em; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: -6px 0 16px; }
-/* gallery: a large lead photo, then a two-column mosaic with every third photo wide */
-.wl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.wl-ph { border: 0; padding: 0; background: none; cursor: zoom-in; border-radius: var(--photo-r, 12px); overflow: hidden; position: relative; }
-.wl-ph img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: transform .5s ease; }
-.wl-ph:hover img { transform: scale(1.04); }
-.wl-ph:first-child { grid-column: span 2; }
-.wl-ph:first-child img { aspect-ratio: 4 / 3; }
-.wl-ph:nth-child(3n+4) { grid-column: span 2; }
-.wl-ph:nth-child(3n+4) img { aspect-ratio: 16 / 10; }
-.wl-ph:last-child:nth-child(even) { grid-column: span 2; }
-.wl-ph:last-child:nth-child(even) img { aspect-ratio: 16 / 10; }
+/* gallery: whole photos, never cut by a fixed shape or an arch (invite.js fitGallery sets --ar, --f and --n) */
+.wl-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gg, 8px); }
+.wl-ph { border: 0; padding: 0; background: none; cursor: zoom-in; border-radius: 8px; overflow: hidden; position: relative; }
+.wl-grid .wl-ph { flex: 0 0 auto; width: calc((100% - var(--gg, 8px)) / 2 - .5px); }
+.wl-ph img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 25%; }
+.wl-grid.wl-fit .wl-ph { width: calc((100% - (var(--n) - 1) * var(--gg, 8px) - .5px) * var(--f)); }
+.wl-grid.wl-fit .wl-ph img { aspect-ratio: var(--ar); height: auto; }
+/* a photo that does have to fill a frame (cover, couple) keeps the faces, not the middle */
+:where(.wl-cover-photo, .wl-hero-photo, .wl-slides, .rw-photo, .rw-cp-ph, .kk-photo, .kl-photo, .kl-cp-ph, .mm-cp-ph, .ky-pol) :where(img) { object-position: 50% 25%; }
 /* film */
 .wl-video-box { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; box-shadow: 0 0 0 1px var(--line), 0 24px 44px -26px rgba(0,0,0,.5); }
 .wl-video-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
@@ -1412,11 +1410,8 @@
 .wl-ev-acts .wl-btn:not(.ghost):first-child::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; box-shadow: 0 0 0 0 var(--acc); opacity: .55; animation: wlPulse 2.8s cubic-bezier(.23,1,.32,1) infinite; pointer-events: none; }
 @keyframes wlPulse { 0% { box-shadow: 0 0 0 0 var(--acc); opacity: .5; } 70%, 100% { box-shadow: 0 0 0 12px var(--acc); opacity: 0; } }
 
-/* gallery: photos cascade in, then drift slowly */
+/* gallery: photos cascade in. No zoom or drift, it would cut the edges of the photo */
 .wl .wl-ph.wl-rv { transition-delay: calc(var(--k, 0) * 90ms) !important; }
-.wl .wl-ph.wl-in img { animation: wlDrift 14s ease-in-out calc(1s + var(--k, 0) * .4s) infinite alternate; }
-@keyframes wlDrift { from { transform: scale(1); } to { transform: scale(1.07) translate(-1.5%, -1%); } }
-.wl .wl-ph:hover img { animation-play-state: paused; }
 
 /* closing: a shower of petals in the design's own colours */
 .wl-end { position: relative; overflow: hidden; }
@@ -1428,7 +1423,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .wl .wl-rv { opacity: 1 !important; transform: none !important; filter: none !important; clip-path: none !important; }
-  .wl-cd div.wl-flip b, .wl-ev-acts .wl-btn::after, .wl .wl-ph.wl-in img { animation: none !important; }
+  .wl-cd div.wl-flip b, .wl-ev-acts .wl-btn::after { animation: none !important; }
   .wl-shower { display: none; }
 }
 
@@ -1781,10 +1776,12 @@ img.rw-people { display: block; width: 100%; max-width: 420px; height: auto; mar
 img.ky-corner { position: absolute; top: 0; width: 42%; max-width: 220px; height: auto; pointer-events: none; }
 img.ky-corner.l { left: 0; } img.ky-corner.r { right: 0; transform: scaleX(-1); }
 .ky-pol-wrap { position: relative; }
-.ky-pols { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 14px 18%; scrollbar-width: none; }
+.ky-pols { display: flex; align-items: center; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 14px 18%; scrollbar-width: none; }
 .ky-pols::-webkit-scrollbar { display: none; }
 .ky-pol { flex: 0 0 64%; scroll-snap-align: center; margin: 0; padding: 10px 10px 0; background: #fff; transform: rotate(var(--r)); box-shadow: 0 14px 24px -14px rgba(30,50,80,.45), 0 0 0 1px rgba(0,0,0,.04); }
 .ky-pol img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.ky-pol.wl-fit { flex-basis: 100%; }
+.ky-pol.wl-fit img { aspect-ratio: var(--ar); }
 .ky-pol figcaption { padding: 10px 0 14px; font-family: 'Parisienne', cursive; font-size: 1.25rem; color: #2E3B4E; }
 .ky-pol-b { position: absolute; top: 45%; z-index: 2; width: 38px; height: 38px; border: 0; border-radius: 50%; background: rgba(255,255,255,.9); box-shadow: 0 4px 10px rgba(30,50,80,.2); color: #2F5D9A; font-size: 1.5rem; line-height: 1; cursor: pointer; }
 .ky-pol-b.p { left: 10px; } .ky-pol-b.n { right: 10px; }
@@ -2008,11 +2005,13 @@ img.ky-corner.l { left: 0; } img.ky-corner.r { right: 0; transform: scaleX(-1); 
 /* 7. photos on a ribbon */
 .st-line { position: relative; margin: 18px -16px 0; padding-top: 8px; }
 .st-cord { position: absolute; left: 0; right: 0; top: 18px; height: 5px; border-radius: 3px; background: linear-gradient(180deg, #F3D3D2, #D9A4A8 60%, #C48F94); box-shadow: 0 2px 3px rgba(120,60,60,.2); }
-.st-hang { position: relative; display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 12px 24px 26px; scrollbar-width: none; }
+.st-hang { position: relative; display: flex; align-items: flex-start; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 12px 24px 26px; scrollbar-width: none; }
 .st-hang::-webkit-scrollbar { display: none; }
 .wl[data-theme=satin] .st-ph { flex: 0 0 62%; max-width: 230px; scroll-snap-align: center; position: relative; padding: 8px 8px 26px; border: 0; border-radius: 2px; background: #FFFBF7; box-shadow: 0 10px 18px -10px rgba(90,50,40,.5);
   transform-origin: 50% 0; animation: stHang 5s ease-in-out infinite; animation-delay: var(--d); }
 .wl[data-theme=satin] .st-ph img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 1px; }
+.wl[data-theme=satin] .st-ph.wl-fit { flex: 0 0 auto; max-width: none; }
+.wl[data-theme=satin] .st-ph.wl-fit img { aspect-ratio: var(--ar); width: min(74vw, 290px, calc(300px * var(--ar))); }
 .st-peg { position: absolute; left: 50%; top: -12px; width: 10px; height: 24px; margin-left: -5px; border-radius: 3px; background: linear-gradient(90deg, #A9824B, #F0D9A8 45%, #B8925A); box-shadow: 0 1px 2px rgba(0,0,0,.25); z-index: 1; }
 @keyframes stHang { 0%, 100% { transform: rotate(var(--sw)); } 50% { transform: rotate(calc(var(--sw) * -1)); } }
 .st-swipe { margin: 0; font-family: 'Jost', sans-serif; font-size: .62rem; letter-spacing: .3em; text-transform: uppercase; color: #9B6A4A; }
@@ -2184,11 +2183,12 @@ img.ky-corner.l { left: 0; } img.ky-corner.r { right: 0; transform: scaleX(-1); 
 /* 5. our story */
 .kk-story h2 { font-size: 2.3rem; }
 .kk-sl { position: relative; margin: 0 -26px; }
-.kk-slides { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.kk-slides { display: flex; align-items: center; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .kk-slides::-webkit-scrollbar { display: none; }
 .kk-slide { flex: 0 0 100%; scroll-snap-align: center; margin: 0; padding: 10px 40px 0; box-sizing: border-box; }
 .kk-print { position: relative; padding: 10px 10px 12px; background: #FFFDF6; transform: rotate(var(--r)); box-shadow: 0 16px 26px -14px rgba(60,20,10,.55), 0 0 0 1px rgba(0,0,0,.04); }
 .kk-print img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.kk-print.wl-fit img { aspect-ratio: var(--ar); }
 .kk-no { position: absolute; right: 18px; bottom: 22px; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: rgba(255,253,246,.92); font-family: 'Playfair Display', serif; font-size: .8rem; color: #6E1322; }
 .kk-slide figcaption { margin: 22px auto 0; max-width: 18em; padding: 12px 16px; background: rgba(255,250,238,.6); font-family: 'Playfair Display', serif; font-size: 1.05rem; color: #5A3A30; }
 .kk-slide figcaption small { display: block; margin-bottom: 4px; font-family: 'Jost', sans-serif; font-size: .6rem; letter-spacing: .3em; text-transform: uppercase; color: #9A7425; }
@@ -2623,9 +2623,8 @@ img.ky-corner.l { left: 0; } img.ky-corner.r { right: 0; transform: scaleX(-1); 
 
 /* album */
 .wl[data-theme=memoir] .wl-gal .wl-gal-sub { font-family: 'Jost', sans-serif; font-size: .62rem; letter-spacing: .22em; text-transform: uppercase; color: #8A7B6C; }
-.wl[data-theme=memoir] .wl-gal .wl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.wl[data-theme=memoir] .wl-gal .wl-ph { border-radius: 16px; overflow: hidden; aspect-ratio: 3/4; box-shadow: 0 10px 26px rgba(110,85,55,.12); }
-.wl[data-theme=memoir] .wl-gal .wl-ph img { width: 100%; height: 100%; object-fit: cover; }
+.wl[data-theme=memoir] .wl-gal .wl-grid { --gg: 12px; }
+.wl[data-theme=memoir] .wl-gal .wl-ph { border-radius: 12px; box-shadow: 0 10px 26px rgba(110,85,55,.12); }
 .wl[data-theme=memoir] .wl-gal { padding-bottom: 60px; }
 
 /* closing: a portrait fading into a warm evening brown, then the footer in the same colour */

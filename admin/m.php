@@ -391,9 +391,17 @@ $link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
     <?php foreach ($checkoutLeft as $row): $t = title_of($row); $d = json_decode((string)$row['data'], true) ?: [];
         $first = function ($n) { $n = trim((string)$n); return $n === '' ? '' : ucfirst(strtolower(strtok($n, ' '))); };
         $who = trim($first($d['p1'] ?? '') . ' & ' . $first($d['p2'] ?? ''), ' &') ?: 'there';
-        $msg = "Hi " . $who . "! This is TheWedLink. I saw you were about to keep your wedding invite live but the payment didn't go through. Did UPI give any trouble?"
-            . "\n\nIf you opened it from Instagram or Facebook, open the link below in Chrome and GPay or PhonePe will open in one tap. Price is " . rs(100 * price('premium')) . " once" . (offer_active() ? ' (' . rs(100 * regular_price('premium')) . ' after ' . date('j M', offer_end()) . ')' : '') . "."
-            . "\n\nPay here: " . $base . '/p/' . $row['token'] . "\n\nOr reply here and I'll help you finish it 🙏";
+        // their own name (from the payment form), wedding date, guest opens and free days, so it reads like a person wrote it
+        $cn = $first((customer_get('invite', (int)$row['id']) ?: [])['name'] ?? '');
+        $wd = 0; foreach (($d['events'] ?? []) as $ev) if (is_array($ev) && !empty($ev['date']) && ($x = strtotime((string)$ev['date']))) $wd = $wd ? min($wd, $x) : $x;
+        $v = (int)$row['views']; $exp = !empty($row['trial']) && !empty($row['expires_at']) ? strtotime((string)$row['expires_at']) : 0;
+        $msg = "Hi " . ($cn ?: $who) . "! This is TheWedLink 😊 " . ($cn ? "The wedding website for " . $who . " looks lovely" : "Your wedding website looks lovely")
+            . ($wd > time() && $wd < time() + 90 * 86400 ? ", and " . date('j F', $wd) . " is coming soon" : "") . "."
+            . ($v > 1 ? " It has already been opened " . $v . " times." : "")
+            . "\n\nI saw you opened the payment page but it didn't finish. Did something go wrong with the payment, or would you like to change anything first? Just tell me here and I'll help you myself."
+            . "\n\nTo finish it, open this in Chrome, then GPay or PhonePe opens in one tap:\n" . $base . '/p/' . $row['token']
+            . "\n\nIt's " . rs(100 * price('premium')) . " once" . (offer_active() ? ' (' . rs(100 * regular_price('premium')) . ' after ' . date('j M', offer_end()) . ')' : '') . ", for all your guests. Don't love it? Full money back within 7 days 🙏"
+            . ($exp > time() ? "\n\nYour free link works till " . date('j M', $exp) . "." : "");
         $w = wa($row['phone'], $msg); ?>
       <div class="trow" data-id="c<?= (int)$row['id'] ?>">
       <div class="row"><div class="who"><b><?= e($t) ?> <span class="tag live sent-tag" hidden>Sent ✓</span></b><small><span class="tag end">Opened payment <?= e(ago($row['checkout_at'])) ?></span> · <?= e(design($row['theme'])) ?><?= (int)$row['views'] ? ' · ' . (int)$row['views'] . ' opens' : '' ?><?= $w ? '' : (!empty($row['email']) ? ' · email only' : ' · no number') ?></small></div>

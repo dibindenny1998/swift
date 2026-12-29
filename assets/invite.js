@@ -1909,6 +1909,49 @@
     }
     return html;
   }
+  // Gallery: every photo is shown whole, in its own shape. Wide photos get a full row, tall ones sit side by side
+  // at the same height, and an odd tall one leads. Shapes are remembered, so the editor does not flicker.
+  var SHAPE = {};
+  function fitGallery(root) {
+    var win = root.ownerDocument.defaultView || w;
+    var grids = [].slice.call(root.querySelectorAll('.wl-grid')), singles = [].slice.call(root.querySelectorAll('.st-ph img, .kk-print img, .ky-pol img'));
+    function shape(img) { return SHAPE[img.src] || 0; }
+    function when(img, done) {
+      if (shape(img)) return done();
+      function ok() { SHAPE[img.src] = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : .8; done(); }
+      if (img.complete && img.naturalWidth) return ok();
+      img.addEventListener('load', ok, { once: true }); img.addEventListener('error', ok, { once: true });
+    }
+    function lay(grid) {
+      var tiles = [].slice.call(grid.children).map(function (el) { return { el: el, r: shape(el.querySelector('img')) || .8 }; });
+      var tall = tiles.filter(function (t) { return t.r <= 1.1; }), odd = tall.length % 2 === 1, order = 0, wait = null;
+      function put(t, r, sum, n) {
+        t.el.style.order = order++; t.el.style.setProperty('--ar', r.toFixed(4)); t.el.style.setProperty('--n', n);
+        t.el.style.setProperty('--f', (n === 1 ? Math.min(1, r / .66) : r / sum).toFixed(5));
+      }
+      tiles.forEach(function (t) {
+        if (t.r > 1.1) return put(t, t.r, t.r, 1);
+        if (odd) { odd = false; return put(t, t.r, t.r, 1); }
+        if (!wait) { wait = t; return; }
+        put(wait, wait.r, wait.r + t.r, 2); put(t, t.r, wait.r + t.r, 2); wait = null;
+      });
+      grid.classList.add('wl-fit');
+    }
+    grids.forEach(function (grid) {
+      var imgs = [].slice.call(grid.querySelectorAll('img')), left = imgs.length;
+      imgs.forEach(function (img) { when(img, function () { if (--left === 0) lay(grid); }); });
+    });
+    singles.forEach(function (img) { when(img, function () { img.style.setProperty('--ar', shape(img).toFixed(4)); img.parentNode.classList.add('wl-fit'); }); });
+    // fetch the photos a little before the guest gets there, so the layout is settled when it comes into view
+    var all = root.querySelectorAll('.wl-grid img, .st-ph img, .kk-print img, .ky-pol img');
+    if (all.length && 'IntersectionObserver' in win) {
+      var near = new win.IntersectionObserver(function (es) {
+        if (!es.some(function (e) { return e.isIntersecting; })) return;
+        near.disconnect(); [].forEach.call(all, function (img) { img.loading = 'eager'; });
+      }, { rootMargin: '1600px 0px' });
+      root.querySelectorAll('.wl-grid, .st-hang, .kk-slides, .ky-pols').forEach(function (el) { near.observe(el); });
+    }
+  }
   function galleryHtml(v, photos) {
     var html = '';
     if (photos.length > 1) {
@@ -2314,6 +2357,8 @@
       tick();
       root._wlTimer = setInterval(tick, 1000);
     }
+
+    fitGallery(root);
 
     // lightbox
     var lb = root.querySelector('.wl-lb'), lbImg = lb.querySelector('img'), lbI = 0, slug = (v.p1 + '-' + v.p2).toLowerCase().replace(/[^a-z0-9]+/g, '-');
