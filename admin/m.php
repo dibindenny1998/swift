@@ -130,6 +130,42 @@ function wa(?string $phone, string $msg): string
     return 'https://wa.me/91' . substr($p, -10) . '?text=' . rawurlencode($msg);
 }
 $base = base_url();
+/** Which ad a couple came from, in plain words. The Malayalam ad runs without a tag, so an untagged Meta click since it started is most likely that one. */
+function ad_name(array $row): string
+{
+    $src = strtolower(trim((string)($row['utm_source'] ?? ''))); $c = trim((string)($row['utm_campaign'] ?? ''));
+    if ($src === 'meta_english') return 'English ad';
+    if ($src === '' && $c === '') {
+        if (empty($row['fbclid'])) return 'Direct, no ad';
+        return (string)$row['created_at'] >= '2026-12-29' ? 'Malayalam ad (likely)' : 'Older Meta ad';
+    }
+    return mb_strimwidth(trim(str_replace('_', ' ', $c !== '' ? $c : $src)), 0, 40, '…');
+}
+/** The wedding city from the venue they typed ("Lulu Hall, Kochi" gives Kochi), else the city from their payment details. */
+function wedding_city(array $row): string
+{
+    static $known = ['Thiruvananthapuram','Trivandrum','Kollam','Pathanamthitta','Alappuzha','Alleppey','Kottayam','Idukki','Thodupuzha','Ernakulam','Kochi','Cochin','Aluva','Angamaly','Thrissur','Guruvayur','Palakkad','Malappuram','Manjeri','Tirur','Kozhikode','Calicut','Wayanad','Kalpetta','Kannur','Thalassery','Kasaragod',
+        'Bengaluru','Bangalore','Mysuru','Mangaluru','Mangalore','Chennai','Coimbatore','Madurai','Salem','Tiruchirappalli','Trichy','Hyderabad','Secunderabad','Vijayawada','Visakhapatnam','Tirupati','Mumbai','Navi Mumbai','Thane','Pune','Nagpur','Nashik','Delhi','New Delhi','Gurugram','Gurgaon','Noida','Ghaziabad','Faridabad',
+        'Jaipur','Udaipur','Jodhpur','Ahmedabad','Surat','Vadodara','Rajkot','Lucknow','Kanpur','Agra','Varanasi','Patna','Ranchi','Kolkata','Guwahati','Bhubaneswar','Bhopal','Indore','Raipur','Chandigarh','Ludhiana','Amritsar','Dehradun','Goa','Dubai'];
+    static $notCity = ['india','kerala','karnataka','tamil nadu','tamilnadu','telangana','andhra pradesh','maharashtra','gujarat','rajasthan','uttar pradesh','west bengal','punjab','haryana','bihar','odisha','assam'];
+    $d = json_decode((string)$row['data'], true) ?: []; $v = [];
+    foreach (($d['events'] ?? []) as $ev) if (is_array($ev) && ($x = trim((string)($ev['venue'] ?? ''))) !== '' && !preg_match('/^(at )?(our |my |bride\'?s |groom\'?s )?(home|house|residence|tba|tbd)$/i', $x)) {
+        if (preg_match('/wedding|nikah|marriage|vivah|muhurtham|kalyan/i', (string)($ev['name'] ?? ''))) array_unshift($v, $x); else $v[] = $x;
+    }
+    foreach ($v as $x) { $hit = ''; foreach ($known as $k) if (preg_match('/\\b' . $k . '\\b/i', $x) && strlen($k) > strlen($hit)) $hit = $k; if ($hit !== '') return $hit; }
+    foreach ($v as $x) {
+        $p = array_values(array_filter(array_map(fn($q) => trim(preg_replace('/[\\d-]{5,}/', '', $q), " .\t"), explode(',', $x)), fn($q) => $q !== '' && !in_array(mb_strtolower($q), $notCity, true)));
+        if (count($p) > 1) return mb_strimwidth(end($p), 0, 30, '…');
+    }
+    if ($c = trim((string)((customer_get('invite', (int)$row['id']) ?: [])['city'] ?? ''))) return $c;
+    return $v ? mb_strimwidth($v[0], 0, 34, '…') : '';
+}
+/** The extra line under a couple's name in every list. */
+function from_line(array $row): string
+{
+    $c = wedding_city($row);
+    return '<small class="from">📍 ' . ($c !== '' ? e($c) : 'city not added') . ' · 📣 ' . e(ad_name($row)) . '</small>';
+}
 /** The WhatsApp message for a couple on a free trial: their first names, guest opens, RSVPs, wedding date, when it ends and the price. */
 function trial_msg(array $row): string
 {
@@ -189,7 +225,7 @@ function person_row(array $row): string
     $n = count((array)($dd['photos'] ?? []));
     $h = '<div class="row"><div class="who"><b>' . e($t) . '</b>'
         . '<small>' . $st . ' · ' . e(design($row['theme'])) . ' · made ' . e(ago($row['created_at'])) . '</small>'
-        . '<small>' . ($wd && strtotime($wd) ? 'Wedding ' . e(date('j M Y', strtotime($wd))) : 'No date') . ' · ' . ($hasVenue ? 'venue ✓' : 'no venue') . ' · ' . ($n ? $n . ' photo' . ($n > 1 ? 's' : '') : 'no photo') . ((int)$row['views'] ? ' · ' . (int)$row['views'] . ' opens' : '') . '</small>'
+        . '<small>' . ($wd && strtotime($wd) ? 'Wedding ' . e(date('j M Y', strtotime($wd))) : 'No date') . ' · ' . ($hasVenue ? 'venue ✓' : 'no venue') . ' · ' . ($n ? $n . ' photo' . ($n > 1 ? 's' : '') : 'no photo') . ((int)$row['views'] ? ' · ' . (int)$row['views'] . ' opens' : '') . '</small>' . from_line($row)
         . '<small class="contact">';
     $bits = [];
     if (strlen($ph) >= 10) $bits[] = '<a href="tel:+91' . e(substr($ph, -10)) . '">' . e(substr($ph, -10)) . '</a>';
@@ -378,7 +414,7 @@ $link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
     <?php foreach ($trialsLive as $row): $t = title_of($row); $ended = strtotime((string)$row['expires_at']) < time();
         $msg = trial_msg($row); $w = wa($row['phone'], $msg); ?>
       <div class="trow" data-id="<?= (int)$row['id'] ?>">
-      <div class="row"><div class="who"><b><?= e($t) ?> <span class="tag live sent-tag" hidden>Sent ✓</span></b><small><?= $ended ? '<span class="tag end">Ended ' . e(ago($row['expires_at'])) . '</span>' : '<span class="tag live">Ends ' . e(ago($row['expires_at'])) . '</span>' ?> · <?= e(design($row['theme'])) ?> · <?= (int)$row['views'] ?> opens<?= opens_limited($row) ? ' · ' . min(open_limit($row), (int)$row['preview_opens']) . ' of ' . open_limit($row) . ' people' : '' ?><?= (int)$row['rsvps'] ? ' · ' . (int)$row['rsvps'] . ' RSVP' : '' ?><?= $w ? '' : (!empty($row['email']) ? ' · email only' : ' · no number') ?></small></div>
+      <div class="row"><div class="who"><b><?= e($t) ?> <span class="tag live sent-tag" hidden>Sent ✓</span></b><small><?= $ended ? '<span class="tag end">Ended ' . e(ago($row['expires_at'])) . '</span>' : '<span class="tag live">Ends ' . e(ago($row['expires_at'])) . '</span>' ?> · <?= e(design($row['theme'])) ?> · <?= (int)$row['views'] ?> opens<?= opens_limited($row) ? ' · ' . min(open_limit($row), (int)$row['preview_opens']) . ' of ' . open_limit($row) . ' people' : '' ?><?= (int)$row['rsvps'] ? ' · ' . (int)$row['rsvps'] . ' RSVP' : '' ?><?= $w ? '' : (!empty($row['email']) ? ' · email only' : ' · no number') ?></small><?= from_line($row) ?></div>
         <?php if ($w): ?><a class="wa js-send" href="<?= e($w) ?>" target="_blank" rel="noopener" aria-label="WhatsApp <?= e($t) ?>"><?= $waIcon ?></a><?php elseif (!empty($row['email'])): ?><a class="wa js-send" style="background:var(--ink)" href="mailto:<?= e($row['email']) ?>?subject=<?= rawurlencode('Your wedding invite') ?>&amp;body=<?= rawurlencode($msg) ?>" aria-label="Email">@</a><?php endif; ?></div>
       <div class="msg"><p><?= nl2br(e($msg)) ?></p><div class="msg-b"><?php if ($w): ?><a class="btn-s js-send" href="<?= e($w) ?>" target="_blank" rel="noopener">Send on WhatsApp</a><?php elseif (!empty($row['email'])): ?><a class="btn-s js-send" href="mailto:<?= e($row['email']) ?>?subject=<?= rawurlencode('Your wedding invite') ?>&amp;body=<?= rawurlencode($msg) ?>">Send by email</a><?php endif; ?><button type="button" class="btn-s ghost js-copy" data-msg="<?= e($msg) ?>">Copy</button></div></div>
       </div>
@@ -404,7 +440,7 @@ $link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
             . ($exp > time() ? "\n\nYour free link works till " . date('j M', $exp) . "." : "");
         $w = wa($row['phone'], $msg); ?>
       <div class="trow" data-id="c<?= (int)$row['id'] ?>">
-      <div class="row"><div class="who"><b><?= e($t) ?> <span class="tag live sent-tag" hidden>Sent ✓</span></b><small><span class="tag end">Opened payment <?= e(ago($row['checkout_at'])) ?></span> · <?= e(design($row['theme'])) ?><?= (int)$row['views'] ? ' · ' . (int)$row['views'] . ' opens' : '' ?><?= $w ? '' : (!empty($row['email']) ? ' · email only' : ' · no number') ?></small></div>
+      <div class="row"><div class="who"><b><?= e($t) ?> <span class="tag live sent-tag" hidden>Sent ✓</span></b><small><span class="tag end">Opened payment <?= e(ago($row['checkout_at'])) ?></span> · <?= e(design($row['theme'])) ?><?= (int)$row['views'] ? ' · ' . (int)$row['views'] . ' opens' : '' ?><?= $w ? '' : (!empty($row['email']) ? ' · email only' : ' · no number') ?></small><?= from_line($row) ?></div>
         <?php if ($w): ?><a class="wa js-send" href="<?= e($w) ?>" target="_blank" rel="noopener" aria-label="WhatsApp <?= e($t) ?>"><?= $waIcon ?></a><?php elseif (!empty($row['email'])): ?><a class="wa js-send" style="background:var(--ink)" href="mailto:<?= e($row['email']) ?>?subject=<?= rawurlencode('Your wedding invite') ?>&amp;body=<?= rawurlencode($msg) ?>" aria-label="Email">@</a><?php endif; ?></div>
       <div class="msg"><p><?= nl2br(e($msg)) ?></p><div class="msg-b"><?php if ($w): ?><a class="btn-s js-send" href="<?= e($w) ?>" target="_blank" rel="noopener">Send on WhatsApp</a><?php elseif (!empty($row['email'])): ?><a class="btn-s js-send" href="mailto:<?= e($row['email']) ?>?subject=<?= rawurlencode('Your wedding invite') ?>&amp;body=<?= rawurlencode($msg) ?>">Send by email</a><?php endif; ?><button type="button" class="btn-s ghost js-copy" data-msg="<?= e($msg) ?>">Copy</button></div></div>
       </div>
@@ -418,7 +454,7 @@ $link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
     <?php foreach ($savedLater as $row): $t = title_of($row); $dd = json_decode((string)$row['data'], true) ?: []; $wd = '';
         foreach (($dd['events'] ?? []) as $ev) if (is_array($ev) && !empty($ev['date'])) { $wd = (string)$ev['date']; break; }
         $msg = "Hi! This is TheWedLink. You saved your wedding invitation for " . $t . ". Whenever you're ready, here's your page to finish it: " . $base . '/p/' . $row['token'] . "\n\nWant help adding the venue or photos? Just reply here and we'll set it up for you."; ?>
-      <div class="row"><div class="who"><b><?= e($t) ?></b><small><?= e(design($row['theme'])) ?> · saved <?= e(ago($row['saved_at'])) ?><?= $wd && strtotime($wd) ? ' · wedding ' . e(date('j M Y', strtotime($wd))) : '' ?></small></div>
+      <div class="row"><div class="who"><b><?= e($t) ?></b><small><?= e(design($row['theme'])) ?> · saved <?= e(ago($row['saved_at'])) ?><?= $wd && strtotime($wd) ? ' · wedding ' . e(date('j M Y', strtotime($wd))) : '' ?></small><?= from_line($row) ?></div>
         <a class="wa" href="<?= e(wa($row['phone'], $msg)) ?>" target="_blank" rel="noopener" aria-label="WhatsApp <?= e($t) ?>"><?= $waIcon ?></a></div>
     <?php endforeach; ?>
   </div>
@@ -426,8 +462,8 @@ $link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
   <h2>Paid <em><?= e($rLabel) ?></em></h2>
   <div class="card">
     <?php if (!$paidRows && !$bioN): ?><p class="empty">No payments in this period yet.</p><?php endif; ?>
-    <?php foreach ($paidRows as $row): $src = $row['utm_source'] ?: ($row['fbclid'] ? 'meta ad' : 'direct'); ?>
-      <div class="row"><div class="who"><b><?= e(title_of($row)) ?></b><small><?= e(design($row['theme'])) ?> · <?= e(date('j M, g:i a', strtotime((string)$row['paid_at']))) ?> · <?= e($src) ?></small></div><span class="amt"><?= rs((int)$row['amount']) ?></span></div>
+    <?php foreach ($paidRows as $row): ?>
+      <div class="row"><div class="who"><b><?= e(title_of($row)) ?></b><small><?= e(design($row['theme'])) ?> · <?= e(date('j M, g:i a', strtotime((string)$row['paid_at']))) ?></small><?= from_line($row) ?></div><span class="amt"><?= rs((int)$row['amount']) ?></span></div>
     <?php endforeach; ?>
     <?php if ($bioN): ?><div class="row"><div class="who"><b>Biodata</b><small><?= $bioN ?> paid</small></div><span class="amt"><?= rs($bioRev) ?></span></div><?php endif; ?>
   </div>
@@ -446,7 +482,7 @@ $link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
   <h2>Where couples came from <em><?= e($rLabel) ?></em></h2>
   <div class="card"><?php if (!$sources): ?><p class="empty">No couples in this period yet.</p><?php else: ?>
     <table><thead><tr><th>Source</th><th class="n">Started</th><th class="n">Trials</th><th class="n">Paid</th></tr></thead><tbody>
-    <?php foreach ($sources as $s): ?><tr><td><?= e($s['s']) ?></td><td class="n"><?= (int)$s['n'] ?></td><td class="n"><?= (int)$s['t'] ?></td><td class="n"><?= (int)$s['p'] ?></td></tr><?php endforeach; ?>
+    <?php foreach ($sources as $s): ?><tr><td><?= e(['meta_english' => 'English ad', 'meta ad' => 'Meta ad, no tag (Malayalam and older)'][$s['s']] ?? $s['s']) ?></td><td class="n"><?= (int)$s['n'] ?></td><td class="n"><?= (int)$s['t'] ?></td><td class="n"><?= (int)$s['p'] ?></td></tr><?php endforeach; ?>
     </tbody></table><?php endif; ?></div>
 
   <h2>Designs couples picked <em><?= e($rLabel) ?></em></h2>
