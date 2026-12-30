@@ -177,6 +177,7 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
   </section>
   <?php endif; ?>
 
+<?= real_card($inv) ?>
   <section class="card design-card" id="design">
     <div class="design-head"><h2>Change design</h2><small id="design-msg" role="status"></small></div>
     <div class="design-strip">
@@ -312,6 +313,7 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
   </section>
   <?php endif; ?>
 
+<?= real_card($inv) ?>
   <section class="card design-card" id="design">
     <div class="design-head"><h2>Change design</h2><small id="design-msg" role="status"></small></div>
     <div class="design-strip">

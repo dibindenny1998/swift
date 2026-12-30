@@ -1343,3 +1343,19 @@ body.qs-done .panel[data-step="1"] .row2.qs-p { display: none; }
 
 /* the bottom bar on the couple's page jumps here: keep the heading clear of the top bar */
 #fam, #plans { scroll-margin-top: 84px; }
+
+/* real couples, shown with their permission */
+.rc-row { display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin: 0 -20px; padding: 6px 20px 26px; }
+.rc-row::-webkit-scrollbar { display: none; }
+.rc { flex: none; width: 236px; scroll-snap-align: center; text-decoration: none; color: inherit; text-align: center; }
+.rc-ph { display: block; position: relative; height: 470px; border-radius: 30px; overflow: hidden; border: 6px solid #F3D9D2; background: #FFF8F6; box-shadow: 0 22px 44px -26px rgba(140,35,70,.5); }
+.rc-ph img { width: 100%; height: 100%; object-fit: cover; }
+.rc-ph iframe { position: absolute; top: 0; left: 0; width: 390px; height: 800px; border: 0; transform-origin: 0 0; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
+.rc-ph iframe.on { opacity: 1; }
+.rc b { display: block; margin-top: 14px; font-family: var(--display); font-weight: 600; font-size: 1.3rem; line-height: 1.2; }
+.rc small { color: var(--plum-2); font-size: .95rem; }
+.rc-more { text-align: center; margin-top: 10px; }
+.real-all .rc-row { flex-wrap: wrap; justify-content: center; overflow: visible; }
+@media (max-width: 560px) { .real-all .rc { width: 44%; } .real-all .rc-ph { height: 88vw; } .real-all .rc-row { gap: 18px 14px; } }
+.real-list { margin: 0 0 16px; padding-left: 20px; } .real-list li { margin: 6px 0; }
+.real-b { display: flex; flex-wrap: wrap; gap: 10px; }

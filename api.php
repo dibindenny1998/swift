@@ -479,6 +479,14 @@ try {
         json_out(['ok' => true]);
     }
 
+    case 'real_ok': {
+        // the couple says yes (or takes it back) to being shown as a real example; only their private link can do this
+        $j = body_json(); $inv = find_invite('token', (string)($j['token'] ?? ''));
+        if (!$inv) json_out(['ok' => false, 'error' => 'Not found'], 404);
+        real_set($inv, !empty($j['on']), !empty($j['on']) ? 'couple' : 'no');
+        json_out(['ok' => true]);
+    }
+
     case 'show_ref': {
         // paid couple's choice: show the small "Make yours" line on their invitation
         $j = body_json();

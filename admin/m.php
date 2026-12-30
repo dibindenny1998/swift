@@ -32,6 +32,16 @@ if ($isAdmin && $_SERVER['REQUEST_METHOD'] === 'POST' && hash_equals($_SESSION['
     header('Location: /admin/m.php?r=' . rawurlencode($_GET['r'] ?? 'today') . '#link'); exit;
 }
 
+// real couples: mark who said yes, or take one off (works with the private link too)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($_POST['do'] ?? '', ['real_yes', 'real_off'], true)) {
+    if (!hash_equals($_SESSION['csrf'], (string)($_POST['csrf'] ?? ''))) { http_response_code(400); exit('This page is old. Go back, refresh and try again.'); }
+    $inv = find_invite('id', (string)(int)($_POST['id'] ?? 0));
+    // a couple who said no on their own page can only be switched on by themselves
+    if ($inv && $_POST['do'] === 'real_yes' && $inv['real_by'] !== 'no') real_set($inv, true, 'owner');
+    if ($inv && $_POST['do'] === 'real_off' && $inv['real_ok_at']) real_set($inv, false, '');
+    header('Location: /admin/m.php?r=' . rawurlencode((string)($_GET['r'] ?? 'today')) . '#rc' . (int)($inv['id'] ?? 0)); exit;
+}
+
 $pdo = db();
 $today = date('Y-m-d');
 $tomorrow = date('Y-m-d', strtotime('+1 day'));
@@ -316,6 +326,11 @@ $link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
   .msg-b { display: flex; gap: 8px; flex-wrap: wrap; }
   .btn-s { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 99px; background: var(--wa); color: #fff; font: inherit; font-size: .85rem; font-weight: 600; text-decoration: none; border: 0; cursor: pointer; }
   .btn-s.ghost { background: none; color: var(--ink); border: 1px solid var(--line); }
+  .rcp { align-items: flex-start; scroll-margin-top: 130px; }
+  .rcp img { flex: none; width: 60px; height: 88px; object-fit: cover; border-radius: 10px; }
+  .rcp .msg-b { margin-top: 8px; align-items: center; }
+  .rcp .btn-s { min-height: 44px; } .btn-s.yes { background: var(--plum); }
+  .rc-all summary { padding: 14px; font-weight: 600; color: var(--plum); cursor: pointer; }
   .empty { padding: 16px 14px; color: var(--ink2); margin: 0; font-size: .92rem; }
   table { width: 100%; border-collapse: collapse; font-size: .9rem; }
   th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--line); }
@@ -448,6 +463,25 @@ $link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
   </div>
   <?php endif; ?>
 
+  <?php $realRows = array_values(array_filter($all('SELECT * FROM invites WHERE is_demo = 0'), fn($x) => !empty(invite_data($x)['photos'])));
+  usort($realRows, fn($a, $b) => real_score($b) <=> real_score($a));
+  $realLeft = REAL_MIN - count(array_filter($realRows, fn($x) => $x['real_ok_at'])); ?>
+  <h2 id="real">Real couples for the website <em>fullest first</em></h2>
+  <p class="note" style="margin:0 4px 10px">Tap Ask to message a couple. When they say yes, tap "They said yes" and their website joins the home page.<?= $realLeft > 0 ? ' <b>The home page section opens after ' . $realLeft . ' more ' . ($realLeft === 1 ? 'yes' : 'yeses') . '.</b>' : ' <a href="/real" target="_blank" rel="noopener" style="color:var(--plum)">See what visitors see</a>' ?></p>
+  <div class="card">
+    <?php if (!$realRows): ?><p class="empty">No couple has added a photo yet.</p><?php endif; ?>
+    <?php foreach ($realRows as $i => $row): $d = invite_data($row); $p = real_payload($row); $who = $p['p1'] . ' & ' . $p['p2']; $n = count($p['photos']); $city = real_city($d);
+        $msg = "Hi " . $who . "! This is TheWedLink 😊 Your wedding website looks beautiful. Can we show it on TheWedLink as a real example for other couples?\n\nWe'd show only your first names, city, design and the photos on your website. Never your phone number, venue, date or family names. You can remove it any time.\n\nIf you're both happy with it, tap \"Yes, show ours\" here:\n" . $base . '/p/' . $row['token'] . '#show';
+        $w = wa($row['phone'], $msg);
+        $act = fn($do, $cls, $label) => '<form method="post" action="/admin/m.php?r=' . e($r) . '" style="margin:0"><input type="hidden" name="csrf" value="' . e($_SESSION['csrf']) . '"><input type="hidden" name="id" value="' . (int)$row['id'] . '"><button class="btn-s ' . $cls . '" name="do" value="' . $do . '">' . $label . '</button></form>'; ?>
+      <?php if ($i === 8): ?><details class="rc-all"><summary>Show all the other couples</summary><?php endif; ?>
+      <div class="row rcp" id="rc<?= (int)$row['id'] ?>"><img src="<?= e($p['photos'][0]) ?>" alt="" loading="lazy" width="60" height="88"><div class="who"><b><?= e($who) ?></b>
+        <small><?= $n ?> photo<?= $n > 1 ? 's' : '' ?> · <?= e(design($row['theme'])) ?><?= $city !== '' ? ' · ' . e($city) : '' ?></small>
+        <?php if ($row['real_ok_at']): ?><small><span class="tag live">On the website</span> <?= $row['real_by'] === 'couple' ? 'they tapped yes' : 'you marked yes' ?> <?= e(date('j M', strtotime($row['real_ok_at']))) ?></small><?php elseif ($row['real_by'] === 'no'): ?><small><span class="tag end">They said no</span></small><?php endif; ?>
+        <div class="msg-b"><?php if ($row['real_ok_at']): ?><a class="btn-s ghost" href="/real/<?= e($row['real_key']) ?>" target="_blank" rel="noopener">See it</a><?= $act('real_off', 'ghost', 'Take off') ?><?php elseif ($row['real_by'] !== 'no'): ?><?php if ($w): ?><a class="btn-s" href="<?= e($w) ?>" target="_blank" rel="noopener">Ask</a><?php elseif (!empty($row['email'])): ?><a class="btn-s" href="mailto:<?= e($row['email']) ?>?subject=<?= rawurlencode('Your wedding website') ?>&amp;body=<?= rawurlencode($msg) ?>">Ask by email</a><?php else: ?><small>No number</small><?php endif; ?><?= $act('real_yes', 'yes', 'They said yes') ?><?php endif; ?></div></div></div>
+    <?php endforeach; if (count($realRows) > 8) echo '</details>'; ?>
+  </div>
+
   <h2>Saved for later <em>not live yet</em></h2>
   <div class="card">
     <?php if (!$savedLater): ?><p class="empty">Nobody yet. Couples who tap "Save it for later" show up here.</p><?php endif; ?>
@@ -532,6 +566,9 @@ $link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
       var c = tr.querySelector('.js-copy');
       if (c) c.addEventListener('click', function () { (navigator.clipboard ? navigator.clipboard.writeText(c.dataset.msg) : Promise.reject()).then(function () { c.textContent = 'Copied'; setTimeout(function () { c.textContent = 'Copy'; }, 1600); }, function () { prompt('Copy the message:', c.dataset.msg); }); });
     });
+    // open the full list when coming back to a couple inside it
+    var hc = /^#rc\d+$/.test(location.hash) && document.querySelector(location.hash), hd = hc && hc.closest('details');
+    if (hd) { hd.open = true; hc.scrollIntoView(); }
     // fresh numbers whenever you come back to the app after a minute
     var t = Date.now();
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && Date.now() - t > 60000) location.reload(); });

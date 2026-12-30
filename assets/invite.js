@@ -970,6 +970,7 @@
     d = d || {};
     var plan = LIMITS[d.plan] ? d.plan : 'premium';
     var lim = LIMITS[plan];
+    if (d.no_rsvp) lim = Object.assign({}, lim, { rsvp: false });
     var theme = FONTS[d.theme] ? d.theme : 'champagne';
     var lang = setLang(d.lang);
     var evs = (d.events || []).filter(function (e) { return e && (e.date || e.name || e.venue); });

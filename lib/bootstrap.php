@@ -289,6 +289,7 @@ function db(): PDO
     )");
     $pdo->exec('CREATE INDEX IF NOT EXISTS idx_inv_ref ON invites(referred_by)');
     accounts_schema($pdo);
+    real_schema($pdo, $cols);
     mail_schema($pdo);
     partner_schema($pdo);
     // v4: brand renamed to TheWedLink (only if the old default was saved in admin)
@@ -990,6 +991,7 @@ function site_footer(): void
         . 'els.forEach(function(el,i){el.classList.add("rv");el.style.transitionDelay=(i%4)*70+"ms";io.observe(el);});})();</script>';
 }
 require __DIR__ . '/slots.php';
+require __DIR__ . '/real.php';
 require __DIR__ . '/biodata.php';
 require __DIR__ . '/sections.php';
 

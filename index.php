@@ -107,6 +107,8 @@ site_head($viaP ? partner_first($viaP) . ' sent you ' . partner_off_pct() . '% o
     </div>
   </section>
 
+<?php sec_real(); ?>
+
 <?php sec_reviews(); ?>
 
   <section class="sec">
