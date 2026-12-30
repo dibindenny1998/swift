@@ -2159,6 +2159,10 @@
 
     var keep = opts.keepScroll ? (root.ownerDocument.scrollingElement || doc.documentElement).scrollTop : 0;
     root.innerHTML = html;
+    if (data && data.sample_photo) {
+      var sp = root.querySelector('.mm-hero-ph, .wl-hero .wl-slides');
+      if (sp) { var st = document.createElement('span'); st.className = 'wl-smp'; st.textContent = 'Sample photo, add yours'; sp.appendChild(st); }
+    }
     if (opts.keepScroll) (root.ownerDocument.scrollingElement || doc.documentElement).scrollTop = keep;
     wire(root, v, mode, opts);
   }

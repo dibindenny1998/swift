@@ -88,6 +88,18 @@ function showcase_themes(): array
     return $out;
 }
 
+/** Designs whose picture works without a couple in it. New visitors see these first in the builder. */
+const ART_FIRST = ['rosewood', 'kayal', 'kolam', 'satin', 'kumkum', 'mono', 'gopuram'];
+
+/** All designs for a new visitor in the builder: the artwork designs first, then the rest in showcase order. */
+function builder_themes(): array
+{
+    $all = showcase_themes();
+    $out = [];
+    foreach (ART_FIRST as $id) if (isset($all[$id])) $out[$id] = $all[$id];
+    return $out + $all;
+}
+
 const CATEGORIES = ['hindu' => 'Hindu', 'christian' => 'Christian', 'muslim' => 'Muslim', 'sikh' => 'Sikh', 'kerala' => 'Kerala', 'modern' => 'Modern'];
 
 /* Placeholder reviews shown (labelled as samples) until real ones are added in Admin > Settings. */

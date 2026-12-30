@@ -308,7 +308,8 @@
   var pv = document.getElementById('pv'), pvm = document.getElementById('pv-m'), sheet = document.getElementById('sheet');
   var pvq = document.getElementById('pv-q'); // the small live preview on the quick first screen (phones)
   function payload() {
-    return Object.assign({}, data, { photos: photos.map(function (p) { return p.url; }), music: music ? music.url : '', venue_art: venue ? venue.url : '', plan: 'premium', brand: CFG.brand });
+    var smp = !photos.length && CFG.samples ? CFG.samples[data.theme] : ''; // only ever in the builder's previews, never saved
+    return Object.assign({}, data, { photos: smp ? [smp] : photos.map(function (p) { return p.url; }), sample_photo: !!smp, music: music ? music.url : '', venue_art: venue ? venue.url : '', plan: 'premium', brand: CFG.brand });
   }
   function paint(frame, sec) {
     try {
@@ -317,17 +318,34 @@
       if (sec) frame.contentWindow.wlScrollTo(sec);
     } catch (e) {}
   }
+  // the first screen's preview is short: a newly picked design opens on its photo, then glides to the names; while they type, the names stay in view
+  var pvqShown = '', glide = 0;
+  function paintQuick() {
+    var fresh = pvqShown !== data.theme, calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    pvqShown = data.theme; clearTimeout(glide);
+    paint(pvq);
+    var tag = document.getElementById('qs-smp'); if (tag) tag.hidden = !payload().sample_photo;
+    function toNames(how) {
+      try {
+        var win = pvq.contentWindow, n = win.document.querySelector('.wl-hero .wl-names'); if (!n) return;
+        var y = n.getBoundingClientRect().bottom + win.scrollY + 96 - win.innerHeight; // 96: clear of the full screen button
+        win.scrollTo({ top: Math.max(0, y), behavior: how });
+      } catch (e) {}
+    }
+    if (fresh && !calm) { try { pvq.contentWindow.scrollTo(0, 0); } catch (e) {} glide = setTimeout(function () { toNames('smooth'); }, 1700); }
+    else { toNames('instant'); glide = setTimeout(function () { toNames('instant'); }, 400); }
+  }
   var t, pendingSec = null;
   function changed(sec) {
     if (sec) pendingSec = sec;
     clearTimeout(t);
     t = setTimeout(function () {
-      paint(pv, pendingSec); if (!sheet.hidden) paint(pvm, pendingSec); if (pvq && pvq.offsetParent) paint(pvq); pendingSec = null;
+      paint(pv, pendingSec); if (!sheet.hidden) paint(pvm, pendingSec); if (pvq && pvq.offsetParent) paintQuick(); pendingSec = null;
       if (!EX) { var d = Object.assign({}, data); store.set('wl_draft', d); }
     }, 140);
   }
   pv.addEventListener('load', function () { paint(pv); placeholders(); });
-  if (pvq) pvq.addEventListener('load', function () { if (pvq.getAttribute('src')) paint(pvq); });
+  if (pvq) pvq.addEventListener('load', function () { if (pvq.getAttribute('src')) paintQuick(); });
   document.getElementById('open-sheet').addEventListener('click', function () {
     sheet.hidden = false;
     var secs = ['hero', 'hero', 'events', 'photos', 'gifts', 'hero'];
@@ -625,11 +643,22 @@
   });
   // swiping through the strip keeps the picked design in view
   var picked = document.querySelector('.theme-pick input:checked');
-  if (picked) { var lab = picked.closest('label'), strip = lab.parentNode; if (strip.scrollWidth > strip.clientWidth) strip.scrollLeft = lab.getBoundingClientRect().left - strip.getBoundingClientRect().left + strip.scrollLeft - 16; }
+  if (picked) { var lab = picked.closest('label'), strip = lab.parentNode; if (document.body.classList.contains('qs-on') && strip.clientHeight && strip.scrollHeight > strip.clientHeight + 4) strip.scrollTop = lab.getBoundingClientRect().top - strip.getBoundingClientRect().top + strip.scrollTop - 4; else if (strip.scrollWidth > strip.clientWidth) strip.scrollLeft = lab.getBoundingClientRect().left - strip.getBoundingClientRect().left + strip.scrollLeft - 16; }
   document.querySelector('.theme-pick').addEventListener('change', function (e) {
     if (pvq && !pvq.getAttribute('src') && e.target.value) pvq.style.backgroundImage = 'url(' + e.target.nextElementSibling.getAttribute('src') + ')';
   });
   if (!pvq) return;
+  // the invite is drawn at a real phone's width and then scaled down, so nothing is cut off
+  var shell = pvq.parentNode;
+  function fit() {
+    var cs = getComputedStyle(shell), w = shell.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = shell.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    if (w < 50) return;
+    var k = w / 390;
+    pvq.style.width = '390px'; pvq.style.height = (h / k) + 'px'; pvq.style.transformOrigin = '0 0'; pvq.style.transform = 'scale(' + k + ')';
+    pvq.style.borderRadius = (28 / k) + 'px';
+  }
+  fit(); addEventListener('resize', fit);
+  new MutationObserver(fit).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   function start() { if (!pvq.getAttribute('src') && pvq.offsetParent) pvq.setAttribute('src', pvq.dataset.src); }
   function idle() { (window.requestIdleCallback || function (f) { setTimeout(f, 300); })(start, { timeout: 2500 }); }
   if (document.readyState === 'complete') setTimeout(idle, 800); else addEventListener('load', function () { setTimeout(idle, 800); });

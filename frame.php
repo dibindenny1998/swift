@@ -14,7 +14,7 @@ $soloCfg = $solo ? ['theme' => $solo, 'tier' => THEMES[$solo]['tier'], 'name' =>
 <title><?= $solo ? e(THEMES[$solo]['name']) . ' design · sample | ' . e(setting('brand')) : 'Invite preview' ?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="<?= asset('assets/invite.css') ?>">
-<style>html,body{margin:0;background:#fff}html{scrollbar-width:none}body::-webkit-scrollbar{display:none}</style>
+<style>html,body{margin:0;background:#fff}html{scrollbar-width:none}body::-webkit-scrollbar{display:none}<?= isset($_GET['mini']) ? '.wl .wl-nav,.wl .wl-smp{display:none}' : '' ?></style>
 </head>
 <body>
 <div id="invite"></div>

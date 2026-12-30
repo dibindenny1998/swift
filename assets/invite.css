@@ -2647,3 +2647,6 @@ img.ky-corner.l { left: 0; } img.ky-corner.r { right: 0; transform: scaleX(-1); 
 .mm-hero.none .mm-scroll { color: #8A7B6C; text-shadow: none; } .mm-hero.none .mm-scroll i { background: linear-gradient(#A9824F, rgba(169,130,79,0)); }
 .mm-hero:not(.none) .mm-scroll { color: #FFFDF8; text-shadow: 0 1px 8px rgba(30,20,14,.6); }
 .mm-hero:not(.none) .mm-scroll i { background: linear-gradient(#FFFDF8, rgba(255,253,248,0)); }
+
+/* builder previews: says plainly that the couple in the picture is only a sample */
+.wl-smp { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 6; white-space: nowrap; padding: 7px 13px; border-radius: 99px; background: rgba(255,255,255,.92); color: #4A2A30; font: 500 .74rem/1 system-ui, sans-serif; letter-spacing: .01em; }

@@ -9,7 +9,7 @@ if ($token) {
 }
 if (!$editing) count_visit('create_views');
 
-$init = ['theme' => isset(THEMES[$_GET['t'] ?? '']) ? $_GET['t'] : 'champagne'];
+$init = ['theme' => isset(THEMES[$_GET['t'] ?? '']) ? $_GET['t'] : 'rosewood'];
 if (!empty($_GET['n1'])) $init['p1'] = mb_substr(trim((string)$_GET['n1']), 0, 40);
 if (!empty($_GET['n2'])) $init['p2'] = mb_substr(trim((string)$_GET['n2']), 0, 40);
 $existing = null;
@@ -29,6 +29,15 @@ if ($existing) $existing['plan'] = $editing['status'] === 'paid' ? $editing['pla
 $startStep = $editing ? 1 : 0;
 $cfg = ['brand' => $brand, 'init' => $init, 'existing' => $existing, 'start' => $startStep, 'rank' => PLAN_RANK, 'planNames' => PLAN_NAMES,
     'themes' => array_map(fn($t) => ['name' => $t['name'], 'tags' => $t['tags'], 'tier' => $t['tier']], THEMES)];
+if (!$editing) {
+    // designs that show a couple in their picture keep a labelled sample photo in the preview until the couple adds their own
+    $cfg['samples'] = [];
+    foreach (THEMES as $id => $t) {
+        if ($t['tier'] === 'free' || in_array($id, ART_FIRST, true)) continue;
+        $u = $id === 'memoir' ? asset('assets/img/couple/aj-1.jpg') : slot_url((in_array($id, PHOTO_LED_THEMES, true) ? 'theme-' : 'sample-') . $id);
+        if ($u) $cfg['samples'][$id] = $u;
+    }
+}
 $nThemes = count(THEMES);
 
 site_head(($editing ? 'Edit your invite' : 'Make your wedding website free') . ' | ' . $brand, 'Build your wedding website step by step and preview it free.', '/assets/og/site.jpg', '', ['path' => '/create', 'noindex' => true]);
@@ -58,8 +67,8 @@ site_head(($editing ? 'Edit your invite' : 'Make your wedding website free') . '
         <h1>Your wedding website in 30 seconds</h1>
         <p class="lead">Type your names and pick a design. Watch it change as you go.</p>
       </div>
-      <div class="qs-pv" aria-label="Live preview"><div class="phone"><iframe id="pv-q" title="Live preview" data-src="/frame.php" style="background:#fff url(<?= asset('assets/img/designs/' . $init['theme'] . '.jpg') ?>) center top/cover no-repeat"></iframe></div><button type="button" class="btn alt small js-full qs-full">Full screen <svg viewBox="0 0 20 20" aria-hidden="true" width="14" height="14"><path d="M11 3h6v6M17 3l-8 8M8 5H4v11h11v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-      <p class="qs-swipe">Pick a design (swipe for more)</p>
+      <div class="qs-pv" aria-label="Live preview"><div class="phone"><iframe id="pv-q" title="Live preview" data-src="/frame.php?mini=1" style="background:#fff url(<?= asset('assets/img/designs/' . $init['theme'] . '.jpg') ?>) center top/cover no-repeat"></iframe></div><span class="qs-smp" id="qs-smp" hidden>Sample photo, add yours</span><button type="button" class="btn alt small js-full qs-full" aria-label="Open the preview full screen">Full screen <svg viewBox="0 0 20 20" aria-hidden="true" width="14" height="14"><path d="M11 3h6v6M17 3l-8 8M8 5H4v11h11v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      <p class="qs-swipe">Designs</p>
       <?php endif; ?>
       <h1 class="qs-old">Pick a design</h1>
       <p class="lead qs-old">Designs for every tradition. Five are free, and Premium unlocks all of them. You can switch any time before you share.</p>
@@ -70,7 +79,7 @@ site_head(($editing ? 'Edit your invite' : 'Make your wedding website free') . '
         <?php foreach (CATEGORIES as $k => $label): ?><button type="button" data-f="<?= $k ?>" aria-pressed="false"><?= e($label) ?></button><?php endforeach; ?>
       </div>
       <div class="theme-pick">
-        <?php foreach (showcase_themes() as $id => $t): ?>
+        <?php foreach (($editing ? showcase_themes() : builder_themes()) as $id => $t): ?>
           <label data-tags="<?= e(implode(' ', $t['tags']) . ' tier-' . $t['tier']) ?>" data-tier="<?= $t['tier'] ?>"><input type="radio" name="theme" value="<?= $id ?>"><img src="<?= asset('assets/img/designs/' . $id . '.jpg') ?>" alt="" width="232" height="480" loading="lazy"><button type="button" class="tp-eye js-preview" data-theme="<?= $id ?>" data-tier="<?= $t['tier'] ?>" data-name="<?= e($t['name']) ?>" aria-label="Preview <?= e($t['name']) ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Preview</span></button><b><?= e($t['name']) ?><?php if ($t['tier'] !== 'standard'): ?> <span class="tier tier-<?= $t['tier'] ?>"><?= TIER_NAMES[$t['tier']] ?></span><?php endif; ?></b><small class="tp-open"><?= e(THEME_OPEN[$id] ?? '') ?></small><small class="lock" hidden></small></label>
         <?php endforeach; ?>
       </div>
