@@ -373,7 +373,7 @@ $link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
         ['Visited the home page', $visits, null],
         ['Opened Create', $createViews, $visits],
         ['Started a design', $customers, $createViews ?: $visits, '', 'd-couples'],
-        ['Left within 1 minute', $quick, $customers, 'warn', 'f-quick'],
+        ['Changed nothing after 1 minute', $quick, $customers, 'warn', 'f-quick'],
         ['Added a venue', $venue, $customers, '', 'f-venue'],
         ['Added a photo', $photo, $customers, '', 'f-photo'],
         ['Showed family, no number', $peek, $customers, '', 'f-peek'],
@@ -391,7 +391,7 @@ $link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
   <p class="note">Percentages compare with the step above, or with couples who started. "Paid" here counts couples who started in this period; the Paid tile counts every payment in it.</p>
 
   <?php foreach ([
-      'f-quick' => ['Left within 1 minute', 'quick'], 'f-venue' => ['Added a venue', 'venue'], 'f-photo' => ['Added a photo', 'photo'], 'f-peek' => ['Showed family, no number', 'peek'],
+      'f-quick' => ['Changed nothing after 1 minute', 'quick'], 'f-venue' => ['Added a venue', 'venue'], 'f-photo' => ['Added a photo', 'photo'], 'f-peek' => ['Showed family, no number', 'peek'],
       'f-saved' => ['Saved for later', 'saved'], 'f-live' => ['Went live (trial or free)', 'live'], 'f-checkout' => ['Opened payment', 'checkout'],
   ] as $id => [$label, $k]): $rows = array_slice(array_reverse($fl[$k]), 0, 100); if (!$rows) continue; ?>
   <section class="drill" id="<?= $id ?>">

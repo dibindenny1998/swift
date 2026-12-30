@@ -84,6 +84,40 @@
     setTimeout(function () { var fp = document.getElementById('fam-phone'); (mPay.dataset.to === 'fam' && fp ? fp : payBtn).focus({ preventScroll: true }); }, 500);
   }); });
 
+  // draft page: one next step at a time. First open it, then the photo, then the link
+  var bar = document.getElementById('step-bar'), openKey = 'wl_open_' + C.t;
+  function opened() { try { return !!localStorage.getItem(openKey); } catch (x) { return !!window._wlOpened; } }
+  if (bar) {
+    var targets = { open: document.getElementById('open-full'), photo: document.getElementById('keep'), link: document.getElementById('fam') }, inView = {};
+    var paintBar = function () {
+      var step = !opened() ? 'open' : bar.dataset.photo === '1' ? 'link' : 'photo';
+      bar.querySelectorAll('[data-step]').forEach(function (x) { x.hidden = x.dataset.step !== step; });
+      // no second copy of a button that is already on screen
+      bar.classList.toggle('off', !!(inView[step] || inView.photo || inView.link));
+    };
+    var markOpen = function () {
+      if (!opened()) { try { fbq('trackCustom', 'OpenedInvite'); } catch (x) {} }
+      window._wlOpened = 1; try { localStorage.setItem(openKey, '1'); } catch (x) {}
+      setTimeout(paintBar, 600);
+    };
+    document.querySelectorAll('#open-full, [data-open]').forEach(function (a) { a.addEventListener('click', markOpen); });
+    // opening it inside the phone on this page counts too
+    var pf = document.getElementById('pv'), hear = function () { try { pf.contentDocument.addEventListener('click', markOpen, { once: true }); } catch (x) {} };
+    if (pf) { pf.addEventListener('load', hear); hear(); }
+    if ('IntersectionObserver' in window) Object.keys(targets).forEach(function (k) {
+      if (targets[k]) new IntersectionObserver(function (es) { inView[k] = es[es.length - 1].isIntersecting; paintBar(); }, { threshold: 0, rootMargin: k === 'open' ? '-70px 0px 0px 0px' : '-90px 0px -35% 0px' }).observe(targets[k]);
+    });
+    bar.querySelectorAll('[data-go]').forEach(function (a) { a.addEventListener('click', function (e) {
+      e.preventDefault(); var to = document.getElementById(a.dataset.go); if (!to) return;
+      to.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (a.dataset.go === 'fam') setTimeout(function () { var fp = document.getElementById('fam-phone'); if (fp) fp.focus({ preventScroll: true }); }, 500);
+    }); });
+    window.addEventListener('pageshow', paintBar);
+    paintBar();
+    var added = false; try { added = !!sessionStorage.getItem('wl_ph'); sessionStorage.removeItem('wl_ph'); } catch (x) {}
+    if (added) { var il = document.getElementById('intro-lead'); if (il) { il.className = 'lead photo-in'; il.setAttribute('role', 'status'); il.textContent = 'Your photo is on it now. Open it and see.'; } }
+  }
+
   // free family preview: the WhatsApp number brings the couple back, then their own chat gets both links
   var famF = document.getElementById('fam-form');
   if (famF) famF.addEventListener('submit', function (e) {
@@ -137,12 +171,18 @@
       }).catch(function () { btn.disabled = false; btn.innerHTML = label; err.textContent = 'No connection. Try again.'; });
     });
   }
+  var laterMore = document.querySelector('.later-more');
+  if (laterMore) laterMore.addEventListener('toggle', function () { var a = document.getElementById('fam-phone'), b = laterMore.querySelector('input[name=phone]'); if (laterMore.open && a && b && a.value && !b.value) b.value = a.value; });
   var laterBox = document.getElementById('later');
   if (laterBox) { var lf = laterBox.querySelector('.later-form'); if (lf) wireLater(lf, laterBox); }
   // a gentle sheet after ~25 seconds, once per invite, only for drafts with no number yet
   if (laterBox && laterBox.querySelector('.later-form') && !/[?&](fam|published)=1/.test(location.search)) {
     var seen = false; try { seen = !!localStorage.getItem('wl_later_' + C.t); } catch (x) {}
-    if (!seen) setTimeout(function () {
+    var nudge = function (tries) {
+      // only after they have looked at it, and never on top of the same question
+      var fr = famF ? famF.getBoundingClientRect() : null, asking = fr && fr.top < window.innerHeight && fr.bottom > 0;
+      if ((!opened() || asking || document.hidden) && tries) { setTimeout(function () { nudge(tries - 1); }, 10000); return; }
+      if (!opened() || asking) return;
       if (famTouched || !laterBox.querySelector('.later-form') || document.querySelector('.later-sheet')) return;
       var ae = document.activeElement; if (ae && /INPUT|TEXTAREA/.test(ae.tagName)) return;
       try { localStorage.setItem('wl_later_' + C.t, '1'); } catch (x) {}
@@ -153,7 +193,8 @@
       requestAnimationFrame(function () { requestAnimationFrame(function () { sh.classList.add('on'); }); });
       sh.querySelector('.later-x').addEventListener('click', function () { sh.classList.remove('on'); setTimeout(function () { sh.remove(); }, 500); });
       wireLater(sh.querySelector('.later-form'), sh.querySelector('.later-body'));
-    }, 25000);
+    };
+    if (!seen) setTimeout(function () { nudge(12); }, 25000);
   }
 
   // a partner's code, typed before paying
@@ -356,7 +397,8 @@
       return fetch('/api.php?a=quick_photo', { method: 'POST', body: fd }).then(function (r) { return r.json(); });
     }).then(function (r) {
       if (!r || !r.ok) { mkSay((r && r.error) || 'That photo could not be used. Try a JPG or PNG.', true); return; }
-      location.href = location.pathname + '#keep'; location.reload();
+      try { sessionStorage.setItem('wl_ph', '1'); } catch (x) {}
+      location.href = location.pathname + '?p=' + Date.now();
     }).catch(function () { mkSay('That photo could not be read. Try a JPG or PNG.', true); });
   });
   var mkV = document.getElementById('mk-venue');

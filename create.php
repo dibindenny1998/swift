@@ -86,7 +86,7 @@ site_head(($editing ? 'Edit your invite' : 'Make your wedding website free') . '
     </section>
 
     <section class="panel" data-step="1" hidden>
-      <?php if (!$editing): ?><ol class="journey" aria-label="Your progress"><li class="on"><b>1</b>Your details</li><li class=""><b>2</b>Free <?= TRIAL_DAYS ?> days</li><li class=""><b>3</b>Send to all</li></ol><?php endif; ?>
+      <?php if (!$editing): ?><ol class="journey" aria-label="Your progress"><li class="on"><b>1</b>Your details</li><li class=""><b>2</b>Your photo</li><li class=""><b>3</b>Get your link</li></ol><?php endif; ?>
       <h1>Who is getting married?</h1>
       <p class="lead"><?= $editing ? 'Names appear in the order you type them. Write in any language.' : 'Just your names and the date. Your website is ready in seconds, and you can add the rest later.' ?></p>
       <?php if (!$editing): ?>

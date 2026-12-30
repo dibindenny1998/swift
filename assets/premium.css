@@ -555,6 +555,19 @@ body.quick-start .steps-nav { display: none; }
 .later.saved { background: #EAF6EE; border-color: transparent; }
 .later.saved .later-h { margin: 0; color: #1F5A3B; }
 .later.saved .later-h b { color: #1F5A3B; }
+.later-more { margin-top: 14px; }
+.later-more summary { cursor: pointer; text-align: center; color: var(--ink-2); font-size: .92rem; text-decoration: underline; padding: 8px 0; list-style: none; }
+.later-more summary::-webkit-details-marker { display: none; }
+.later-more .later { margin-top: 6px; }
+.peek .peek-go.linkbtn { display: block; padding: 8px 0; text-align: center; }
+.photo-in { color: #1F5A3B !important; font-weight: 600; }
+.open-full { min-height: 54px; padding: 0 26px; font-size: 1.05rem; }
+.step-bar { transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+.step-bar.off { transform: translateY(110%); pointer-events: none; visibility: hidden; transition: transform .35s, visibility 0s .35s; }
+.step-bar > div[hidden] { display: none; }
+.step-bar > div { width: 100%; }
+.mk-first { box-shadow: inset 0 0 0 1.5px var(--wine), 0 20px 40px -30px rgba(90,20,40,.4); }
+@media (max-width: 900px) { .owner.ow-draft > section.keep-card.mk-first:not(.intro):not(.fam-card):not(.later-card) { order: 2; } .ow-draft .open-full { display: flex; justify-content: center; } }
 .later-form .trial-ph { margin-bottom: 8px; }
 .later-form .btn { width: 100%; }
 .later-form .err:empty { display: none; }
