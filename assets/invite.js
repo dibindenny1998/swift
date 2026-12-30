@@ -1912,6 +1912,41 @@
   // Gallery: every photo is shown whole, in its own shape. Wide photos get a full row, tall ones sit side by side
   // at the same height, and an odd tall one leads. Shapes are remembered, so the editor does not flicker.
   var SHAPE = {};
+  /* a long name ("Ranjithnarayanan") shrinks until its longest word fits the line, so no letter is ever cut */
+  function fitNames(root) {
+    var win = root.ownerDocument.defaultView || w;
+    function widest(el) {
+      var words = el.textContent.trim().split(/\s+/), max = 0;
+      var c = el.cloneNode(true); c.removeAttribute('id'); c.setAttribute('aria-hidden', 'true');
+      c.style.cssText = 'position:absolute!important;visibility:hidden!important;display:inline-block!important;width:max-content!important;max-width:none!important;white-space:nowrap!important;animation:none!important;transition:none!important';
+      el.parentNode.appendChild(c);
+      if (words.length < 2) max = c.offsetWidth; else words.forEach(function (x) { c.textContent = x; max = Math.max(max, c.offsetWidth); });
+      el.parentNode.removeChild(c);
+      return max;
+    }
+    function fit(el, parts) {
+      el.style.fontSize = '';
+      var cs = win.getComputedStyle(el), size = parseFloat(cs.fontSize), room = Math.min(el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), win.document.documentElement.clientWidth - 40);
+      if (!(room > 40) || !size) return;
+      var need = 0; parts.forEach(function (x) { need = Math.max(need, widest(x)); });
+      need += size * .08; // slanted letters lean past their own box
+      if (need > room) el.style.fontSize = Math.max(16, Math.floor(size * room / need * 10) / 10) + 'px';
+    }
+    function run() {
+      if (!root.isConnected) { win.removeEventListener('resize', later); return; }
+      root.querySelectorAll('.wl-names').forEach(function (h) { fit(h, [].filter.call(h.children, function (x) { return !x.classList.contains('wl-amp'); })); });
+      root.querySelectorAll('.wl-sign').forEach(function (p) { fit(p, [p]); });
+    }
+    var t, wide = win.innerWidth;
+    function later() { if (win.innerWidth === wide) return; wide = win.innerWidth; clearTimeout(t); t = setTimeout(run, 120); }
+    run();
+    var fonts = root.ownerDocument.fonts;
+    if (fonts && fonts.ready) { fonts.ready.then(run); setTimeout(function () { fonts.ready.then(run); }, 1500); }
+    if (fonts && fonts.addEventListener) { var again = function () { if (root.isConnected) run(); else fonts.removeEventListener('loadingdone', again); }; fonts.addEventListener('loadingdone', again); }
+    if (root._wlFit) win.removeEventListener('resize', root._wlFit);
+    root._wlFit = later; win.addEventListener('resize', later);
+  }
+
   function fitGallery(root) {
     var win = root.ownerDocument.defaultView || w;
     var grids = [].slice.call(root.querySelectorAll('.wl-grid')), singles = [].slice.call(root.querySelectorAll('.st-ph img, .kk-print img, .ky-pol img'));
@@ -2285,7 +2320,7 @@
       var io = new IntersectionObserver(function (es) {
         // show it once seen, or if the guest has already scrolled past it (a jump via the header links)
         es.forEach(function (en) { if (en.isIntersecting || en.boundingClientRect.top < 0) { en.target.classList.add('wl-in'); io.unobserve(en.target); } });
-      }, { threshold: .12, rootMargin: '0px 0px -6% 0px' });
+      }, { threshold: 0, rootMargin: '0px 0px 18% 0px' });
       targets.forEach(function (t) { t.classList.add('wl-rv'); io.observe(t); });
       root.querySelectorAll('.wl-ph').forEach(function (ph, k) { ph.style.setProperty('--k', k % 6); });
       var endEl = root.querySelector('.wl-end');
@@ -2300,13 +2335,17 @@
         }, { threshold: .35 });
         eio.observe(endEl);
       }
-      // safety net for big jumps: anything at or above the screen's bottom edge is shown
-      var win = root.ownerDocument.defaultView || w, sweepT;
+      // safety net for big jumps and fast flicks: checked while the page is still moving, not after it stops
+      var win = root.ownerDocument.defaultView || w, sweepT = 0, left = [].slice.call(targets);
       var sweep = function () {
-        clearTimeout(sweepT);
+        if (sweepT) return;
         sweepT = setTimeout(function () {
-          root.querySelectorAll('.wl-rv:not(.wl-in)').forEach(function (t) { if (t.getBoundingClientRect().top < win.innerHeight) t.classList.add('wl-in'); });
-        }, 120);
+          sweepT = 0;
+          var edge = win.innerHeight * 1.18;
+          left = left.filter(function (t) { return !t.classList.contains('wl-in'); });
+          left.filter(function (t) { return t.getBoundingClientRect().top < edge; }).forEach(function (t) { t.classList.add('wl-in'); });
+          if (!left.length) win.removeEventListener('scroll', sweep);
+        }, 60);
       };
       win.addEventListener('scroll', sweep, { passive: true });
     }
@@ -2358,6 +2397,7 @@
       root._wlTimer = setInterval(tick, 1000);
     }
 
+    fitNames(root);
     fitGallery(root);
 
     // lightbox
