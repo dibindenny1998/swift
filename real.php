@@ -6,9 +6,9 @@ if (!isset($_GET['k'])) {
     $all = real_couples();
     if (count($all) < REAL_MIN) { header('Location: /designs', true, 302); exit; }
     header('X-Robots-Tag: noindex');
-    site_head('Real wedding websites | ' . $brand, 'Wedding websites made by real couples, shown with their permission.', '/assets/og/site.jpg', '', ['path' => '/real', 'noindex' => true]);
+    site_head('Real wedding websites | ' . $brand, 'Wedding websites made by real couples.', '/assets/og/site.jpg', '', ['path' => '/real', 'noindex' => true]);
     echo '<body>'; site_header();
-    echo '<main class="home"><section class="sec real-sec real-all"><div class="wrap"><div class="sec-head"><h1>Real couples, real websites</h1><p>Shown here with their permission.</p></div>' . real_cards($all) . '</div></section></main>';
+    echo '<main class="home"><section class="sec real-sec real-all"><div class="wrap"><div class="sec-head"><h1>Real couples, real websites</h1><p>Tap one to see the wedding website they made.</p></div>' . real_cards($all) . '</div></section></main>';
     site_footer(); echo '</body></html>'; exit;
 }
 header('X-Robots-Tag: noindex, noimageindex');
@@ -35,7 +35,7 @@ $who = $d['p1'] . ' & ' . $d['p2'];
 </head>
 <body>
 <div id="invite"></div>
-<?php if (!$card): ?><div class="rbar"><span>A real couple's website, shown with their permission</span><a href="/create?t=<?= e($d['theme']) ?>">Make ours</a></div><?php endif; ?>
+<?php if (!$card): ?><div class="rbar"><span>A real couple's wedding website</span><a href="/create?t=<?= e($d['theme']) ?>">Make ours</a></div><?php endif; ?>
 <script>window.WL_BG = <?= json_for_script(theme_backdrops()) ?>;</script>
 <script src="<?= asset('assets/invite.js') ?>"></script>
 <script>WL.render(document.getElementById('invite'), <?= json_for_script($d) ?>, { mode: 'demo', cover: <?= $card ? 'false' : 'true' ?> });</script>

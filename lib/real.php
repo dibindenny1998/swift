@@ -1,5 +1,5 @@
 <?php
-/* Real couples: finished websites shown as examples, only after the couple taps yes on their own page.
+/* Real couples: finished websites shown as examples, only after the couple agreed (marked in Pulse).
    Visitors see first names, city, photos and design. Never a phone, venue, date, family name or guest reply. */
 
 const REAL_MIN = 3;  // the home page section stays hidden until this many couples agreed
@@ -94,20 +94,20 @@ function sec_real(): void
 {
     $all = real_couples();
     if (count($all) < REAL_MIN) return;
-    echo '<section class="sec real-sec"><div class="wrap"><div class="sec-head"><h2>Real couples, real websites</h2><p>Made by couples like you, and shown here with their permission.</p></div>'
+    echo '<section class="sec real-sec"><div class="wrap"><div class="sec-head"><h2>Real couples, real websites</h2><p>Tap one to see the wedding website they made.</p></div>'
         . real_cards(array_slice($all, 0, 8))
         . (count($all) > 8 ? '<p class="rc-more"><a class="btn alt" href="/real">See more real weddings</a></p>' : '') . '</div></section>';
 }
 
-/** The yes or no card on the couple's own page. */
+/** On the couple's own page once they are shown: see it, or take it off (and put it back). We ask them personally, so nothing shows before that. */
 function real_card(array $inv): string
 {
-    if (empty(invite_data($inv)['photos']) || (int)$inv['is_demo'] === 1) return '';
+    if (empty(invite_data($inv)['photos']) || (int)$inv['is_demo'] === 1 || (empty($inv['real_ok_at']) && ($inv['real_by'] ?? '') !== 'no')) return '';
     $on = !empty($inv['real_ok_at']);
-    return '<section class="card real-card" id="show"><h2>' . ($on ? 'Your website is shown as a real example' : 'Can we show your website as a real example?') . '</h2>'
-        . '<p class="lead">' . ($on ? 'Thank you! Other couples can see your first names, city, photos and design.' : 'Your website looks beautiful. With your yes, we\'ll show it on ' . e(setting('brand')) . ' to help other couples.') . '</p>'
+    return '<section class="card real-card" id="show"><h2>' . ($on ? 'Your website is shown as a real example' : 'Your website is no longer shown as an example') . '</h2>'
+        . '<p class="lead">' . ($on ? 'Thank you! Other couples can see your first names, city, photos and design.' : 'You can put it back any time.') . '</p>'
         . '<ul class="real-list"><li><b>We show:</b> your first names, city, design and the photos on your website, including ones you add later.</li><li><b>We never show:</b> phone numbers, venue, date, family names or guest replies.</li><li>Please say yes only if you both agree. You can remove it here any time.</li></ul>'
-        . '<div class="real-b"><button type="button" class="btn' . ($on ? ' alt' : '') . '" data-real-on="' . ($on ? '0' : '1') . '">' . ($on ? 'Remove our website' : 'Yes, show ours') . '</button>'
+        . '<div class="real-b"><button type="button" class="btn' . ($on ? ' alt' : '') . '" data-real-on="' . ($on ? '0' : '1') . '">' . ($on ? 'Remove our website' : 'Show it again') . '</button>'
         . ($on && $inv['real_key'] ? '<a class="btn alt" href="/real/' . e($inv['real_key']) . '" target="_blank" rel="noopener">See what others see</a>' : '') . '</div><p class="err" role="alert"></p></section>'
         . '<script>(function(){var b=document.querySelector("[data-real-on]");b.addEventListener("click",function(){var er=b.closest("section").querySelector(".err");b.disabled=true;er.textContent="";'
         . 'fetch("/api.php?a=real_ok",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:' . json_encode($inv['token']) . ',on:b.dataset.realOn==="1"})}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw 0;location.hash="show";location.reload();}).catch(function(){b.disabled=false;er.textContent="That didn\'t save. Check your internet and try again.";});});})();</script>';

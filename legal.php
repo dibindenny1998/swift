@@ -23,7 +23,7 @@ $pages = [
     <h2>Contact</h2><p>$contactLine</p>"],
   'privacy' => ['Privacy policy', "<p>This policy explains what $biz, the owner and operator of $brand, collects through the service and why.</p>
     <h2>What we collect</h2><ul><li>Details you enter for your invite: names, family details, event dates and venues, photos and music.</li><li>Your WhatsApp number and optional email, to save your invite and help you if something goes wrong.</li><li>RSVP replies your guests send, which only you can see.</li><li>Basic visit data and advertising identifiers (Meta Pixel) to measure our ads.</li></ul>
-    <h2>How we use it</h2><p>To show your invite, process your payment, support you, and improve our service. We do not sell your data.</p><p>We show a couple's website as a real example only if they say yes on their private page. We then show first names, city, design and photos, never phone numbers, venues, dates or guest replies. They can remove it there at any time.</p>
+    <h2>How we use it</h2><p>To show your invite, process your payment, support you, and improve our service. We do not sell your data.</p><p>We show a couple's website as a real example only with their permission. We then show first names, city, design and photos, never phone numbers, venues, dates or guest replies. They can remove it at any time from their private page.</p>
     <h2>Payments</h2><p>Card, UPI and bank details go directly to Cashfree Payments. We never see or store them.</p>
     <h2>Retention and deletion</h2><p>Invites and their photos are kept while the invite is live and for up to 30 days after. Ask us any time and we'll delete your invite and data.</p>
     <h2>Contact</h2><p>$contactLine</p>"],

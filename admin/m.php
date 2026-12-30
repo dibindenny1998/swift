@@ -467,18 +467,16 @@ $link = $key !== '' ? $base . '/admin/m.php?k=' . $key : '';
   usort($realRows, fn($a, $b) => real_score($b) <=> real_score($a));
   $realLeft = REAL_MIN - count(array_filter($realRows, fn($x) => $x['real_ok_at'])); ?>
   <h2 id="real">Real couples for the website <em>fullest first</em></h2>
-  <p class="note" style="margin:0 4px 10px">Tap Ask to message a couple. When they say yes, tap "They said yes" and their website joins the home page.<?= $realLeft > 0 ? ' <b>The home page section opens after ' . $realLeft . ' more ' . ($realLeft === 1 ? 'yes' : 'yeses') . '.</b>' : ' <a href="/real" target="_blank" rel="noopener" style="color:var(--plum)">See what visitors see</a>' ?></p>
+  <p class="note" style="margin:0 4px 10px">When a couple says yes to you, tap "They said yes" and their website joins the home page.<?= $realLeft > 0 ? ' <b>The home page section opens after ' . $realLeft . ' more ' . ($realLeft === 1 ? 'yes' : 'yeses') . '.</b>' : ' <a href="/real" target="_blank" rel="noopener" style="color:var(--plum)">See what visitors see</a>' ?></p>
   <div class="card">
     <?php if (!$realRows): ?><p class="empty">No couple has added a photo yet.</p><?php endif; ?>
     <?php foreach ($realRows as $i => $row): $d = invite_data($row); $p = real_payload($row); $who = $p['p1'] . ' & ' . $p['p2']; $n = count($p['photos']); $city = real_city($d);
-        $msg = "Hi " . $who . "! This is TheWedLink 😊 Your wedding website looks beautiful. Can we show it on TheWedLink as a real example for other couples?\n\nWe'd show only your first names, city, design and the photos on your website. Never your phone number, venue, date or family names. You can remove it any time.\n\nIf you're both happy with it, tap \"Yes, show ours\" here:\n" . $base . '/p/' . $row['token'] . '#show';
-        $w = wa($row['phone'], $msg);
         $act = fn($do, $cls, $label) => '<form method="post" action="/admin/m.php?r=' . e($r) . '" style="margin:0"><input type="hidden" name="csrf" value="' . e($_SESSION['csrf']) . '"><input type="hidden" name="id" value="' . (int)$row['id'] . '"><button class="btn-s ' . $cls . '" name="do" value="' . $do . '">' . $label . '</button></form>'; ?>
       <?php if ($i === 8): ?><details class="rc-all"><summary>Show all the other couples</summary><?php endif; ?>
       <div class="row rcp" id="rc<?= (int)$row['id'] ?>"><img src="<?= e($p['photos'][0]) ?>" alt="" loading="lazy" width="60" height="88"><div class="who"><b><?= e($who) ?></b>
         <small><?= $n ?> photo<?= $n > 1 ? 's' : '' ?> · <?= e(design($row['theme'])) ?><?= $city !== '' ? ' · ' . e($city) : '' ?></small>
         <?php if ($row['real_ok_at']): ?><small><span class="tag live">On the website</span> <?= $row['real_by'] === 'couple' ? 'they tapped yes' : 'you marked yes' ?> <?= e(date('j M', strtotime($row['real_ok_at']))) ?></small><?php elseif ($row['real_by'] === 'no'): ?><small><span class="tag end">They said no</span></small><?php endif; ?>
-        <div class="msg-b"><?php if ($row['real_ok_at']): ?><a class="btn-s ghost" href="/real/<?= e($row['real_key']) ?>" target="_blank" rel="noopener">See it</a><?= $act('real_off', 'ghost', 'Take off') ?><?php elseif ($row['real_by'] !== 'no'): ?><?php if ($w): ?><a class="btn-s" href="<?= e($w) ?>" target="_blank" rel="noopener">Ask</a><?php elseif (!empty($row['email'])): ?><a class="btn-s" href="mailto:<?= e($row['email']) ?>?subject=<?= rawurlencode('Your wedding website') ?>&amp;body=<?= rawurlencode($msg) ?>">Ask by email</a><?php else: ?><small>No number</small><?php endif; ?><?= $act('real_yes', 'yes', 'They said yes') ?><?php endif; ?></div></div></div>
+        <div class="msg-b"><?php if ($row['real_ok_at']): ?><a class="btn-s ghost" href="/real/<?= e($row['real_key']) ?>" target="_blank" rel="noopener">See it</a><?= $act('real_off', 'ghost', 'Take off') ?><?php elseif ($row['real_by'] !== 'no'): ?><?= $act('real_yes', 'yes', 'They said yes') ?><?php endif; ?></div></div></div>
     <?php endforeach; if (count($realRows) > 8) echo '</details>'; ?>
   </div>
 
