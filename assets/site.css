@@ -1359,3 +1359,4 @@ body.qs-done .panel[data-step="1"] .row2.qs-p { display: none; }
 @media (max-width: 560px) { .real-all .rc { width: 44%; } .real-all .rc-ph { height: 88vw; } .real-all .rc-row { gap: 18px 14px; } }
 .real-list { margin: 0 0 16px; padding-left: 20px; } .real-list li { margin: 6px 0; }
 .real-b { display: flex; flex-wrap: wrap; gap: 10px; }
+.intro .to-link { margin-top: 10px; gap: 8px; min-height: 46px; padding: 0 16px; font-size: .95rem; } @media (max-width: 900px) { .intro .to-link { display: flex; justify-content: center; } } .intro .to-link svg { width: 18px; height: 18px; color: #1F8A4C; flex: none; } #fam { scroll-margin-top: 84px; }

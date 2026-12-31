@@ -103,6 +103,8 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
     <h1>Your wedding website is ready, <?= e($names) ?>.</h1>
     <p class="lead" id="intro-lead">Open it now, the way your guests will see it.</p>
     <a class="btn open-full" id="open-full" href="<?= e($ownView) ?>" target="_blank" rel="noopener"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg>Open your invitation</a>
+    <?php if (!$hasPreview && !$hasPhoto): ?><a class="btn alt to-link" id="to-link" href="#fam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z" fill="currentColor"/></svg>Get my link on WhatsApp</a>
+    <script>document.getElementById('to-link').addEventListener('click', function (e) { e.preventDefault(); var f = document.getElementById('fam-phone'); f.focus({ preventScroll: true }); document.getElementById('fam').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });</script><?php endif; ?>
   </section>
 
   <?php if (!$hasPhoto) echo $keepHtml; ?>
