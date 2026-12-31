@@ -1933,8 +1933,19 @@
       need += size * .08; // slanted letters lean past their own box
       if (need > room) el.style.fontSize = Math.max(16, Math.floor(size * room / need * 10) / 10) + 'px';
     }
+    // two names side by side (Kayal): both shrink together until the pair fits the line
+    function fitPair(row) {
+      var hs = row.querySelectorAll('h3'), mid = row.querySelector('.ky-amp'), ps = row.querySelectorAll('p');
+      [].forEach.call(hs, function (h) { h.style.fontSize = ''; }); [].forEach.call(ps, function (p) { p.style.overflowWrap = ''; });
+      if (hs.length < 2 || !row.clientWidth) return;
+      var size = parseFloat(win.getComputedStyle(hs[0]).fontSize), gap = parseFloat(win.getComputedStyle(row).columnGap) || 0;
+      var room = row.clientWidth - (mid ? mid.offsetWidth : 0) - 2 * gap, need = widest(hs[0]) + widest(hs[1]) + size * .16;
+      if (need > room) [].forEach.call(hs, function (h) { h.style.fontSize = Math.max(13, Math.floor(size * room / need * 10) / 10) + 'px'; });
+      if (row.scrollWidth > row.clientWidth) [].forEach.call(ps, function (p) { p.style.overflowWrap = 'anywhere'; });
+    }
     function run() {
       if (!root.isConnected) { win.removeEventListener('resize', later); return; }
+      root.querySelectorAll('.ky-pair').forEach(fitPair);
       root.querySelectorAll('.wl-names').forEach(function (h) { fit(h, [].filter.call(h.children, function (x) { return !x.classList.contains('wl-amp'); })); });
       root.querySelectorAll('.wl-sign').forEach(function (p) { fit(p, [p]); });
     }

@@ -13,7 +13,7 @@
   function paint() {
     try {
       var d = Object.assign({}, C.data, { plan: plan });
-      pv.contentWindow.wlRender(d, first ? { mode: C.paid ? 'demo' : 'preview', cover: true } : { mode: C.paid ? 'demo' : 'preview', keepScroll: true });
+      pv.contentWindow.wlRender(d, first ? { mode: C.paid ? 'demo' : 'preview', cover: !!C.paid } : { mode: C.paid ? 'demo' : 'preview', keepScroll: true });
       first = false;
     } catch (e) {}
   }
@@ -101,9 +101,6 @@
       setTimeout(paintBar, 600);
     };
     document.querySelectorAll('#open-full, [data-open]').forEach(function (a) { a.addEventListener('click', markOpen); });
-    // opening it inside the phone on this page counts too
-    var pf = document.getElementById('pv'), hear = function () { try { pf.contentDocument.addEventListener('click', markOpen, { once: true }); } catch (x) {} };
-    if (pf) { pf.addEventListener('load', hear); hear(); }
     if ('IntersectionObserver' in window) Object.keys(targets).forEach(function (k) {
       if (targets[k]) new IntersectionObserver(function (es) { inView[k] = es[es.length - 1].isIntersecting; paintBar(); }, { threshold: 0, rootMargin: k === 'open' ? '-70px 0px 0px 0px' : '-90px 0px -35% 0px' }).observe(targets[k]);
     });

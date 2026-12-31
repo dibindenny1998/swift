@@ -373,7 +373,7 @@ site_head(($paid ? 'Your invite is live' : 'Your invite preview') . ' | ' . $bra
 <?php endif; ?>
 
   <aside class="stage" aria-label="Invite preview">
-    <div class="phone"><iframe id="pv" src="/frame.php" title="Your invite"></iframe></div>
+    <div class="phone"><iframe id="pv" src="/frame.php" title="Your invite"<?= $paid ? '' : ' tabindex="-1"' ?>></iframe><?php if (!$paid): ?><a class="pv-open" href="<?= e($ownView) ?>" target="_blank" rel="noopener" data-open aria-label="Open your invitation full screen"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tap to open full screen</span></a><?php endif; ?></div>
   </aside>
 </main>
 <?php $barNote = '<p class="mp-note">Love it, or your money back in ' . REFUND_DAYS . ' days</p>'; ?>

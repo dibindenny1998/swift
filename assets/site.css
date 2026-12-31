@@ -59,6 +59,11 @@ p { margin: 0; }
 .stage { display: flex; flex-direction: column; align-items: center; gap: 20px; }
 .phone { position: relative; width: 340px; height: 700px; border-radius: 48px; background: var(--plum); padding: 11px; box-shadow: 0 40px 80px -30px rgba(46,46,40,.55), 0 0 0 1px rgba(255,255,255,.06) inset; }
 .phone::before { content: ''; position: absolute; top: 20px; left: 50%; width: 92px; height: 24px; transform: translateX(-50%); background: var(--plum); border-radius: 20px; z-index: 2; }
+/* draft page: the small phone is a picture, a tap anywhere opens the real thing full screen */
+.pv-open { position: absolute; inset: 0; z-index: 3; border-radius: inherit; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 60px 20px 30px; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.pv-open span { display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 99px; background: rgba(255,250,241,.96); color: #7A1C38; font-weight: 600; font-size: .95rem; line-height: 1; white-space: nowrap; box-shadow: 0 8px 22px -8px rgba(60,20,30,.5), 0 0 0 1px rgba(122,28,56,.14); }
+.pv-open svg { width: 17px; height: 17px; }
+.pv-open:focus-visible { outline: 3px solid #7A1C38; outline-offset: 3px; }
 .phone iframe { width: 100%; height: 100%; border: 0; border-radius: 38px; background: #fff; display: block; }
 .swatches { display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; max-width: 420px; }
 .sw { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; padding: 4px; cursor: pointer; font: 500 .82rem var(--body); color: var(--plum-2); border-radius: 12px; }
